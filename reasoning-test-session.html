@@ -176,7 +176,7 @@ function qmake(seed,n){
   }
   if(topic==="Paper Folding and Cutting"){
    if(variant===1){let folds=1+(b()%3),holes=1,ans=Math.pow(2,folds);q=make("A paper is folded "+folds+" time(s). One hole is punched through all layers. How many holes appear after unfolding?",[String(ans),String(folds),String(ans+1),String(ans*2)],"Each fold doubles the layers. Number of holes = 2^"+folds+" = "+ans+".",0);}
-   else {let folds=1+(b()%2),holes=2+(a()%3),ans=holes*Math.pow(2,folds);q=make("A paper is folded "+folds+" time(s), and "+holes+" holes are punched through all layers. How many holes appear after unfolding?",[String(ans),String(holes+folds),String(ans+2),String(holes)],"Each hole is reproduced in "+Math.pow(2,folds)+" layers: "+holes+" × "+Math.pow(2,folds)+" = "+ans+".",0);}
+   else {let folds=1+(b()%3),holes=2+(a()%7),ans=holes*Math.pow(2,folds);q=make("A paper is folded "+folds+" time(s), and "+holes+" holes are punched through all layers. How many holes appear after unfolding?",[String(ans),String(holes+folds),String(ans+2),String(holes)],"Each hole is reproduced in "+Math.pow(2,folds)+" layers: "+holes+" × "+Math.pow(2,folds)+" = "+ans+".",0);}
   }
   if(topic==="Embedded Figures"){
    if(variant===1){let side=3+(b()%8);q=make("A square of side "+side+" cm is divided by one diagonal. How many triangular regions are formed?",["1","2","3","4"],"One diagonal divides a square into two triangles.",1);}
@@ -184,7 +184,7 @@ function qmake(seed,n){
   }
   if(topic==="Odd One Out"){
    if(variant===1){let n=5+(b()%4),values=[n*n*n,(n+1)*(n+1)*(n+1),(n+2)*(n+2)*(n+2),(n+2)*(n+2)*(n+2)+2];q=make("Find the odd one out: "+values.join(", ")+".",values.map(String),"The first three numbers are perfect cubes; "+values[3]+" is not.",3);}
-   else {let p=pick(r,[17,19,23,29]),composite=p*3,opts=[11,13,p,composite];q=make("Which number is composite: "+opts.join(", ")+"?",opts.map(String),"The product "+p+" × 3 = "+composite+" is composite.",3);}
+   else {let p=pick(r,[17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]),composite=p*3,opts=[11,13,p,composite];q=make("Which number is composite: "+opts.join(", ")+"?",opts.map(String),"The product "+p+" × 3 = "+composite+" is composite.",3);}
   }
  }
  if(topic==="Analogy"&&(variant===1||variant===2)){
@@ -210,7 +210,7 @@ function qmake(seed,n){
   else {let ch=pick(r,["A","B","C","D","7","9"]),str=Array.from({length:10},()=>pick(r,[ch,"A","B","7","9"])).join(""),count=[...str].filter(v=>v===ch).length;q=make("In "+str+", how many times does '"+ch+"' occur?",[String(count),String(count+1),String(count+2),String(count+3)],"Count each occurrence of "+ch+". There are "+count+".",0);}
  }
  if(topic==="Relationship Concepts"||topic==="Blood Relation"){
-  let data=pick(r,[["father's sister","aunt"],["mother's father","maternal grandfather"],["brother's son","nephew"],["sister's daughter","niece"],["father's brother","uncle"],["mother's sister","maternal aunt"]]);q=make("Your "+data[0]+" is your:",[data[1],"Cousin","Brother","Grandparent"],"The stated family relationship is "+data[1]+".",0);
+  let data=pick(r,[["father's sister","aunt"],["mother's father","maternal grandfather"],["brother's son","nephew"],["sister's daughter","niece"],["father's brother","uncle"],["mother's sister","maternal aunt"],["son's daughter","granddaughter"],["daughter's son","grandson"],["wife's brother","brother-in-law"],["husband's sister","sister-in-law"],["mother's brother","maternal uncle"],["father's mother","paternal grandmother"],["father's father","paternal grandfather"],["daughter's daughter","granddaughter"],["brother's daughter","niece"],["son's son","grandson"],["wife's father","father-in-law"],["husband's father","father-in-law"],["mother's mother","maternal grandmother"],["sister's son","nephew"]]);q=make("Your "+data[0]+" is your:",[data[1],"Cousin","Brother","Grandparent"],"The stated family relationship is "+data[1]+".",0);
  }
  if(topic==="Arithmetical Reasoning"){
   if(variant===1){let m=3+(b()%8),c=4+(a()%9),n=2+(b()%8),result=m*n+c;q=make("A number is multiplied by "+m+" and then "+c+" is added. The result is "+result+". Find the number.",[String(n),String(n+1),String(n-1),String(m+c)],"Let the number be N. "+m+"N + "+c+" = "+result+", so N = "+n+".",0);}
@@ -230,7 +230,7 @@ function qmake(seed,n){
   else {let seq=[a1,b1,a1,b1,a1];q=make("Complete the alternating pattern: "+seq.join(", ")+", ?",[b1,a1,...symbols.filter(v=>v!==a1&&v!==b1)].slice(0,4),"The symbols alternate. Next is "+b1+".",0);}
  }
  if(topic==="Coding and Decoding"){
-  let word=pick(r,["MAP","SUN","DOG","PEN","BAT","CUP"]),shift=variant===1?2:1,code=[...word].map(c=>String.fromCharCode(c.charCodeAt(0)+shift)).join("");q=make("If every letter in "+word+" is moved "+shift+" place(s) forward in the alphabet, what is its code?",[code,word.split("").reverse().join(""),[...word].map(c=>String.fromCharCode(c.charCodeAt(0)-shift)).join(""),word],"Move each letter "+shift+" place(s) forward: "+word+" → "+code+".",0);
+  let word=pick(r,["MAP","SUN","DOG","PEN","BAT","CUP","FAN","BOX","HAT","RAT","JAM","NET","CAR","BUS","FOX","KEY","LIP","MUG","VAN","ZIP"]),shift=1+(b()%4),code=[...word].map(c=>String.fromCharCode(c.charCodeAt(0)+shift)).join("");q=make("If every letter in "+word+" is moved "+shift+" place(s) forward in the alphabet, what is its code?",[code,word.split("").reverse().join(""),[...word].map(c=>String.fromCharCode(c.charCodeAt(0)-shift)).join(""),word],"Move each letter "+shift+" place(s) forward: "+word+" → "+code+".",0);
  }
  if(topic==="Alphabet Series"){
   if(variant===1){let start=2+(b()%10),step=2+(a()%4),letters=[0,1,2,3].map(i=>String.fromCharCode(64+start+i*step)),ans=String.fromCharCode(64+start+4*step);q=make("Find the next letter: "+letters.join(", ")+", ?",[ans,String.fromCharCode(ans.charCodeAt(0)+1),String.fromCharCode(ans.charCodeAt(0)-1),letters[3]],"The letters advance by "+step+" positions each time. Next is "+ans+".",0);}
@@ -243,11 +243,11 @@ function qmake(seed,n){
   let x0=2+(b()%8),y0=3+(a()%8);q=make("The point ("+x0+", "+y0+") is reflected in a horizontal water-image line (x-axis). What are the coordinates of its image?",["("+x0+", −"+y0+")","(−"+x0+", "+y0+")","("+y0+", "+x0+")","(−"+x0+", −"+y0+")"],"Reflection across the x-axis keeps x unchanged and changes the sign of y.",0);
  }
  if(topic==="Paper Folding and Cutting"){
-  if(variant===1){let folds=1+(b()%3),ans=Math.pow(2,folds);q=make("A paper is folded "+folds+" time(s). One hole is punched through all layers. How many holes appear after unfolding?",[String(ans),String(folds),String(ans+1),String(ans*2)],"Each fold doubles the layers. Number of holes = 2^"+folds+" = "+ans+".",0);}
+  if(variant===1){let folds=1+(a()%4),ans=Math.pow(2,folds);q=make("A paper is folded "+folds+" time(s). One hole is punched through all layers. How many holes appear after unfolding?",[String(ans),String(folds),String(ans+1),String(ans*2)],"Each fold doubles the layers. Number of holes = 2^"+folds+" = "+ans+".",0);}
   else {let folds=1+(b()%2),holes=2+(a()%3),ans=holes*Math.pow(2,folds);q=make("A paper is folded "+folds+" time(s), and "+holes+" holes are punched through all layers. How many holes appear after unfolding?",[String(ans),String(holes+folds),String(ans+2),String(holes)],"Each hole is reproduced in "+Math.pow(2,folds)+" layers: "+holes+" × "+Math.pow(2,folds)+" = "+ans+".",0);}
  }
  if(topic==="Embedded Figures"){
-  let side=3+(b()%10);if(variant===1)q=make("A rectangle of "+side+" cm by "+(side+2)+" cm is divided by one diagonal. How many triangular regions are formed?",["1","2","3","4"],"One diagonal divides a rectangle into two triangles.",1);
+  let side=3+(a()%90);if(variant===1)q=make("A rectangle of "+side+" cm by "+(side+2)+" cm is divided by one diagonal. How many triangular regions are formed?",["1","2","3","4"],"One diagonal divides a rectangle into two triangles.",1);
   else q=make("Both diagonals are drawn in a square of side "+side+" cm. How many small triangles are formed?",["2","3","4","6"],"The two diagonals intersect at the centre and form four small triangles.",2);
  }
  if(topic==="Odd One Out"){
