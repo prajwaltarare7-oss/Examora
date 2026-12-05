@@ -121,6 +121,6 @@ document.getElementById("submit").onclick=()=>{
    localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
    sessionStorage.setItem("examora_latest_result",JSON.stringify(resultData));localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
  }catch(e){alert("Result save failed: "+e.message);submitted=false;return;}
- window.location.assign(new URL("./test-result.html?submitted=1",document.baseURI).href);
+ window.location.replace(new URL("./test-result.html?submitted=1",document.baseURI).href);
 };
 </script></body></html>
