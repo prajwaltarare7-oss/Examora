@@ -118,7 +118,7 @@ function qmake(seed,n){
     else q=make("Find the odd one out: 11, 13, 17, 21.",["11","13","17","21"],"11, 13 and 17 are prime; 21 is composite.",3);
     break;
   }
-  if(q)return q;
+  // Continue to the per-question data variation layer.
  }
  switch(topic){
  case "Analogy": {let pairs=[["Bird","Nest","Bee","Hive"],["Author","Book","Composer","Music"],["Doctor","Hospital","Teacher","School"],["Puppy","Dog","Kitten","Cat"],["Finger","Hand","Toe","Foot"],["Car","Road","Train","Track"]],p=pick(r,pairs);q=make(p[0]+" is related to "+p[1]+" in the same way "+p[2]+" is related to:",[p[3],"Food","Water","House"],"The relation is an object and its usual home/place.",0);break}
