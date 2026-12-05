@@ -31,8 +31,9 @@ main{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:8px;o
 const names=["Number System","Whole Numbers","Decimals","Fractions","Basic Arithmetic Operations","Percentage","Ratio and Proportion","Average","Interest","Profit and Loss","Discount","Mensuration","Time and Distance","Ratio and Time","Time and Work"];
 const params=new URLSearchParams(location.search);let topic=decodeURIComponent(params.get("topic")||"Number System");if(!names.includes(topic))topic="Number System";
 document.getElementById("topicTitle").textContent=topic;
-const testList=document.getElementById("testList"),testCards={},resultKey="examora_math_results_"+topic;let savedResults={};try{savedResults=JSON.parse(localStorage.getItem(resultKey)||"{}")}catch(e){}for(let i=1;i<=200;i++){let b=document.createElement("button");b.type="button";b.className="test-item";testCards[i]=b;showTestCard(i);b.addEventListener("click",()=>start(i));testList.append(b)}function showTestCard(i){let b=testCards[i],r=savedResults[i];b.innerHTML="<span class='test-name'>"+topic+" - Test "+i+"</span><span class='test-meta'>20 Questions • 40 Marks • 25 Minutes</span>"+(r?"<span class='test-meta'>Your Score: "+r.score+" / 40 | Correct: "+r.correct+" | Wrong: "+r.wrong+"</span><span class='test-start'>ATTEMPT AGAIN ↻</span>":"<span class='test-start'>START TEST →</span>")}
+const testList=document.getElementById("testList"),testCards={},resultKey="examora_math_results_"+topic;let savedResults={};try{savedResults=JSON.parse(localStorage.getItem(resultKey)||"{}")}catch(e){}for(let i=1;i<=200;i++){let b=document.createElement("button");b.type="button";b.className="test-item";testCards[i]=b;showTestCard(i);b.addEventListener("click",()=>start(i));testList.append(b)}function showTestCard(i){let b=testCards[i],r=savedResults[i];b.innerHTML="<span class='test-name'>"+topic+" - Test "+i+"</span><span class='test-meta'>20 Questions • 40 Marks • 25 Minutes</span>"+(r?"<span class='test-meta'>Your Score: "+r.score+" / 40 | Correct: "+r.correct+" | Wrong: "+r.wrong+"</span><span class='row' style='gap:12px'><span class='test-start'>ATTEMPT AGAIN ↻</span><span class='test-start' role='button' tabindex='0' style='text-decoration:underline' onclick='event.stopPropagation();openSavedSolution("+i+")' onkeydown='if(event.key===\"Enter\"||event.key===\" \"){event.preventDefault();event.stopPropagation();openSavedSolution("+i+")}'>SOLUTION</span></span>":"<span class='test-start'>START TEST →</span>")}
 let qs=[],answers={},idx=0,submitted=false,currentTestNo=1,language='en',marked={},timerHandle=null,secondsLeft=1500;
+function openSavedSolution(testNo){const r=savedResults[testNo];if(!r||!r.questions){alert("Solution is not available for this saved attempt. Please attempt the test once again.");return}sessionStorage.setItem("examora_latest_result",JSON.stringify(r));localStorage.setItem("examora_latest_result",JSON.stringify(r));location.href="test-result.html?review=1"}
 function rng(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 function gcd(a,b){return b?gcd(b,a%b):a}
 function make(seed,n){let r=rng(seed*997+n*7919),a=()=>Math.floor(r()*18)+3,b=()=>Math.floor(r()*12)+2;let x=a(),y=b(),z=a(),q;
@@ -78,7 +79,7 @@ document.getElementById("submit").onclick=()=>{
  const unattempted=20-Object.keys(answers).length;
  const score=Math.round((correct*2-wrong*0.25)*100)/100;
  const resultData={exam:"Mathematics",topic,testNo:currentTestNo,language,score,correct,wrong,unattempted,total:40,questions:qs,answers};
- savedResults[currentTestNo]={score,correct,wrong,unattempted};
+ savedResults[currentTestNo]=resultData;
  try{
    localStorage.setItem(resultKey,JSON.stringify(savedResults));
    localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
