@@ -10,7 +10,7 @@ function rng(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return
 function pick(r,a){return a[Math.floor(r()*a.length)]}
 function qmake(seed,n){
  let r=rng(seed*997+n*7919),a=()=>Math.floor(r()*15)+3,b=()=>Math.floor(r()*9)+2,x=a(),y=b(),z=a(),q,variant=(n+seed)%3;
- const make=(question,opts,solution,ci=0)=>({question,opts:opts.map(String),correct:ci,solution});
+ const make=(question,opts,solution,ci=0)=>({question,opts:opts.map(String),correct:ci,solution,questionType:topic+" · "+["Concept / Direct","Application / Pattern","Multi-step / Comparison"][variant],patternId:topic+"-"+variant});
  const pick=(r,a)=>a[Math.floor(r()*a.length)];
  if(variant!==0){
   switch(topic){
