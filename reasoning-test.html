@@ -216,7 +216,7 @@ function qmake(seed,n){
   else {let folds=1+(b()%2),holes=2+(a()%3),ans=holes*Math.pow(2,folds);q=make("A paper is folded "+folds+" time(s), and "+holes+" holes are punched through all layers. How many holes appear after unfolding?",[String(ans),String(holes+folds),String(ans+2),String(holes)],"Each hole is reproduced in "+Math.pow(2,folds)+" layers: "+holes+" × "+Math.pow(2,folds)+" = "+ans+".",0);}
  }
  if(topic==="Embedded Figures"){
-  let side=3+(a()%90);if(variant===1)q=make("A rectangle of "+side+" cm by "+(side+2)+" cm is divided by one diagonal. How many triangular regions are formed?",["1","2","3","4"],"One diagonal divides a rectangle into two triangles.",1);
+  let side=3+((seed*17+n*13)%90);if(variant===1)q=make("A rectangle of "+side+" cm by "+(side+2)+" cm is divided by one diagonal. How many triangular regions are formed?",["1","2","3","4"],"One diagonal divides a rectangle into two triangles.",1);
   else q=make("Both diagonals are drawn in a square of side "+side+" cm. How many small triangles are formed?",["2","3","4","6"],"The two diagonals intersect at the centre and form four small triangles.",2);
  }
  if(topic==="Odd One Out"){
