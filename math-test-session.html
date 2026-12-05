@@ -73,6 +73,7 @@ history.pushState({examoraTest:true,lock:2},"",location.href);
 window.addEventListener("popstate",()=>{
   if(!submitted){
     history.pushState({examoraTest:true,lock:2},"",location.href);
+    alert(language==="hi"?"कृपया पहले टेस्ट सबमिट करें। सबमिट किए बिना आप बाहर नहीं जा सकते।":"Please submit the test first. You cannot go back before submitting.");
   }
 });
 window.addEventListener("keydown",e=>{
