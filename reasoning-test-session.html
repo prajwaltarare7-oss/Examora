@@ -119,7 +119,7 @@ document.getElementById("submit").onclick=()=>{
  try{
    localStorage.setItem(resultKey,JSON.stringify(savedResults));
    localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
-   sessionStorage.setItem("examora_latest_result",JSON.stringify(resultData));
+   sessionStorage.setItem("examora_latest_result",JSON.stringify(resultData));localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
  }catch(e){alert("Result save failed: "+e.message);submitted=false;return;}
  window.location.href=new URL("test-result.html",window.location.href).href;
 };
