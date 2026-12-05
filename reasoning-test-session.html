@@ -65,11 +65,20 @@ function render(){const root=document.getElementById("questions");root.innerHTML
 function update(){const n=Object.keys(answers).length;document.getElementById("scoreLive").textContent=(language==="hi"?"हल किए: ":"Answered ")+n+" / 20";document.getElementById("bar").style.width=(n*5)+"%";renderGrid()}
 document.getElementById("langEn").onclick=()=>chooseLanguage("en");document.getElementById("langHi").onclick=()=>chooseLanguage("hi");document.getElementById("toggleGrid").onclick=()=>document.getElementById("qnav").classList.toggle("hidden");document.getElementById("prev").onclick=()=>{if(idx>0){idx--;render()}};document.getElementById("next").onclick=()=>{if(idx<19){idx++;render()}};document.getElementById("mark").onclick=()=>{marked[idx]=!marked[idx];renderGrid()};function reattempt(){start(currentTestNo)}
 const sessionParams=new URLSearchParams(location.search);if(sessionParams.get("session")==="1"||sessionParams.has("test")){currentTestNo=Math.max(1,Math.min(200,Number(sessionParams.get("test"))||1));language=sessionParams.get("lang")==="hi"?"hi":"en";document.querySelector("main > .panel").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");qs=build(currentTestNo);answers={};marked={};idx=0;submitted=false;secondsLeft=1500;render();startTimer();
-// Keep the active CBT session on this page when Android/browser Back is pressed.
-history.pushState({examoraTest:true},"",location.href);
-window.addEventListener("popstate",()=>{if(!submitted)history.pushState({examoraTest:true},"",location.href)});
-window.addEventListener("keydown",e=>{if(!submitted&&(e.key==="Backspace"||e.key==="BrowserBack"))e.preventDefault()});
-window.addEventListener("beforeunload",e=>{if(!submitted){e.preventDefault();e.returnValue=""}});
+// Trap browser Back while a test is active.
+history.pushState({examoraTest:true,lock:1},"",location.href);
+history.pushState({examoraTest:true,lock:2},"",location.href);
+window.addEventListener("popstate",()=>{
+  if(!submitted){
+    history.pushState({examoraTest:true,lock:2},"",location.href);
+  }
+});
+window.addEventListener("keydown",e=>{
+  if(!submitted&&(e.key==="Backspace"||e.key==="BrowserBack"||e.key==="Escape"))e.preventDefault();
+});
+window.addEventListener("beforeunload",e=>{
+  if(!submitted){e.preventDefault();e.returnValue="Your test is not submitted yet.";}
+});
 }
 document.getElementById("submit").onclick=()=>{if(submitted)return;submitted=true;clearInterval(timerHandle);let correct=qs.reduce((s,q,i)=>s+(answers[i]===q.correct?1:0),0),wrong=Object.keys(answers).length-correct,unattempted=20-Object.keys(answers).length,score=Math.round((correct*2-wrong*0.25)*100)/100;savedResults[currentTestNo]={score,correct,wrong,unattempted};try{localStorage.setItem(resultKey,JSON.stringify(savedResults))}catch(e){}showTestCard(currentTestNo);render();let box=document.getElementById("result");box.classList.remove("hidden");box.innerHTML="<h2>Test Result</h2><h1>"+score+" / 40 Marks</h1><p>Correct: "+correct+" × 2 = "+(correct*2)+" marks</p><p>Wrong: "+wrong+" × −0.25 = −"+(wrong*0.25)+" marks</p><p>Not Attempted: "+unattempted+" (No negative marks)</p><p class='muted'>Your score is saved in Test "+currentTestNo+" box. Use ATTEMPT AGAIN there to retry.</p>";box.scrollIntoView({behavior:"smooth"})};
 </script></body></html>
