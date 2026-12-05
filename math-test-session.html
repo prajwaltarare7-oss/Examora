@@ -17,8 +17,8 @@ main{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:8px;o
 .question-box h3{font-size:clamp(18px,2.6vh,23px);line-height:1.35;margin:0;text-align:left;overflow-wrap:anywhere}
 .answers-box{display:flex;flex-direction:column;justify-content:flex-start;gap:7px}
 .answers-box .opts{display:flex;flex-direction:column;gap:7px;min-height:0}
-.option{display:flex;align-items:center;padding:clamp(10px,1.7vh,14px);margin:0;font-size:clamp(16px,2.2vh,20px);line-height:1.3;border:1px solid #ffffff24;border-radius:11px;min-height:42px;overflow-wrap:anywhere}
-.option input{width:19px;height:19px;flex:0 0 auto;margin-right:12px}
+.option{display:flex;align-items:center;padding:clamp(12px,2vh,16px);margin:0;font-size:clamp(18px,2.5vh,22px);line-height:1.3;border:1px solid #ffffff24;border-radius:11px;min-height:50px;overflow-wrap:anywhere}
+.option input{width:22px;height:22px;flex:0 0 auto;margin-right:13px}
 #quiz>.row{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
 #quiz>.row button{padding:10px 4px;font-size:14px}
 #quiz>.panel:last-child{flex:0 0 auto;margin:0;padding:7px;border-radius:10px}
@@ -27,7 +27,7 @@ main{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:8px;o
 .qgrid{grid-template-columns:repeat(10,1fr);gap:5px;margin:6px 0}
 .qbox{padding:7px 2px;font-size:12px}
 .solution{font-size:14px;line-height:1.4;margin-top:8px}
-@media(max-height:650px){main{padding:5px}#quiz>.panel:first-child{padding:7px}.question-box,.answers-box{padding:9px}.question-box h3{font-size:18px}.option{padding:8px;font-size:16px;min-height:36px}.answers-box{gap:5px}.answers-box .opts{gap:5px}#quiz>.row button{padding:7px 3px}#submit{padding:8px!important}}
+@media(max-height:650px){main{padding:5px}#quiz>.panel:first-child{padding:7px}.question-box,.answers-box{padding:9px}.question-box h3{font-size:18px}.option{padding:10px;font-size:18px;min-height:42px}.option input{width:20px;height:20px}.answers-box{gap:5px}.answers-box .opts{gap:5px}#quiz>.row button{padding:7px 3px}#submit{padding:8px!important}}
 </style></head><body>
 <header><a class="brand" href="./">EXAM<span>ORA</span></a><a href="mathematics.html">← Mathematics</a></header>
 <div id="langModal" class="lang-modal hidden"><div class="lang-card"><h2>Select Language / भाषा चुनें</h2><button id="langEn" type="button">English</button><button id="langHi" type="button">हिंदी</button></div></div><main><div class="panel"><div class="muted">SSC GD • MATHEMATICS</div><h2 id="topicTitle">Topic Test</h2><p class="muted">Each test has 20 questions. Tap the test number you want to start.</p><div id="testList" class="test-list"></div><p class="muted" id="status">Questions are generated from topic-specific arithmetic templates. Values change by test.</p></div>
