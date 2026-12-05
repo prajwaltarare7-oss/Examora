@@ -52,7 +52,7 @@ function make(seed,n){
  if(variant!==0){
   switch(topic){
    case "Number System":
-    if(variant===1){let k=b(),p=a(),v=k*p;q=add("A number leaves remainder "+(k-1)+" when divided by "+k+". Which expression is always divisible by "+k+"?",["n+1","n−1","n+k−1","n+k"],0,"If n leaves remainder "+(k-1), then n+1 is divisible by "+k+".");}
+    if(variant===1){let k=b(),p=a(),v=k*p;q=add("A number leaves remainder "+(k-1)+" when divided by "+k+". Which expression is always divisible by "+k+"?",["n+1","n−1","n+k−1","n+k"],0,"If n leaves remainder "+(k-1)+", then n+1 is divisible by "+k+".");}
     else {let p=a(),qv=b(),l=p*qv;q=add("The HCF of two numbers is "+p+" and their LCM is "+l+". If one number is "+p*qv+", find the other number.",[String(p),String(qv),String(l),String(p+qv)],0,"Product of two numbers = HCF × LCM. Other number = ("+p+" × "+l+") / "+(p*qv)+" = "+qv+".");}
     break;
    case "Whole Numbers":
