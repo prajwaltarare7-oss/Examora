@@ -17,7 +17,7 @@ function gcd(a,b){return b?gcd(b,a%b):a}
 function make(seed,n){
  let r=rng(seed*997+n*7919),a=()=>Math.floor(r()*18)+3,b=()=>Math.floor(r()*12)+2;
  let x=a(),y=b(),z=a(),q,variant=(n+seed)%3;
- const add=(question,opts,correct,solution)=>({question,opts:opts.map(String),correct,solution});
+ const add=(question,opts,correct,solution)=>({question,opts:opts.map(String),correct,solution,questionType:topic+" · "+["Concept / Direct","Application / Reverse","Multi-step / Comparison"][variant],patternId:topic+"-"+variant});
  if(variant!==0){
   switch(topic){
    case "Number System":
