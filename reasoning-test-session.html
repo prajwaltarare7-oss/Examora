@@ -107,5 +107,20 @@ window.addEventListener("beforeunload",e=>{
   if(!submitted){e.preventDefault();e.returnValue="Your test is not submitted yet.";}
 });
 }
-document.getElementById("submit").onclick=()=>{if(submitted)return;submitted=true;clearInterval(timerHandle);let correct=qs.reduce((s,q,i)=>s+(answers[i]===q.correct?1:0),0),wrong=Object.keys(answers).length-correct,unattempted=20-Object.keys(answers).length,score=Math.round((correct*2-wrong*0.25)*100)/100;const resultData={exam:location.pathname.includes("reasoning")?"Reasoning":"Mathematics",topic,testNo:currentTestNo,language,score,correct,wrong,unattempted,total:40,questions:qs,answers};savedResults[currentTestNo]={score,correct,wrong,unattempted};try{localStorage.setItem(resultKey,JSON.stringify(savedResults));sessionStorage.setItem("examora_latest_result",JSON.stringify(resultData))}catch(e){}location.replace("test-result.html")};
+document.getElementById("submit").onclick=()=>{
+ if(submitted)return;
+ submitted=true;clearInterval(timerHandle);
+ const correct=qs.reduce((s,q,i)=>s+(answers[i]===q.correct?1:0),0);
+ const wrong=Object.keys(answers).length-correct;
+ const unattempted=20-Object.keys(answers).length;
+ const score=Math.round((correct*2-wrong*0.25)*100)/100;
+ const resultData={exam:"Reasoning",topic,testNo:currentTestNo,language,score,correct,wrong,unattempted,total:40,questions:qs,answers};
+ savedResults[currentTestNo]={score,correct,wrong,unattempted};
+ try{
+   localStorage.setItem(resultKey,JSON.stringify(savedResults));
+   localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
+   sessionStorage.setItem("examora_latest_result",JSON.stringify(resultData));
+ }catch(e){alert("Result save failed: "+e.message);submitted=false;return;}
+ window.location.href=new URL("test-result.html",window.location.href).href;
+};
 </script></body></html>
