@@ -8,32 +8,112 @@ const testList=document.getElementById("testList"),testCards={},resultKey="examo
 let qs=[],answers={},idx=0,submitted=false,currentTestNo=1,language='en',marked={},timerHandle=null,secondsLeft=1500;
 function rng(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 function pick(r,a){return a[Math.floor(r()*a.length)]}
-function qmake(seed,n){let r=rng(seed*997+n*7919),a=()=>Math.floor(r()*15)+3,b=()=>Math.floor(r()*9)+2,x=a(),y=b(),z=a(),q,correct=0;
-const make=(question,opts,solution,ci=0)=>({question,opts:opts.map(String),correct:ci,solution});
-switch(topic){
-case "Analogy": {let pairs=[["Bird","Nest","Bee","Hive"],["Author","Book","Composer","Music"],["Doctor","Hospital","Teacher","School"],["Puppy","Dog","Kitten","Cat"],["Finger","Hand","Toe","Foot"],["Car","Road","Train","Track"]],p=pick(r,pairs);q=make(p[0]+" is related to "+p[1]+" in the same way "+p[2]+" is related to:",[p[3],"Food","Water","House"],"The relation is an object and its usual home/place.",0);break}
-case "Similarities and Differences": {let odd=pick(r,["Square","Triangle","Circle","Rectangle"]);let all=["Square","Triangle","Circle","Rectangle"];let opts=[odd,...all.filter(v=>v!==odd).slice(0,3)];let actual=pick(r,["Circle","Triangle"]);q=make("Which figure has no straight sides?",["Square","Triangle","Circle","Rectangle"],"A circle has a curved boundary and no straight sides.",2);break}
-case "Spatial Visualization": q=make("A cube has how many edges?",["8","10","12","14"],"A cube has 12 edges.",2);break;
-case "Spatial Orientation": q=make("A person faces north, turns right, then turns right again. Which direction is the person facing?",["North","South","East","West"],"North → East → South.",1);break;
-case "Visual Memory": {let seq=Array.from({length:5},()=>pick(r,["▲","●","■","◆"]));let at=Math.floor(r()*5);q=make("Observe the sequence: "+seq.join("  ")+". Which symbol was at position "+(at+1)+"?",[seq[at],...["▲","●","■","◆"].filter(v=>v!==seq[at])],"The symbol at the requested position is "+seq[at]+".",0);break}
-case "Discrimination": q=make("Choose the pair that is exactly identical.",["AB8D / ABBD","PQR7 / PQR7","6G2O / 6G20","MN5N / MNSN"],"Only the second pair matches character by character.",1);break;
-case "Observation": {let str=Array.from({length:8},()=>pick(r,["A","B","C","D","7","9"])).join("");let ch=str[Math.floor(r()*8)];q=make("In the code "+str+", how many times does '"+ch+"' appear?",[String([...str].filter(v=>v===ch).length),String([...str].filter(v=>v===ch).length+1),String(Math.max(0,[...str].filter(v=>v===ch).length-1)),"0"],"Count each occurrence of "+ch+" in the given sequence.",0);break}
-case "Relationship Concepts": case "Blood Relation": {let rel=pick(r,[["father's sister","aunt"],["mother's father","maternal grandfather"],["brother's son","nephew"],["sister's daughter","niece"]]);q=make("Your "+rel[0]+" is your:",[rel[1],"Cousin","Brother","Uncle"],"The stated family relationship is "+rel[1]+".",0);break}
-case "Arithmetical Reasoning": q=make("A number is multiplied by "+x+" and then "+y+" is added. The result is "+(x*z+y)+". Find the number.",[String(z),String(z+1),String(z-1),String(x+y)],"Let number be N. "+x+"N + "+y+" = "+(x*z+y)+", so N = "+z+".",0);break;
-case "Figural Classification": q=make("Which one is different from the others?",["▲","■","●","◆"],"The circle is the only option without straight sides.",2);break;
-case "Arithmetic Number Series": case "Number Series": {let d=pick(r,[2,3,4,5,6]);let start=a();let seq=[0,1,2,3].map(i=>start+i*d);q=make("Find the next number: "+seq.join(", ")+", ?",[String(start+4*d),String(start+5*d),String(start+4*d+1),String(start+3*d)],"The series increases by "+d+" each time. Next = "+(start+4*d)+".",0);break}
-case "Non-Verbal Series": q=make("Complete the repeating pattern: ▲, ●, ■, ▲, ●, ?",["▲","●","■","◆"],"The pattern repeats ▲, ●, ■. The next symbol is ■.",2);break;
-case "Coding and Decoding": {let word=pick(r,["CAT","DOG","PEN","SUN"]);let coded=[...word].map(c=>String.fromCharCode(c.charCodeAt(0)+1)).join("");q=make("If each letter is replaced by the next letter in the alphabet, how is "+word+" coded?",[coded,[...word].map(c=>String.fromCharCode(c.charCodeAt(0)-1)).join(""),word.split("").reverse().join(""),coded.split("").reverse().join("")],"Move every letter one place forward: "+word+" → "+coded+".",0);break}
-case "Direction Test": q=make("A person walks "+x+" m north and then "+y+" m south. What is the final direction from the starting point?",[x>y?"North":y>x?"South":"At starting point","East","West","Cannot be determined"],"Compare north and south distances; the larger distance determines the final direction.",0);break;
-case "Alphabet Series": {let start=pick(r,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]);let step=pick(r,[2,3,4]);let s=[0,1,2,3].map(i=>String.fromCharCode(64+start+i*step));let ans=String.fromCharCode(64+start+4*step);q=make("Find the next letter: "+s.join(", ")+", ?",[ans,String.fromCharCode(ans.charCodeAt(0)+1),String.fromCharCode(ans.charCodeAt(0)-1),s[3]],"Letters move forward by "+step+" positions each time. Next letter is "+ans+".",0);break}
-case "Mirror Image": q=make("In a vertical mirror, which side of an object appears on the left?",["Its original right side","Its original left side","Top side","Bottom side"],"A vertical mirror causes left-right reversal.",0);break;
-case "Water Image": q=make("A water image is formed by reflection across which line?",["Horizontal line","Vertical line","Diagonal line","Curved line"],"A water image is a reflection across a horizontal line.",0);break;
-case "Paper Folding and Cutting": q=make("A paper is folded once in half. One hole is punched away from the fold. How many holes appear when fully unfolded?",["1","2","3","4"],"One fold creates two layers, so the hole appears twice.",1);break;
-case "Embedded Figures": q=make("Which simple shape can be traced inside a standard five-point star?",["Triangle","Circle","Oval","Pentagon only"],"A five-point star contains several triangles.",0);break;
-case "Odd One Out": q=make("Find the odd one out: 16, 25, 36, 48.",["16","25","36","48"],"16, 25 and 36 are perfect squares; 48 is not.",3);break;
-default:q=make("Find the next number: 2, 4, 6, 8, ?",["10","11","12","14"],"The sequence increases by 2.",0)
+function qmake(seed,n){
+ let r=rng(seed*997+n*7919),a=()=>Math.floor(r()*15)+3,b=()=>Math.floor(r()*9)+2,x=a(),y=b(),z=a(),q,variant=(n+seed)%3;
+ const make=(question,opts,solution,ci=0)=>({question,opts:opts.map(String),correct:ci,solution});
+ const pick=(r,a)=>a[Math.floor(r()*a.length)];
+ if(variant!==0){
+  switch(topic){
+   case "Analogy":
+    if(variant===1)q=make("Book : Reading :: Fork : ?",["Writing","Eating","Drawing","Sleeping"],"A book is used for reading; a fork is used for eating.",1);
+    else q=make("8 : 64 :: 6 : ?",["12","24","36","48"],"The second number is the square of the first: 6² = 36.",2);
+    break;
+   case "Similarities and Differences":
+    if(variant===1)q=make("Which word does not belong to the group?",["January","March","Monday","July"],"Monday is a day; the others are months.",2);
+    else q=make("Which number is different from the others?",["9","16","25","30"],"9, 16 and 25 are perfect squares; 30 is not.",3);
+    break;
+   case "Spatial Visualization":
+    if(variant===1)q=make("A cube is painted on all faces and cut into 27 equal smaller cubes. How many small cubes have paint on exactly three faces?",["4","6","8","12"],"Only the 8 corner cubes have exactly three painted faces.",2);
+    else q=make("How many faces does a cuboid have?",["4","6","8","12"],"A cuboid has 6 faces.",1);
+    break;
+   case "Spatial Orientation": case "Direction Test":
+    if(variant===1)q=make("A person faces east, turns left, then right, then right. Which direction now?",["North","South","East","West"],"East → North → East → South.",1);
+    else q=make("Ravi walks 5 m north, 5 m east and 5 m south. Where is he from the starting point?",["5 m east","5 m west","5 m north","At start"],"North and south movements cancel; Ravi is 5 m east.",0);
+    break;
+   case "Visual Memory":
+    if(variant===1)q=make("In the sequence A7B9C7D, how many times does the digit 7 appear?",["0","1","2","3"],"The digit 7 appears twice.",2);
+    else q=make("Remember the sequence 4, 8, 2, 9, 5. What was the fourth number?",["8","2","9","5"],"The fourth number is 9.",2);
+    break;
+   case "Discrimination": case "Observation":
+    if(variant===1)q=make("How many times does the letter A occur in BANANA?",["1","2","3","4"],"BANANA contains three A letters.",2);
+    else q=make("Which pair is exactly the same?",["K8P2 / K8PZ","M4N7 / M4N7","6B0O / 6B00","R5S8 / R5SB"],"Only the second pair matches character by character.",1);
+    break;
+   case "Relationship Concepts": case "Blood Relation":
+    if(variant===1)q=make("Pointing to a girl, Amit says, 'She is the daughter of my mother's only son.' How is the girl related to Amit?",["Sister","Daughter","Niece","Cousin"],"Amit is his mother's only son; the girl's parent is Amit, so she is his daughter.",1);
+    else q=make("P is the brother of Q. Q is the mother of R. How is P related to R?",["Father","Maternal uncle","Brother","Grandfather"],"The brother of R's mother is R's maternal uncle.",1);
+    break;
+   case "Arithmetical Reasoning":
+    if(variant===1)q=make("If 4 ★ 3 = 4² + 3, what is 5 ★ 2?",["12","25","27","32"],"Apply the rule a ★ b = a² + b = 25 + 2 = 27.",2);
+    else q=make("A number is doubled and 7 is added to get 31. Find the number.",["10","11","12","13"],"Let n be the number. 2n + 7 = 31, so n = 12.",2);
+    break;
+   case "Figural Classification":
+    if(variant===1)q=make("Which shape has exactly three sides?",["Square","Triangle","Circle","Rectangle"],"A triangle has exactly three sides.",1);
+    else q=make("Which shape has no vertex?",["Triangle","Square","Pentagon","Circle"],"A circle has no vertices.",3);
+    break;
+   case "Arithmetic Number Series": case "Number Series":
+    if(variant===1)q=make("Find the missing number: 2, 6, 12, 20, 30, ?",["36","40","42","44"],"Differences are 4, 6, 8, 10; next difference is 12. Answer 42.",2);
+    else q=make("Find the next number: 3, 9, 27, 81, ?",["162","189","243","324"],"Each term is multiplied by 3. Next = 243.",2);
+    break;
+   case "Non-Verbal Series":
+    if(variant===1)q=make("Complete the pattern: ▲, ▲, ●, ▲, ▲, ●, ?",["▲","●","■","◆"],"The repeating group is ▲, ▲, ●. Next is ▲.",0);
+    else q=make("Complete the pattern: ■, ●, ■, ●, ■, ?",["■","●","▲","◆"],"The symbols alternate between square and circle. Next is ●.",1);
+    break;
+   case "Coding and Decoding":
+    if(variant===1)q=make("If each letter is moved two places forward, how is FAN coded?",["HCP","HBO","GCP","FBO"],"F→H, A→C, N→P. Code = HCP.",0);
+    else q=make("If CAT is coded as 3120 using letter positions, how is DOG coded?",["4157","4156","4715","4517"],"D=4, O=15, G=7; write the positions together: 4157.",0);
+    break;
+   case "Alphabet Series":
+    if(variant===1)q=make("Find the next letter: A, C, F, J, O, ?",["S","T","U","V"],"The jumps are +2, +3, +4, +5; next is +6 = U.",2);
+    else q=make("Which letter is 5 places after M?",["Q","R","S","T"],"N, O, P, Q, R: five places after M is R.",1);
+    break;
+   case "Mirror Image":
+    if(variant===1)q=make("In a vertical mirror, the letter 'b' most closely appears as:",["d","p","q","b"],"A vertical mirror reverses left and right; lowercase b appears like d.",0);
+    else q=make("Which direction is reversed by a vertical mirror?",["Up and down","Left and right","Front and back only","None"],"A vertical mirror reverses left and right.",1);
+    break;
+   case "Water Image":
+    if(variant===1)q=make("In a water image, which part of a figure appears at the top?",["Its original bottom","Its original top","Its original left","Its original right"],"A water image reverses top and bottom.",0);
+    else q=make("A water image is a reflection across which axis?",["X-axis (horizontal)","Y-axis (vertical)","Diagonal axis","No axis"],"Water reflection flips top and bottom across a horizontal line.",0);
+    break;
+   case "Paper Folding and Cutting":
+    if(variant===1)q=make("A sheet is folded in half twice. One hole is punched through all layers. How many holes appear after unfolding?",["2","4","6","8"],"Two folds create four layers, so the hole appears in four positions.",1);
+    else q=make("A paper is folded once and two holes are punched through both layers. How many holes appear after unfolding?",["2","3","4","6"],"Each of the two holes is mirrored across the fold, giving four holes.",2);
+    break;
+   case "Embedded Figures":
+    if(variant===1)q=make("Which smaller shape is clearly present in a standard rectangle divided by one diagonal?",["Two triangles","Two circles","One pentagon","One hexagon"],"A diagonal divides a rectangle into two triangles.",0);
+    else q=make("A square is divided by both diagonals. How many small triangles are formed?",["2","4","6","8"],"Both diagonals divide the square into four small triangles.",1);
+    break;
+   case "Odd One Out":
+    if(variant===1)q=make("Find the odd one out: 8, 27, 64, 100.",["8","27","64","100"],"8, 27 and 64 are cubes; 100 is not.",3);
+    else q=make("Find the odd one out: 11, 13, 17, 21.",["11","13","17","21"],"11, 13 and 17 are prime; 21 is composite.",3);
+    break;
+  }
+  if(q)return q;
+ }
+ switch(topic){
+ case "Analogy": {let pairs=[["Bird","Nest","Bee","Hive"],["Author","Book","Composer","Music"],["Doctor","Hospital","Teacher","School"],["Puppy","Dog","Kitten","Cat"],["Finger","Hand","Toe","Foot"],["Car","Road","Train","Track"]],p=pick(r,pairs);q=make(p[0]+" is related to "+p[1]+" in the same way "+p[2]+" is related to:",[p[3],"Food","Water","House"],"The relation is an object and its usual home/place.",0);break}
+ case "Similarities and Differences": q=make("Which item is different from the others?",["Square","Triangle","Circle","Rectangle"],"A circle has no straight sides; the others are polygons.",2);break;
+ case "Spatial Visualization": q=make("A cube has how many edges?",["8","10","12","14"],"A cube has 12 edges.",2);break;
+ case "Spatial Orientation": q=make("A person faces north, turns right, then turns right again. Which direction is the person facing?",["North","South","East","West"],"North → East → South.",1);break;
+ case "Visual Memory": {let seq=Array.from({length:5},()=>pick(r,["▲","●","■","◆"])),at=Math.floor(r()*5);q=make("Observe the sequence: "+seq.join("  ")+". Which symbol was at position "+(at+1)+"?",[seq[at],...["▲","●","■","◆"].filter(v=>v!==seq[at])],"The symbol at the requested position is "+seq[at]+".",0);break}
+ case "Discrimination": q=make("Choose the pair that is exactly identical.",["AB8D / ABBD","PQR7 / PQR7","6G2O / 6G20","MN5N / MNSN"],"Only the second pair matches character by character.",1);break;
+ case "Observation": {let str=Array.from({length:8},()=>pick(r,["A","B","C","D","7","9"])).join(""),ch=str[Math.floor(r()*8)],count=[...str].filter(v=>v===ch).length;q=make("In the code "+str+", how many times does '"+ch+"' appear?",[String(count),String(count+1),String(Math.max(0,count-1)),"0"],"Count each occurrence of "+ch+" in the given sequence.",0);break}
+ case "Relationship Concepts": case "Blood Relation": {let rel=pick(r,[["father's sister","aunt"],["mother's father","maternal grandfather"],["brother's son","nephew"],["sister's daughter","niece"]]);q=make("Your "+rel[0]+" is your:",[rel[1],"Cousin","Brother","Uncle"],"The stated family relationship is "+rel[1]+".",0);break}
+ case "Arithmetical Reasoning": q=make("A number is multiplied by "+x+" and then "+y+" is added. The result is "+(x*z+y)+". Find the number.",[String(z),String(z+1),String(z-1),String(x+y)],"Let number be N. "+x+"N + "+y+" = "+(x*z+y)+", so N = "+z+".",0);break;
+ case "Figural Classification": q=make("Which one is different from the others?",["▲","■","●","◆"],"The circle is the only option without straight sides.",2);break;
+ case "Arithmetic Number Series": case "Number Series": {let d=pick(r,[2,3,4,5,6]),start=a(),seq=[0,1,2,3].map(i=>start+i*d);q=make("Find the next number: "+seq.join(", ")+", ?",[String(start+4*d),String(start+5*d),String(start+4*d+1),String(start+3*d)],"The series increases by "+d+" each time. Next = "+(start+4*d)+".",0);break}
+ case "Non-Verbal Series": q=make("Complete the repeating pattern: ▲, ●, ■, ▲, ●, ?",["▲","●","■","◆"],"The pattern repeats ▲, ●, ■. The next symbol is ■.",2);break;
+ case "Coding and Decoding": {let word=pick(r,["CAT","DOG","PEN","SUN"]),coded=[...word].map(c=>String.fromCharCode(c.charCodeAt(0)+1)).join("");q=make("If each letter is replaced by the next letter in the alphabet, how is "+word+" coded?",[coded,[...word].map(c=>String.fromCharCode(c.charCodeAt(0)-1)).join(""),word.split("").reverse().join(""),coded.split("").reverse().join("")],"Move every letter one place forward: "+word+" → "+coded+".",0);break}
+ case "Direction Test": q=make("A person walks "+x+" m north and then "+y+" m south. What is the final direction from the starting point?",[x>y?"North":y>x?"South":"At starting point","East","West","Cannot be determined"],"Compare north and south distances; the larger distance determines the final direction.",0);break;
+ case "Alphabet Series": {let start=pick(r,Array.from({length:20},(_,i)=>i+1)),step=pick(r,[2,3,4]),s=[0,1,2,3].map(i=>String.fromCharCode(64+start+i*step)),ans=String.fromCharCode(64+start+4*step);q=make("Find the next letter: "+s.join(", ")+", ?",[ans,String.fromCharCode(ans.charCodeAt(0)+1),String.fromCharCode(ans.charCodeAt(0)-1),s[3]],"Letters move forward by "+step+" positions each time. Next letter is "+ans+".",0);break}
+ case "Mirror Image": q=make("In a vertical mirror, which side of an object appears on the left?",["Its original right side","Its original left side","Top side","Bottom side"],"A vertical mirror causes left-right reversal.",0);break;
+ case "Water Image": q=make("A water image is formed by reflection across which line?",["Horizontal line","Vertical line","Diagonal line","Curved line"],"A water image is a reflection across a horizontal line.",0);break;
+ case "Paper Folding and Cutting": q=make("A paper is folded once in half. One hole is punched away from the fold. How many holes appear when fully unfolded?",["1","2","3","4"],"One fold creates two layers, so the hole appears twice.",1);break;
+ case "Embedded Figures": q=make("Which simple shape can be traced inside a standard five-point star?",["Triangle","Circle","Oval","Pentagon only"],"A five-point star contains several triangles.",0);break;
+ case "Odd One Out": q=make("Find the odd one out: 16, 25, 36, 48.",["16","25","36","48"],"16, 25 and 36 are perfect squares; 48 is not.",3);break;
+ default:q=make("Find the next number: 2, 4, 6, 8, ?",["10","11","12","14"],"The sequence increases by 2.",0);
+ }
+ return q;
 }
-return q}
 function build(seed){return Array.from({length:20},(_,i)=>{let q=qmake(seed,i);let correct=q.opts[q.correct];let uniq=[...new Set(q.opts)];while(uniq.length<4)uniq.push("Option "+(uniq.length+1));q.opts=uniq.slice(0,4);q.correct=q.opts.indexOf(correct);return q})}
 function localize(t){if(language!=="hi")return t;const pairs=[["Find the HCF of","इन संख्याओं का महत्तम समापवर्तक ज्ञात करें"],["Evaluate:","मान ज्ञात करें:"],["Calculate","गणना करें"],["Find","ज्ञात करें"],["What is","क्या है"],["Which","कौन सा"],["is related to","का संबंध है"],["in the same way","उसी प्रकार"],["Which figure has no straight sides?","किस आकृति की कोई सीधी भुजा नहीं है?"],["A vehicle travels at","एक वाहन की गति"],["for","के लिए"],["hours","घंटे"],["days","दिन"],["years","वर्ष"],["simple interest","साधारण ब्याज"],["at","की दर से"],["per annum","प्रतिवर्ष"],["profit","लाभ"],["discount","छूट"],["Marked price","अंकित मूल्य"],["selling price","विक्रय मूल्य"],["area","क्षेत्रफल"],["square","वर्ग"],["The average","औसत"],["numbers","संख्याओं"],["Answer","उत्तर"],["Question","प्रश्न"]];let out=String(t);for(const p of pairs)out=out.split(p[0]).join(p[1]);return out}
 function start(testNo){currentTestNo=testNo;document.getElementById("langModal").classList.remove("hidden")}
