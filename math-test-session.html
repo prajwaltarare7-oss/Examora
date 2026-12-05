@@ -65,7 +65,7 @@ function make(seed,n){
     break;
    case "Fractions":
     if(variant===1){let den=y+4,num=2,qty=den*6,ans=num/den*qty;q=add("Find "+num+"/"+den+" of "+qty+".",[ans,qty/num,qty-den,qty*num/den+den],0,"A fraction of a quantity = numerator × quantity ÷ denominator = "+num+" × "+qty+" ÷ "+den+" = "+ans+".");}
-    else {let d1=4+(b()%3),d2=6+(b()%3),n1=d1-1,n2=d2-2,left=n1*d2,right=n2*d1,greater=left>right?n1+"/"+d1:n2+"/"+d2,correct=left>right?1:2;q=add("Which is greater: "+n1+"/"+d1+" or "+n2+"/"+d2+"?",["They are equal",n1+"/"+d1,n2+"/"+d2,"Cannot compare"],correct,"Cross-products: "+left+" and "+right+". The greater fraction is "+greater+".");}
+    else {let d1=4+(b()%3),d2=6+(b()%3),n1=d1-1,n2=d2-3,left=n1*d2,right=n2*d1,greater=left>right?n1+"/"+d1:n2+"/"+d2,correct=left>right?1:2;q=add("Which is greater: "+n1+"/"+d1+" or "+n2+"/"+d2+"?",["They are equal",n1+"/"+d1,n2+"/"+d2,"Cannot compare"],correct,"Cross-products: "+left+" and "+right+". The greater fraction is "+greater+".");}
     break;
    case "Basic Arithmetic Operations":
     if(variant===1){let p=b(),u=a(),v=b(),ans=(u+v)*p;q=add("Evaluate: ("+u+" + "+v+") × "+p+".",[ans,u+v*p,u*p+v,(u+v)+p],0,"Brackets first: "+u+" + "+v+" = "+(u+v)+". Then × "+p+" = "+ans+".");}
