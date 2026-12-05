@@ -15,8 +15,7 @@
 <section class="share-panel" aria-label="Share EXAMORA">
 <h2>Share EXAMORA</h2>
 <p>Share this website with friends and other students.</p>
-<div class="share-link-row"><input id="siteLink" type="text" value="https://prajwaltarare7-oss.github.io/Examora/" readonly aria-label="Website link"><button id="copyLink" type="button">Copy Link</button></div>
-<button id="shareLink" class="share-button" type="button">Share Website</button>
+<div class="share-link-row"><input id="siteLink" type="text" value="https://prajwaltarare7-oss.github.io/Examora/" readonly aria-label="Website link"><button id="copyLink" type="button">Copy</button><button id="shareLink" class="share-button" type="button">Share</button></div>
 <p id="shareStatus" class="share-status" role="status" aria-live="polite"></p>
 </section>
 <footer>EXAMORA</footer>
@@ -24,12 +23,12 @@
 .share-panel{margin:34px auto 0;padding:20px;border:1px solid #ffffff20;border-radius:18px;background:#1b2a40;max-width:560px;text-align:center}
 .share-panel h2{margin:0 0 8px;color:#f4f7ff}
 .share-panel p{color:#aab8cc;font-size:14px;line-height:1.5}
-.share-link-row{display:flex;gap:8px;margin-top:14px}
-.share-link-row input{min-width:0;flex:1;padding:12px;border-radius:10px;border:1px solid #ffffff30;background:#0e192b;color:#f4f7ff;font-size:13px}
-.share-link-row button,.share-button{border:0;border-radius:10px;padding:12px 15px;background:#65d6c4;color:#071b25;font-weight:700;font-size:14px}
-.share-button{width:100%;margin-top:10px}
+.share-link-row{display:flex;gap:7px;margin-top:14px;align-items:center}
+.share-link-row input{min-width:0;flex:1;padding:9px;border-radius:9px;border:1px solid #ffffff30;background:#0e192b;color:#f4f7ff;font-size:11px}
+.share-link-row button,.share-button{border:0;border-radius:9px;padding:9px 11px;background:#65d6c4;color:#071b25;font-weight:700;font-size:12px;white-space:nowrap}
+.share-button{width:auto;margin-top:0;flex:0 0 auto}
 .share-status{min-height:18px;margin-bottom:0}
-@media(max-width:430px){.share-link-row{flex-direction:column}.share-link-row button{width:100%}}
+@media(max-width:430px){.share-link-row{flex-direction:row;gap:6px}.share-link-row input{font-size:10px;padding:8px}.share-link-row button,.share-button{font-size:11px;padding:8px 9px}}
 </style>
 <script>
 (()=>{
