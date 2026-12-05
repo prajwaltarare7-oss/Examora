@@ -14,27 +14,94 @@ const testList=document.getElementById("testList"),testCards={},resultKey="examo
 let qs=[],answers={},idx=0,submitted=false,currentTestNo=1,language='en',marked={},timerHandle=null,secondsLeft=1500;
 function rng(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 function gcd(a,b){return b?gcd(b,a%b):a}
-function make(seed,n){let r=rng(seed*997+n*7919),a=()=>Math.floor(r()*18)+3,b=()=>Math.floor(r()*12)+2;let x=a(),y=b(),z=a(),q;
-const add=(question,opts,correct,solution)=>({question,opts,correct,solution});
-switch(topic){
-case "Number System": {let k=a(),m=b(),h=gcd(m,m+6);let ans=k*h;q=add("Find the HCF of "+(k*m)+" and "+(k*(m+6))+".",[ans+"",(k*(h+1))+"",(k*(h+2))+"",(k*(h+3))+""],0,"HCF = "+k+" × HCF("+m+", "+(m+6)+") = "+ans+".");break}
-case "Whole Numbers": q=add("Evaluate: ("+x+" × "+y+") + ("+x+" × "+z+")",[(x*y+x*z)+"",(x+y+z)+"",(x*y*z)+"",(x*y+x+z)+""],0,"Factor x: "+x+" × ("+y+" + "+z+") = "+(x*(y+z))+".");break;
-case "Decimals": {let p=x/10,s=y/10;q=add("Calculate "+p.toFixed(1)+" × "+s.toFixed(1)+".",[(p*s).toFixed(2),(p+s).toFixed(2),(p*s*10).toFixed(2),(p/s).toFixed(2)],0,"Multiply  "+p.toFixed(1)+" × "+s.toFixed(1)+" = "+(p*s).toFixed(2)+".");break}
-case "Fractions": {let d=y+2,num=Math.max(1,y-1),d2=d+3,num2=2;q=add("Find "+num+"/"+d+" + "+num2+"/"+d2+".",[""+(num*d2+num2*d)+"/"+(d*d2),""+(num+num2)+"/"+(d+d2),""+(num*d2-num2*d)+"/"+(d*d2),""+(num*num2)+"/"+(d*d2)],0,"Use common denominator "+(d*d2)+": numerator = "+(num*d2+num2*d)+".");break}
-case "Basic Arithmetic Operations": {let t=b(),ans=x+y*z-t;q=add("Evaluate: "+x+" + "+y+" × "+z+" − "+t+".",[ans+"",(x+y)*z-t+"",(x+y*z+t)+"",(x*y+z-t)+""],0,"Multiply first: "+y+" × "+z+" = "+(y*z)+". Then "+x+" + "+(y*z)+" − "+t+" = "+ans+".");break}
-case "Percentage": {let pct=[10,12,15,20,25,30,40,50][Math.floor(r()*8)],v=x*10;q=add("Find "+pct+"% of "+v+".",[(v*pct/100)+"",(v/(pct/100))+"",(v*pct/10)+"",(v-pct)+""],0,pct+"% = "+pct+"/100; answer = "+(v*pct/100)+".");break}
-case "Ratio and Proportion": {let k=a(),u=b(),v=b();q=add("Divide "+(k*(u+v))+" in the ratio "+u+":"+v+". What is the smaller share?",[k*u+"",k*v+"",(u+v)+"",k+""],u<v?0:1,"Total parts = "+(u+v)+". One part = "+k+". Smaller share = "+(Math.min(u,v)*k)+".");break}
-case "Average": {let n=4,base=a(),sum=base*n,inc=b();q=add("The average of "+n+" numbers is "+base+". If one number is increased by "+inc+", what is the new average?",[(base+inc/n).toFixed(2),(base+inc).toFixed(2),(base-inc/n).toFixed(2),(sum+inc*2)/n+" "],0,"New average = (old total + increase) / "+n+" = "+(base+inc/n).toFixed(2)+".");break}
-case "Interest": {let P=x*100,R=[5,6,8,10,12][Math.floor(r()*5)],T=2;q=add("Find simple interest on ₹"+P+" at "+R+"% per annum for "+T+" years.",[(P*R*T/100)+"",(P*R/100)+"",(P*T/100)+"",(P*R*T/100+P)+""],0,"SI = P × R × T / 100 = ₹"+(P*R*T/100)+".");break}
-case "Profit and Loss": {let cp=x*10,pct=[10,15,20,25][Math.floor(r()*4)];q=add("An article costs ₹"+cp+". Find its selling price at "+pct+"% profit.",[cp*(1+pct/100)+"",cp*(1-pct/100)+"",cp+pct+"",cp/pct+""],0,"SP = CP × (100 + profit%)/100 = ₹"+(cp*(1+pct/100))+".");break}
-case "Discount": {let mp=x*100,d=[10,15,20,25][Math.floor(r()*4)];q=add("Marked price is ₹"+mp+". Find price after "+d+"% discount.",[mp*(1-d/100)+"",mp*d/100+"",mp*(1+d/100)+"",mp-d+""],0,"Selling price = MP × (100 − discount%)/100 = ₹"+(mp*(1-d/100))+".");break}
-case "Mensuration": {let side=x;q=add("Find the area of a square whose side is "+side+" cm.",[side*side+"",4*side+"",2*side+"",side*side*2+""],0,"Area = side² = "+side+" × "+side+" = "+side*side+" cm².");break}
-case "Time and Distance": {let speed=x*5,time=y;q=add("A vehicle travels at "+speed+" km/h for "+time+" hours. Find the distance.",[speed*time+"",speed/time+"",speed+time+"",speed*time*2+""],0,"Distance = speed × time = "+speed+" × "+time+" = "+speed*time+" km.");break}
-case "Ratio and Time": {let ratio1=x,ratio2=y;q=add("Two workers take time in the ratio "+ratio1+":"+ratio2+". If the faster worker takes "+(Math.min(ratio1,ratio2)*2)+" days, how many days does the slower worker take?",[Math.max(ratio1,ratio2)*2+"",(ratio1+ratio2)*2+"",Math.min(ratio1,ratio2)*2+"",(Math.max(ratio1,ratio2))+""],0,"Time ratio is "+ratio1+":"+ratio2+". Slower time = "+Math.max(ratio1,ratio2)+" parts; one part = 2 days. Answer = "+Math.max(ratio1,ratio2)*2+" days.");break}
-case "Time and Work": {let A=x,B=y;q=add("A completes a job in "+A+" days and B in "+B+" days. How much work do they complete together in one day?",[(A+B)+"/"+(A*B),""+(A*B)+"/"+(A+B),""+1/(A+B),""+(A*B)],1,"Combined one-day work = 1/"+A+" + 1/"+B+" = "+(A+B)+"/"+(A*B)+".");break}
-}
-let correct=q.correct;let correctVal=q.opts[correct];let opts=q.opts.map((v,i)=>({v,i})); // keep correct answer at its original index
-return q;
+function make(seed,n){
+ let r=rng(seed*997+n*7919),a=()=>Math.floor(r()*18)+3,b=()=>Math.floor(r()*12)+2;
+ let x=a(),y=b(),z=a(),q,variant=(n+seed)%3;
+ const add=(question,opts,correct,solution)=>({question,opts:opts.map(String),correct,solution});
+ if(variant!==0){
+  switch(topic){
+   case "Number System":
+    if(variant===1){let k=b(),p=a(),v=k*p;q=add("A number leaves remainder "+(k-1)+" when divided by "+k+". Which expression is always divisible by "+k+"?",["n+1","n+("+1+")","n−"+(k-1),"n+"+k],3,"If n leaves remainder "+(k-1), then n+1 is divisible by "+k+".");}
+    else {let p=a(),qv=b(),l=p*qv;q=add("The HCF of two numbers is "+p+" and their LCM is "+l+". If one number is "+p*qv+", find the other number.",[String(p),String(qv),String(l),String(p+qv)],1,"Product of two numbers = HCF × LCM. Other number = ("+p+" × "+l+") / "+(p*qv)+" = "+qv+".");}
+    break;
+   case "Whole Numbers":
+    if(variant===1){let m=a(),u=b(),v=a();let ans=m*(u+v);q=add("Using distributive property, evaluate "+m+" × ("+u+" + "+v+").",[ans,m*u+v,m+u+v,m*u*v],0,"First add inside brackets: "+u+" + "+v+" = "+(u+v)+". Then multiply by "+m+" to get "+ans+".");}
+    else {let n=a(),ans=n*100+n*10+7;q=add("What is the place value of "+n+" in the number "+ans+"?",[String(n),String(n*10),String(n*100),String(n*1000)],2,"The digit "+n+" is in the hundreds place, so its place value is "+(n*100)+".");}
+    break;
+   case "Decimals":
+    if(variant===1){let price=(x/2),qty=y,ans=price*qty;q=add("One notebook costs ₹"+price.toFixed(1)+". What is the cost of "+qty+" notebooks?",[ans.toFixed(2),(price+qty).toFixed(2),(ans/10).toFixed(2),(price*qty*10).toFixed(2)],0,"Total cost = unit price × quantity = "+price.toFixed(1)+" × "+qty+" = ₹"+ans.toFixed(2)+".");}
+    else {let p=x/10,v=y/10,ans=+(p+v).toFixed(2);q=add("A ribbon is "+p.toFixed(1)+" m long and another is "+v.toFixed(1)+" m. Find their total length.",[ans.toFixed(2),(p*v).toFixed(2),Math.abs(p-v).toFixed(2),(ans*10).toFixed(2)],0,"Add the lengths: "+p.toFixed(1)+" + "+v.toFixed(1)+" = "+ans.toFixed(2)+" m.");}
+    break;
+   case "Fractions":
+    if(variant===1){let den=y+4,num=2,qty=den*6,ans=num/den*qty;q=add("Find "+num+"/"+den+" of "+qty+".",[ans,qty/num,qty-den,qty*num/den+den],0,"A fraction of a quantity = numerator × quantity ÷ denominator = "+num+" × "+qty+" ÷ "+den+" = "+ans+".");}
+    else {let d1=4,d2=6,n1=3,n2=4;q=add("Which is greater: "+n1+"/"+d1+" or "+n2+"/"+d2+"?",["They are equal",n1+"/"+d1,n2+"/"+d2,"Cannot compare"],0,"Cross-products: "+n1+" × "+d2+" = "+(n1*d2)+" and "+n2+" × "+d1+" = "+(n2*d1)+". They are equal.");}
+    break;
+   case "Basic Arithmetic Operations":
+    if(variant===1){let p=b(),u=a(),v=b(),ans=(u+v)*p;q=add("Evaluate: ("+u+" + "+v+") × "+p+".",[ans,u+v*p,u*p+v,(u+v)+p],0,"Brackets first: "+u+" + "+v+" = "+(u+v)+". Then × "+p+" = "+ans+".");}
+    else {let p=b(),u=a(),v=b(),ans=u*p-v;q=add("Evaluate: "+u+" × "+p+" − "+v+".",[ans,u*(p-v),u+p-v,u*p+v],0,"Multiply first: "+u+" × "+p+" = "+(u*p)+". Subtract "+v+" to get "+ans+".");}
+    break;
+   case "Percentage":
+    if(variant===1){let pct=20+5*(b()%5),base=x*10,ans=base/(1+pct/100);q=add("After a "+pct+"% increase, a value becomes ₹"+(base+base*pct/100)+". Find the original value.",[base,base+base*pct/100,base/(pct/100),base-pct],0,"Original × "+(100+pct)+" / 100 = new value. Original = new value × 100 / "+(100+pct)+" = ₹"+base+".");}
+    else {let base=x*10,p1=10,p2=20,ans=base*(1+p1/100)*(1-p2/100);q=add("A price of ₹"+base+" is increased by "+p1+"% and then reduced by "+p2+"%. Find the final price.",[ans,base*(1+(p1-p2)/100),base*(1+p2/100),base],0,"Apply changes successively: "+base+" × 1.10 × 0.80 = ₹"+ans+".");}
+    break;
+   case "Ratio and Proportion":
+    if(variant===1){let u=2+(b()%4),v=3+(a()%5),total=(u+v)*5,ans=u*5;q=add("A sum of ₹"+total+" is divided in the ratio "+u+":"+v+". Find the larger share.",[u*5,v*5,total/(u+v),total-u],1,"Total parts = "+(u+v)+". One part = "+(total/(u+v))+". Larger share = "+v+" × "+(total/(u+v))+" = ₹"+(v*5)+".");}
+    else {let u=3,v=5,k=4;q=add("If 3 pens cost ₹12, what is the cost of 5 pens at the same rate?",["₹15","₹18","₹20","₹24"],2,"Cost per pen = 12 ÷ 3 = ₹4. Cost of 5 pens = 5 × 4 = ₹20.");}
+    break;
+   case "Average":
+    if(variant===1){let n=5,avg=x+5,total=n*avg,known=total-y,ans=total-known+y;q=add("The average of 5 numbers is "+avg+". Four numbers add up to "+known+". Find the fifth number.",[String(y),String(avg),String(known),String(total)],0,"Total of five = 5 × "+avg+" = "+total+". Fifth number = "+total+" − "+known+" = "+y+".");}
+    else {let n=4,avg=x,addv=8,ans=avg+addv/n;q=add("The average of 4 values is "+avg+". If each value is increased by 8, what is the new average?",[String(ans),String(avg+8),String(avg-2),String(avg*2)],0,"Adding 8 to every observation increases the average by 8. New average = "+avg+" + 8 = "+(avg+8)+".");}
+    break;
+   case "Interest":
+    if(variant===1){let P=x*100,R=10,T=2,si=P*R*T/100;q=add("Simple interest on a sum for 2 years at 10% p.a. is ₹"+si+". Find the principal.",[String(P),String(si),String(P*2),String(P/10)],0,"P = SI × 100 ÷ (R × T) = "+si+" × 100 ÷ 20 = ₹"+P+".");}
+    else {let P=x*100,R=5,T=3,si=P*R*T/100;q=add("Find the amount on ₹"+P+" at 5% simple interest for 3 years.",[String(P+si),String(si),String(P-si),String(P*R/100)],0,"SI = "+P+" × 5 × 3 ÷ 100 = ₹"+si+". Amount = principal + SI = ₹"+(P+si)+".");}
+    break;
+   case "Profit and Loss":
+    if(variant===1){let cp=x*10,p=20,sp=cp*(1+p/100);q=add("An item is sold for ₹"+sp+" at a profit of 20%. Find its cost price.",[String(cp),String(sp),String(cp*0.8),String(sp*1.2)],0,"CP = SP × 100 ÷ 120 = "+sp+" × 100 ÷ 120 = ₹"+cp+".");}
+    else {let cp=x*10,loss=10,sp=cp*(1-loss/100);q=add("An article bought for ₹"+cp+" is sold at a loss of 10%. Find the loss amount.",[String(cp*loss/100),String(sp),String(cp+loss),String(cp*loss)],0,"Loss = 10% of CP = 10/100 × "+cp+" = ₹"+(cp*loss/100)+".");}
+    break;
+   case "Discount":
+    if(variant===1){let mp=x*100,d1=10,d2=20,sp=mp*.9*.8;q=add("A marked price of ₹"+mp+" has successive discounts of 10% and 20%. Find the selling price.",[String(sp),String(mp*.7),String(mp*.8),String(mp*.9)],0,"After 10% discount: "+mp+" × 0.9. Then 20% off: × 0.8. Final = ₹"+sp+".");}
+    else {let sp=x*100,d=20,mp=sp/.8;q=add("After a 20% discount, an article sells for ₹"+sp+". Find its marked price.",[String(mp),String(sp*1.2),String(sp/.2),String(sp)],0,"Selling price = 80% of marked price. MP = "+sp+" ÷ 0.8 = ₹"+mp+".");}
+    break;
+   case "Mensuration":
+    if(variant===1){let l=x+5,w=y+2,ans=2*(l+w);q=add("Find the perimeter of a rectangle of length "+l+" cm and breadth "+w+" cm.",[String(ans),String(l*w),String(l+w),String(2*l*w)],0,"Perimeter = 2(l+b) = 2("+l+" + "+w+") = "+ans+" cm.");}
+    else {let side=x,ans=4*side;q=add("The perimeter of a square is "+ans+" cm. Find its side.",[String(side),String(ans),String(side*side),String(2*side)],0,"Side = perimeter ÷ 4 = "+ans+" ÷ 4 = "+side+" cm.");}
+    break;
+   case "Time and Distance":
+    if(variant===1){let d=x*10,t=2,ans=d/t;q=add("A bus covers "+d+" km in 2 hours. Find its average speed.",[String(ans)+" km/h",String(d*t)+" km/h",String(d+t)+" km/h",String(d/4)+" km/h"],0,"Speed = distance ÷ time = "+d+" ÷ 2 = "+ans+" km/h.");}
+    else {let s=x*5,t=3,d=s*t;q=add("A car travels at "+s+" km/h for 3 hours and then 1 hour at "+(s/2)+" km/h. Find total distance.",[String(d+s/2)+" km",String(s*4)+" km",String(d)+" km",String(s*3.5)+" km"],0,"Distance = "+s+"×3 + "+(s/2)+"×1 = "+d+" + "+(s/2)+" = "+(d+s/2)+" km.");}
+    break;
+   case "Ratio and Time":
+    if(variant===1){let fast=4,slow=6,days=fast*2;q=add("Two workers' individual completion times are in the ratio 2:3. If the faster worker takes "+days+" days, how many days does the slower worker take?",[String(days*1.5),String(days),String(days/2),String(days*3)],0,"Time ratio = 2:3. One part = "+(days/2)+" days. Slower time = 3 parts = "+(days*1.5)+" days.");}
+    else {let a1=6,b1=9;q=add("A can complete a task in 6 days and B in 9 days. What is the ratio of their daily work rates?",["2:3","3:2","1:3","1:2"],1,"Daily rates are 1/6 and 1/9. Their ratio = (1/6):(1/9) = 3:2.");}
+    break;
+   case "Time and Work":
+    if(variant===1){let a1=6,b1=12,days=1/(1/a1+1/b1);q=add("A completes work in 6 days and B in 12 days. In how many days can they finish together?",["4 days","6 days","8 days","9 days"],0,"Combined rate = 1/6 + 1/12 = 1/4. Time = 4 days.");}
+    else {let a1=8,done=3;q=add("A can finish a job in 8 days. What fraction of the work is completed in 3 days?",["3/8","5/8","1/8","8/3"],0,"One day's work = 1/8. In 3 days, work = 3/8.");}
+    break;
+  }
+  if(q)return q;
+ }
+ switch(topic){
+ case "Number System": {let k=a(),m=b(),h=gcd(m,m+6),ans=k*h;q=add("Find the HCF of "+(k*m)+" and "+(k*(m+6))+".",[ans,k*(h+1),k*(h+2),k*(h+3)],0,"HCF = "+k+" × HCF("+m+", "+(m+6)+") = "+ans+".");break}
+ case "Whole Numbers": q=add("Evaluate: ("+x+" × "+y+") + ("+x+" × "+z+")",[(x*y+x*z), (x+y+z),(x*y*z),(x*y+x+z)],0,"Factor "+x+": "+x+" × ("+y+" + "+z+") = "+(x*(y+z))+".");break;
+ case "Decimals": {let p=x/10,s=y/10;q=add("Calculate "+p.toFixed(1)+" × "+s.toFixed(1)+".",[(p*s).toFixed(2),(p+s).toFixed(2),(p*s*10).toFixed(2),(p/s).toFixed(2)],0,"Multiply "+p.toFixed(1)+" × "+s.toFixed(1)+" = "+(p*s).toFixed(2)+".");break}
+ case "Fractions": {let d=y+2,num=Math.max(1,y-1),d2=d+3,num2=2;q=add("Find "+num+"/"+d+" + "+num2+"/"+d2+".",[""+(num*d2+num2*d)+"/"+(d*d2),""+(num+num2)+"/"+(d+d2),""+(num*d2-num2*d)+"/"+(d*d2),""+(num*num2)+"/"+(d*d2)],0,"Use common denominator "+(d*d2)+": numerator = "+(num*d2+num2*d)+".");break}
+ case "Basic Arithmetic Operations": {let t=b(),ans=x+y*z-t;q=add("Evaluate: "+x+" + "+y+" × "+z+" − "+t+".",[ans,(x+y)*z-t,(x+y*z+t),(x*y+z-t)],0,"Multiply first: "+y+" × "+z+" = "+(y*z)+". Then "+x+" + "+(y*z)+" − "+t+" = "+ans+".");break}
+ case "Percentage": {let pct=[10,12,15,20,25,30,40,50][Math.floor(r()*8)],v=x*10;q=add("Find "+pct+"% of "+v+".",[(v*pct/100),(v/(pct/100)),(v*pct/10),(v-pct)],0,pct+"% = "+pct+"/100; answer = "+(v*pct/100)+".");break}
+ case "Ratio and Proportion": {let k=a(),u=b(),v=b();q=add("Divide "+(k*(u+v))+" in the ratio "+u+":"+v+". What is the smaller share?",[k*u,k*v,(u+v),k],u<v?0:1,"Total parts = "+(u+v)+". One part = "+k+". Smaller share = "+(Math.min(u,v)*k)+".");break}
+ case "Average": {let n=4,base=a(),sum=base*n,inc=b();q=add("The average of "+n+" numbers is "+base+". If one number is increased by "+inc+", what is the new average?",[(base+inc/n).toFixed(2),(base+inc).toFixed(2),(base-inc/n).toFixed(2),((sum+inc*2)/n).toFixed(2)],0,"New average = (old total + increase) / "+n+" = "+(base+inc/n).toFixed(2)+".");break}
+ case "Interest": {let P=x*100,R=[5,6,8,10,12][Math.floor(r()*5)],T=2,si=P*R*T/100;q=add("Find simple interest on ₹"+P+" at "+R+"% per annum for "+T+" years.",[si,P*R/100,P*T/100,si+P],0,"SI = P × R × T / 100 = ₹"+si+".");break}
+ case "Profit and Loss": {let cp=x*10,pct=[10,15,20,25][Math.floor(r()*4)],sp=cp*(1+pct/100);q=add("An article costs ₹"+cp+". Find its selling price at "+pct+"% profit.",[sp,cp*(1-pct/100),cp+pct,cp/pct],0,"SP = CP × (100 + profit%)/100 = ₹"+sp+".");break}
+ case "Discount": {let mp=x*100,d=[10,15,20,25][Math.floor(r()*4)],sp=mp*(1-d/100);q=add("Marked price is ₹"+mp+". Find price after "+d+"% discount.",[sp,mp*d/100,mp*(1+d/100),mp-d],0,"Selling price = MP × (100 − discount%)/100 = ₹"+sp+".");break}
+ case "Mensuration": {let side=x;q=add("Find the area of a square whose side is "+side+" cm.",[side*side,4*side,2*side,side*side*2],0,"Area = side² = "+side+" × "+side+" = "+side*side+" cm².");break}
+ case "Time and Distance": {let speed=x*5,time=y,dist=speed*time;q=add("A vehicle travels at "+speed+" km/h for "+time+" hours. Find the distance.",[dist,speed/time,speed+time,dist*2],0,"Distance = speed × time = "+speed+" × "+time+" = "+dist+" km.");break}
+ case "Ratio and Time": {let ratio1=x,ratio2=y,fast=Math.min(ratio1,ratio2)*2,slow=Math.max(ratio1,ratio2)*2;q=add("Two workers take time in the ratio "+ratio1+":"+ratio2+". If the faster worker takes "+fast+" days, how many days does the slower worker take?",[slow,(ratio1+ratio2)*2,fast,Math.max(ratio1,ratio2)],0,"Time ratio is "+ratio1+":"+ratio2+". Slower time = "+Math.max(ratio1,ratio2)+" parts; one part = 2 days. Answer = "+slow+" days.");break}
+ case "Time and Work": {let A=x,B=y,num=A+B,den=A*B;q=add("A completes a job in "+A+" days and B in "+B+" days. How much work do they complete together in one day?",[num+"/"+den,den+"/"+num,String(1/A+1/B),String(A*B)],0,"Combined one-day work = 1/"+A+" + 1/"+B+" = "+num+"/"+den+".");break}
+ default: q=add("A number is increased by "+x+" and then multiplied by "+y+". Find the result if the number is "+z+".",[String((z+x)*y),String(z+x+y),String(z*y+x),String(z*x+y)],0,"First add: "+z+" + "+x+" = "+(z+x)+". Then multiply by "+y+" = "+((z+x)*y)+".");
+ }
+ return q;
 }
 function build(seed){let out=[];for(let i=0;i<20;i++){let q=make(seed,i);let c=q.opts[q.correct];let unique=[...new Set(q.opts.map(String))];while(unique.length<4)unique.push(String(Number(unique[unique.length-1])+7));q.opts=unique.slice(0,4);q.correct=q.opts.indexOf(String(c));if(q.correct<0)q.correct=0;out.push(q)}return out}
 function localize(t){if(language!=="hi")return t;const pairs=[["Find the HCF of","इन संख्याओं का महत्तम समापवर्तक ज्ञात करें"],["Evaluate:","मान ज्ञात करें:"],["Calculate","गणना करें"],["Find","ज्ञात करें"],["What is","क्या है"],["Which","कौन सा"],["is related to","का संबंध है"],["in the same way","उसी प्रकार"],["Which figure has no straight sides?","किस आकृति की कोई सीधी भुजा नहीं है?"],["A vehicle travels at","एक वाहन की गति"],["for","के लिए"],["hours","घंटे"],["days","दिन"],["years","वर्ष"],["simple interest","साधारण ब्याज"],["at","की दर से"],["per annum","प्रतिवर्ष"],["profit","लाभ"],["discount","छूट"],["Marked price","अंकित मूल्य"],["selling price","विक्रय मूल्य"],["area","क्षेत्रफल"],["square","वर्ग"],["The average","औसत"],["numbers","संख्याओं"],["Answer","उत्तर"],["Question","प्रश्न"]];let out=String(t);for(const p of pairs)out=out.split(p[0]).join(p[1]);return out}
