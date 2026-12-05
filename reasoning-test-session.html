@@ -121,7 +121,7 @@ function qmake(seed,n){
   // Continue to the per-question data variation layer.
  }
  switch(topic){
- case "Analogy": {let pairs=[["Bird","Nest","Bee","Hive"],["Author","Book","Composer","Music"],["Doctor","Hospital","Teacher","School"],["Puppy","Dog","Kitten","Cat"],["Finger","Hand","Toe","Foot"],["Car","Road","Train","Track"]],p=pick(r,pairs);q=make(p[0]+" is related to "+p[1]+" in the same way "+p[2]+" is related to:",[p[3],"Food","Water","House"],"The relation is an object and its usual home/place.",0);break}
+ case "Analogy": {let pairs=[["Bird","Nest","Bee","Hive"],["Author","Book","Composer","Music"],["Doctor","Hospital","Teacher","School"],["Puppy","Dog","Kitten","Cat"],["Finger","Hand","Toe","Foot"],["Car","Road","Train","Track"]],p=pairs[(seed*7+n*11)%pairs.length];q=make(p[0]+" is related to "+p[1]+" in the same way "+p[2]+" is related to:",[p[3],"Food","Water","House"],"The relation is an object and its usual home/place.",0);break}
  case "Similarities and Differences": q=make("Which item is different from the others?",["Square","Triangle","Circle","Rectangle"],"A circle has no straight sides; the others are polygons.",2);break;
  case "Spatial Visualization": q=make("A cube has how many edges?",["8","10","12","14"],"A cube has 12 edges.",2);break;
  case "Spatial Orientation": q=make("A person faces north, turns right, then turns right again. Which direction is the person facing?",["North","South","East","West"],"North → East → South.",1);break;
@@ -169,7 +169,7 @@ function qmake(seed,n){
    else {let a1=pick(r,["▲","●","■","◆"]),b1=pick(r,["▲","●","■","◆"].filter(v=>v!==a1));q=make("Complete the alternating pattern: "+[a1,b1,a1,b1,a1].join(", ")+", ?",[a1,b1,"○","□"].filter((v,i,a)=>a.indexOf(v)===i).concat(["◇"]).slice(0,4),"The symbols alternate. Next is "+b1+".",1);}
   }
   if(topic==="Mirror Image"){
-   let letter=pick(r,["b","d","p","q"]),mirror={b:"d",d:"b",p:"q",q:"p"}[letter];q=make("Which lowercase letter is the vertical mirror image of '"+letter+"'?",[mirror,letter,"p","q"].filter((v,i,a)=>a.indexOf(v)===i).concat(["b","d"]).slice(0,4),"A vertical mirror reverses left and right; '"+letter+"' appears as '"+mirror+"'.",0);
+   let letters=["b","d","p","q"],letter=letters[(seed*7+n*3)%letters.length],mirror={b:"d",d:"b",p:"q",q:"p"}[letter];q=make("Which lowercase letter is the vertical mirror image of '"+letter+"'?",[mirror,letter,"p","q"].filter((v,i,a)=>a.indexOf(v)===i).concat(["b","d"]).slice(0,4),"A vertical mirror reverses left and right; '"+letter+"' appears as '"+mirror+"'.",0);
   }
   if(topic==="Water Image"){
    let x0=2+(b()%8),y0=3+(a()%8);q=make("The point ("+x0+", "+y0+") is reflected in a horizontal water-image line (x-axis). What are the coordinates of its image?",["("+x0+", −"+y0+")","(−"+x0+", "+y0+")","("+y0+", "+x0+")","(−"+x0+", −"+y0+")"],"Reflection across the x-axis keeps x unchanged and changes the sign of y.",0);
