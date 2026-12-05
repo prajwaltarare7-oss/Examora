@@ -65,13 +65,40 @@ function render(){const root=document.getElementById("questions");root.innerHTML
 function update(){const n=Object.keys(answers).length;document.getElementById("scoreLive").textContent=(language==="hi"?"हल किए: ":"Answered ")+n+" / 20";document.getElementById("bar").style.width=(n*5)+"%";renderGrid()}
 document.getElementById("langEn").onclick=()=>chooseLanguage("en");document.getElementById("langHi").onclick=()=>chooseLanguage("hi");document.getElementById("toggleGrid").onclick=()=>document.getElementById("qnav").classList.toggle("hidden");document.getElementById("prev").onclick=()=>{if(idx>0){idx--;render()}};document.getElementById("next").onclick=()=>{if(idx<19){idx++;render()}};document.getElementById("mark").onclick=()=>{marked[idx]=!marked[idx];renderGrid()};function reattempt(){start(currentTestNo)}
 const sessionParams=new URLSearchParams(location.search);if(sessionParams.get("session")==="1"||sessionParams.has("test")){currentTestNo=Math.max(1,Math.min(200,Number(sessionParams.get("test"))||1));language=sessionParams.get("lang")==="hi"?"hi":"en";document.querySelector("main > .panel").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");qs=build(currentTestNo);answers={};marked={};idx=0;submitted=false;secondsLeft=1500;render();startTimer();
-// Trap browser Back while a test is active.
-history.pushState({examoraTest:true,lock:1},"",location.href);
-history.pushState({examoraTest:true,lock:2},"",location.href);
+// Require an explicit choice whenever Back is pressed during an active test.
+let backPromptOpen=false;
+function restoreTestHistory(){
+  history.pushState({examoraTest:true,lock:Date.now()},"",location.href);
+}
+function showBackSubmitPrompt(){
+  if(submitted||backPromptOpen)return;
+  backPromptOpen=true;
+  let modal=document.getElementById("backSubmitModal");
+  if(!modal){
+    modal=document.createElement("div");
+    modal.id="backSubmitModal";
+    modal.style.cssText="position:fixed;inset:0;z-index:9999;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px";
+    modal.innerHTML='<div style="width:100%;max-width:360px;background:#1b2a40;color:#fff;padding:22px;border-radius:14px;text-align:center;box-shadow:0 12px 40px #0008"><h2 style="margin:0 0 10px">Submit Test?</h2><p style="color:#c5d4e8;line-height:1.5">To leave this test, you must submit it first.</p><button id="backSubmitYes" type="button" style="width:100%;margin:8px 0">Submit Test</button><button id="backSubmitStay" type="button" style="width:100%;margin:8px 0;background:#31445e;color:#fff">Stay on Test</button></div>';
+    document.body.append(modal);
+    modal.querySelector("#backSubmitYes").onclick=()=>{
+      modal.remove();backPromptOpen=false;
+      document.getElementById("submit").click();
+    };
+    modal.querySelector("#backSubmitStay").onclick=()=>{
+      modal.remove();backPromptOpen=false;restoreTestHistory();
+    };
+  }else modal.style.display="flex";
+}
+restoreTestHistory();
+restoreTestHistory();
 window.addEventListener("popstate",()=>{
   if(!submitted){
-    history.pushState({examoraTest:true,lock:2},"",location.href);
+    restoreTestHistory();
+    showBackSubmitPrompt();
   }
+});
+window.addEventListener("pageshow",()=>{
+  if(!submitted)restoreTestHistory();
 });
 window.addEventListener("keydown",e=>{
   if(!submitted&&(e.key==="Backspace"||e.key==="BrowserBack"||e.key==="Escape"))e.preventDefault();
