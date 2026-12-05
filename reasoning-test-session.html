@@ -218,7 +218,7 @@ function qmake(seed,n){
  }
  if(topic==="Figural Classification"){
   if(variant===1){let n=3+(b()%4),shapes=["Triangle","Square","Pentagon","Hexagon"],ans=shapes[n-3];q=make("Which shape has exactly "+n+" sides?",shapes,"A "+ans.toLowerCase()+" has "+n+" sides.",n-3);}
-  else {let opts=["Triangle","Square","Pentagon","Circle"];q=make("Which of these shapes has no vertex: "+opts.join(", ")+"?",opts,"A circle has no vertices.",3);}
+  else {let opts=["Triangle","Square","Pentagon","Circle"],at=Math.floor(r()*4);[opts[at],opts[3]]=[opts[3],opts[at]];q=make("Which of these shapes has no vertex: "+opts.join(", ")+"?",opts,"A circle has no vertices.",opts.indexOf("Circle"));}
  }
  if(topic==="Arithmetic Number Series"||topic==="Number Series"){
   if(variant===1){let d=2+(b()%8),start=3+(a()%20),seq=[start,start+d,start+2*d,start+3*d],ans=start+4*d;q=make("Find the next number: "+seq.join(", ")+", ?",[String(ans),String(ans+d),String(ans-1),String(ans+2*d)],"The series increases by "+d+" each time. Next = "+ans+".",0);}
@@ -237,7 +237,7 @@ function qmake(seed,n){
   else {let start=20+(b()%5),step=2+(a()%3),letters=[0,1,2,3].map(i=>String.fromCharCode(64+start-i*step)),ans=String.fromCharCode(64+start-4*step);q=make("Find the next letter in reverse order: "+letters.join(", ")+", ?",[ans,String.fromCharCode(ans.charCodeAt(0)-1),String.fromCharCode(ans.charCodeAt(0)+1),letters[3]],"The letters move backward by "+step+" positions. Next is "+ans+".",0);}
  }
  if(topic==="Mirror Image"){
-  let letter=pick(r,["b","d","p","q"]),mirror={b:"d",d:"b",p:"q",q:"p"}[letter];q=make("Which lowercase letter is the vertical mirror image of '"+letter+"'?",[mirror,letter,"a","e"],"A vertical mirror reverses left and right; '"+letter+"' appears as '"+mirror+"'.",0);
+  let letter=pick(r,["b","d","p","q","A","H","I","M","O","T","U","V","W","X","Y"]),mirror={b:"d",d:"b",p:"q",q:"p",A:"A",H:"H",I:"I",M:"M",O:"O",T:"T",U:"U",V:"V",W:"W",X:"X",Y:"Y"}[letter];q=make("Which character is the vertical mirror image of '"+letter+"'?",[mirror,letter,"R","F"],"A vertical mirror reverses left and right; '"+letter+"' appears as '"+mirror+"'.",0);
  }
  if(topic==="Water Image"){
   let x0=2+(b()%8),y0=3+(a()%8);q=make("The point ("+x0+", "+y0+") is reflected in a horizontal water-image line (x-axis). What are the coordinates of its image?",["("+x0+", −"+y0+")","(−"+x0+", "+y0+")","("+y0+", "+x0+")","(−"+x0+", −"+y0+")"],"Reflection across the x-axis keeps x unchanged and changes the sign of y.",0);
