@@ -52,12 +52,12 @@ function make(seed,n){
  if(variant!==0){
   switch(topic){
    case "Number System":
-    if(variant===1){let k=b(),p=a(),v=k*p;q=add("A number leaves remainder "+(k-1)+" when divided by "+k+". Which expression is always divisible by "+k+"?",["n+1","n+("+1+")","n−"+(k-1),"n+"+k],3,"If n leaves remainder "+(k-1), then n+1 is divisible by "+k+".");}
-    else {let p=a(),qv=b(),l=p*qv;q=add("The HCF of two numbers is "+p+" and their LCM is "+l+". If one number is "+p*qv+", find the other number.",[String(p),String(qv),String(l),String(p+qv)],1,"Product of two numbers = HCF × LCM. Other number = ("+p+" × "+l+") / "+(p*qv)+" = "+qv+".");}
+    if(variant===1){let k=b(),p=a(),v=k*p;q=add("A number leaves remainder "+(k-1)+" when divided by "+k+". Which expression is always divisible by "+k+"?",["n+1","n−1","n+k−1","n+k"],0,"If n leaves remainder "+(k-1), then n+1 is divisible by "+k+".");}
+    else {let p=a(),qv=b(),l=p*qv;q=add("The HCF of two numbers is "+p+" and their LCM is "+l+". If one number is "+p*qv+", find the other number.",[String(p),String(qv),String(l),String(p+qv)],0,"Product of two numbers = HCF × LCM. Other number = ("+p+" × "+l+") / "+(p*qv)+" = "+qv+".");}
     break;
    case "Whole Numbers":
     if(variant===1){let m=a(),u=b(),v=a();let ans=m*(u+v);q=add("Using distributive property, evaluate "+m+" × ("+u+" + "+v+").",[ans,m*u+v,m+u+v,m*u*v],0,"First add inside brackets: "+u+" + "+v+" = "+(u+v)+". Then multiply by "+m+" to get "+ans+".");}
-    else {let n=a(),ans=n*100+n*10+7;q=add("What is the place value of "+n+" in the number "+ans+"?",[String(n),String(n*10),String(n*100),String(n*1000)],2,"The digit "+n+" is in the hundreds place, so its place value is "+(n*100)+".");}
+    else {let n=2+(b()%7),ans=n*100+47;q=add("What is the place value of "+n+" in the number "+ans+"?",[String(n),String(n*10),String(n*100),String(n*1000)],2,"The digit "+n+" is in the hundreds place, so its place value is "+(n*100)+".");}
     break;
    case "Decimals":
     if(variant===1){let price=(x/2),qty=y,ans=price*qty;q=add("One notebook costs ₹"+price.toFixed(1)+". What is the cost of "+qty+" notebooks?",[ans.toFixed(2),(price+qty).toFixed(2),(ans/10).toFixed(2),(price*qty*10).toFixed(2)],0,"Total cost = unit price × quantity = "+price.toFixed(1)+" × "+qty+" = ₹"+ans.toFixed(2)+".");}
@@ -72,11 +72,11 @@ function make(seed,n){
     else {let p=b(),u=a(),v=b(),ans=u*p-v;q=add("Evaluate: "+u+" × "+p+" − "+v+".",[ans,u*(p-v),u+p-v,u*p+v],0,"Multiply first: "+u+" × "+p+" = "+(u*p)+". Subtract "+v+" to get "+ans+".");}
     break;
    case "Percentage":
-    if(variant===1){let pct=20+5*(b()%5),base=x*10,ans=base/(1+pct/100);q=add("After a "+pct+"% increase, a value becomes ₹"+(base+base*pct/100)+". Find the original value.",[base,base+base*pct/100,base/(pct/100),base-pct],0,"Original × "+(100+pct)+" / 100 = new value. Original = new value × 100 / "+(100+pct)+" = ₹"+base+".");}
+    if(variant===1){let pct=20+5*(b()%5),base=x*10,newValue=base*(1+pct/100);q=add("After a "+pct+"% increase, a value becomes ₹"+newValue+". Find the original value.",[base,newValue,base/(pct/100),base-pct],0,"Original × "+(100+pct)+" / 100 = new value. Original = new value × 100 / "+(100+pct)+" = ₹"+base+".");}
     else {let base=x*10,p1=10,p2=20,ans=base*(1+p1/100)*(1-p2/100);q=add("A price of ₹"+base+" is increased by "+p1+"% and then reduced by "+p2+"%. Find the final price.",[ans,base*(1+(p1-p2)/100),base*(1+p2/100),base],0,"Apply changes successively: "+base+" × 1.10 × 0.80 = ₹"+ans+".");}
     break;
    case "Ratio and Proportion":
-    if(variant===1){let u=2+(b()%4),v=3+(a()%5),total=(u+v)*5,ans=u*5;q=add("A sum of ₹"+total+" is divided in the ratio "+u+":"+v+". Find the larger share.",[u*5,v*5,total/(u+v),total-u],1,"Total parts = "+(u+v)+". One part = "+(total/(u+v))+". Larger share = "+v+" × "+(total/(u+v))+" = ₹"+(v*5)+".");}
+    if(variant===1){let u=2+(b()%4),v=3+(a()%5),total=(u+v)*5,ans=Math.max(u,v)*5;q=add("A sum of ₹"+total+" is divided in the ratio "+u+":"+v+". Find the larger share.",[ans,Math.min(u,v)*5,total/(u+v),total-u],0,"Total parts = "+(u+v)+". One part = "+(total/(u+v))+". Larger share = "+v+" × "+(total/(u+v))+" = ₹"+(v*5)+".");}
     else {let u=3,v=5,k=4;q=add("If 3 pens cost ₹12, what is the cost of 5 pens at the same rate?",["₹15","₹18","₹20","₹24"],2,"Cost per pen = 12 ÷ 3 = ₹4. Cost of 5 pens = 5 × 4 = ₹20.");}
     break;
    case "Average":
