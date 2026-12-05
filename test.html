@@ -26,7 +26,7 @@ function make(seed,n){
     break;
    case "Whole Numbers":
     if(variant===1){let m=a(),u=b(),v=a();let ans=m*(u+v);q=add("Using distributive property, evaluate "+m+" × ("+u+" + "+v+").",[ans,m*u+v,m+u+v,m*u*v],0,"First add inside brackets: "+u+" + "+v+" = "+(u+v)+". Then multiply by "+m+" to get "+ans+".");}
-    else {let n=2+(b()%7),ans=n*100+47;q=add("What is the place value of "+n+" in the number "+ans+"?",[String(n),String(n*10),String(n*100),String(n*1000)],2,"The digit "+n+" is in the hundreds place, so its place value is "+(n*100)+".");}
+    else {let n=2+(b()%7),tail=10+(a()%89),ans=n*100+tail;q=add("What is the place value of "+n+" in the number "+ans+"?",[String(n),String(n*10),String(n*100),String(n*1000)],2,"The digit "+n+" is in the hundreds place, so its place value is "+(n*100)+".");}
     break;
    case "Decimals":
     if(variant===1){let price=(x/2),qty=y,ans=price*qty;q=add("One notebook costs ₹"+price.toFixed(1)+". What is the cost of "+qty+" notebooks?",[ans.toFixed(2),(price+qty).toFixed(2),(ans/10).toFixed(2),(price*qty*10).toFixed(2)],0,"Total cost = unit price × quantity = "+price.toFixed(1)+" × "+qty+" = ₹"+ans.toFixed(2)+".");}
@@ -34,7 +34,7 @@ function make(seed,n){
     break;
    case "Fractions":
     if(variant===1){let den=y+4,num=2,qty=den*6,ans=num/den*qty;q=add("Find "+num+"/"+den+" of "+qty+".",[ans,qty/num,qty-den,qty*num/den+den],0,"A fraction of a quantity = numerator × quantity ÷ denominator = "+num+" × "+qty+" ÷ "+den+" = "+ans+".");}
-    else {let d1=4,d2=6,n1=3,n2=4;q=add("Which is greater: "+n1+"/"+d1+" or "+n2+"/"+d2+"?",["They are equal",n1+"/"+d1,n2+"/"+d2,"Cannot compare"],0,"Cross-products: "+n1+" × "+d2+" = "+(n1*d2)+" and "+n2+" × "+d1+" = "+(n2*d1)+". They are equal.");}
+    else {let d1=4+(b()%3),d2=6+(b()%3),n1=d1-1,n2=d2-3,left=n1*d2,right=n2*d1,greater=left>right?n1+"/"+d1:n2+"/"+d2,correct=left>right?1:2;q=add("Which is greater: "+n1+"/"+d1+" or "+n2+"/"+d2+"?",["They are equal",n1+"/"+d1,n2+"/"+d2,"Cannot compare"],correct,"Cross-products: "+left+" and "+right+". The greater fraction is "+greater+".");}
     break;
    case "Basic Arithmetic Operations":
     if(variant===1){let p=b(),u=a(),v=b(),ans=(u+v)*p;q=add("Evaluate: ("+u+" + "+v+") × "+p+".",[ans,u+v*p,u*p+v,(u+v)+p],0,"Brackets first: "+u+" + "+v+" = "+(u+v)+". Then × "+p+" = "+ans+".");}
@@ -46,7 +46,7 @@ function make(seed,n){
     break;
    case "Ratio and Proportion":
     if(variant===1){let u=2+(b()%4),v=3+(a()%5),total=(u+v)*5,ans=Math.max(u,v)*5;q=add("A sum of ₹"+total+" is divided in the ratio "+u+":"+v+". Find the larger share.",[ans,Math.min(u,v)*5,total/(u+v),total-u],0,"Total parts = "+(u+v)+". One part = "+(total/(u+v))+". Larger share = "+v+" × "+(total/(u+v))+" = ₹"+(v*5)+".");}
-    else {let u=3,v=5,k=4;q=add("If 3 pens cost ₹12, what is the cost of 5 pens at the same rate?",["₹15","₹18","₹20","₹24"],2,"Cost per pen = 12 ÷ 3 = ₹4. Cost of 5 pens = 5 × 4 = ₹20.");}
+    else {let pens=2+(b()%4),unit=3+(a()%7),qty=pens+2,total=pens*unit,ans=qty*unit;q=add("If "+pens+" notebooks cost ₹"+total+", what is the cost of "+qty+" notebooks at the same rate?",["₹"+ans,"₹"+(ans+unit),"₹"+(ans-unit),"₹"+(qty+total)],0,"Cost per notebook = "+total+" ÷ "+pens+" = ₹"+unit+". Cost of "+qty+" = ₹"+qty+" × "+unit+" = ₹"+ans+".");}
     break;
    case "Average":
     if(variant===1){let n=5,avg=x+5,total=n*avg,known=total-y,ans=total-known+y;q=add("The average of 5 numbers is "+avg+". Four numbers add up to "+known+". Find the fifth number.",[String(y),String(avg),String(known),String(total)],0,"Total of five = 5 × "+avg+" = "+total+". Fifth number = "+total+" − "+known+" = "+y+".");}
@@ -73,12 +73,12 @@ function make(seed,n){
     else {let s=x*5,t=3,d=s*t;q=add("A car travels at "+s+" km/h for 3 hours and then 1 hour at "+(s/2)+" km/h. Find total distance.",[String(d+s/2)+" km",String(s*4)+" km",String(d)+" km",String(s*3.5)+" km"],0,"Distance = "+s+"×3 + "+(s/2)+"×1 = "+d+" + "+(s/2)+" = "+(d+s/2)+" km.");}
     break;
    case "Ratio and Time":
-    if(variant===1){let fast=4,slow=6,days=fast*2;q=add("Two workers' individual completion times are in the ratio 2:3. If the faster worker takes "+days+" days, how many days does the slower worker take?",[String(days*1.5),String(days),String(days/2),String(days*3)],0,"Time ratio = 2:3. One part = "+(days/2)+" days. Slower time = 3 parts = "+(days*1.5)+" days.");}
-    else {let a1=6,b1=9;q=add("A can complete a task in 6 days and B in 9 days. What is the ratio of their daily work rates?",["2:3","3:2","1:3","1:2"],1,"Daily rates are 1/6 and 1/9. Their ratio = (1/6):(1/9) = 3:2.");}
+    if(variant===1){let u=2+(b()%5),v=u+1+(a()%5),fastDays=u*2,slowDays=v*2;q=add("Two workers' completion times are in the ratio "+u+":"+v+". If the faster worker takes "+fastDays+" days, how many days does the slower worker take?",[String(slowDays),String(fastDays),String(u+v),String(slowDays+2)],0,"One ratio part = "+fastDays+" ÷ "+u+" = 2 days. Slower time = "+v+" × 2 = "+slowDays+" days.");}
+    else {let a1=6+(b()%5),b1=a1+2+(a()%5),g=gcd(a1,b1),rateA=b1/g,rateB=a1/g;q=add("A completes a task in "+a1+" days and B in "+b1+" days. What is the ratio of their daily work rates (A:B)?",[rateA+":"+rateB,a1+":"+b1,"1:"+b1,"1:"+a1],0,"Daily rates are 1/"+a1+" and 1/"+b1+". Their ratio simplifies to "+rateA+":"+rateB+".");}
     break;
    case "Time and Work":
-    if(variant===1){let a1=6,b1=12,days=1/(1/a1+1/b1);q=add("A completes work in 6 days and B in 12 days. In how many days can they finish together?",["4 days","6 days","8 days","9 days"],0,"Combined rate = 1/6 + 1/12 = 1/4. Time = 4 days.");}
-    else {let a1=8,done=3;q=add("A can finish a job in 8 days. What fraction of the work is completed in 3 days?",["3/8","5/8","1/8","8/3"],0,"One day's work = 1/8. In 3 days, work = 3/8.");}
+    if(variant===1){let a1=3*(1+(b()%10)),b1=2*a1,days=2*a1/3;q=add("A completes work in "+a1+" days and B in "+b1+" days. In how many days can they finish together?",[days+" days",a1+" days",b1+" days",(a1+b1)+" days"],0,"Combined rate = 1/"+a1+" + 1/"+b1+" = 3/"+b1+". Time = "+days+" days.");}
+    else {let a1=10+(a()%20),done=2+(b()%8),left=a1-done;q=add("A can finish a job in "+a1+" days. What fraction of the work is completed in "+done+" days?",[done+"/"+a1,left+"/"+a1,"1/"+a1,a1+"/"+done],0,"One day's work = 1/"+a1+". In "+done+" days, work = "+done+"/"+a1+".");}
     break;
   }
   if(q)return q;
