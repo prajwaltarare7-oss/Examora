@@ -146,7 +146,7 @@ function qmake(seed,n){
  if(variant===1||variant===2){
   if(topic==="Similarities and Differences"){
    if(variant===1){let months=["January","March","July","October"],day=pick(r,["Monday","Tuesday","Wednesday","Friday"]);q=make("Which word does not belong: "+months.join(", ")+", "+day+"?",[months[0],months[1],day,months[2]],"The day of the week is different from the month names.",2);}
-   else {let sq=pick(r,[16,25,36,49,64]),odd=sq+pick(r,[3,5,7,11]),opts=[sq,sq+9,sq+25,odd];q=make("Which number is not a perfect square: "+opts.join(", ")+"?",opts.map(String),"The first three values are squares; "+odd+" is not.",3);}
+   else {let n=3+(b()%6),opts=[n*n,(n+1)*(n+1),(n+2)*(n+2),(n+2)*(n+2)+2],odd=opts[3];q=make("Which number is not a perfect square: "+opts.join(", ")+"?",opts.map(String),"The first three values are squares; "+odd+" is not.",3);}
   }
   if(topic==="Spatial Visualization"){
    if(variant===1){let n=3+(b()%3),total=n*n*n;q=make("A cube is cut into "+total+" equal smaller cubes after painting all outer faces. How many small cubes have paint on exactly three faces?",["4","6","8","12"],"Only the 8 corner cubes have three painted faces.",2);}
@@ -183,8 +183,8 @@ function qmake(seed,n){
    else {let side=4+(a()%8);q=make("Both diagonals are drawn in a square of side "+side+" cm. How many small triangles are formed?",["2","3","4","6"],"The two diagonals intersect at the centre and form four small triangles.",2);}
   }
   if(topic==="Odd One Out"){
-   if(variant===1){let n=2+(b()%5),cube=n*n*n,odd=cube+2;q=make("Find the odd one out: "+[8,27,64,cube,odd].slice(0,4).join(", ")+".",["8","27","64",String(odd)],"8, 27 and 64 are perfect cubes; "+odd+" is not.",3);}
-   else {let p=pick(r,[11,13,17,19,23]),composite=p*3,opts=[11,13,p,composite];q=make("Which number is composite: "+opts.join(", ")+"?",opts.map(String),"The product "+p+" × 3 = "+composite+" is composite.",3);}
+   if(variant===1){let n=5+(b()%4),values=[n*n*n,(n+1)*(n+1)*(n+1),(n+2)*(n+2)*(n+2),(n+2)*(n+2)*(n+2)+2];q=make("Find the odd one out: "+values.join(", ")+".",values.map(String),"The first three numbers are perfect cubes; "+values[3]+" is not.",3);}
+   else {let p=pick(r,[17,19,23,29]),composite=p*3,opts=[11,13,p,composite];q=make("Which number is composite: "+opts.join(", ")+"?",opts.map(String),"The product "+p+" × 3 = "+composite+" is composite.",3);}
   }
  }
  return q;
