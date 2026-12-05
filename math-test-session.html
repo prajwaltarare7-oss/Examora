@@ -70,10 +70,19 @@ const sessionParams=new URLSearchParams(location.search);if(sessionParams.get("s
 // Trap browser Back while a test is active.
 history.pushState({examoraTest:true,lock:1},"",location.href);
 history.pushState({examoraTest:true,lock:2},"",location.href);
+function keepTestOnScreen(){
+  if(submitted)return;
+  history.pushState({examoraTest:true,lock:Date.now()},"",location.href);
+}
+keepTestOnScreen();
 window.addEventListener("popstate",()=>{
   if(!submitted){
-    history.pushState({examoraTest:true,lock:2},"",location.href);
+    keepTestOnScreen();
+    history.forward();
   }
+});
+window.addEventListener("pageshow",()=>{
+  if(!submitted)keepTestOnScreen();
 });
 window.addEventListener("keydown",e=>{
   if(!submitted&&(e.key==="Backspace"||e.key==="BrowserBack"||e.key==="Escape"))e.preventDefault();
