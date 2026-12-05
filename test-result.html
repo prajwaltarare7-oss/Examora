@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Test Result | EXAMORA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#17243a 58%,#101827);color:#f4f7ff;font-family:Arial,sans-serif}.wrap{max-width:850px;margin:auto;padding:20px 14px 50px}.panel,.question{background:#1b2a40;border:1px solid #ffffff20;border-radius:14px;padding:17px;margin:12px 0}.muted{color:#aab8cc;font-size:13px}.score{font-size:38px;font-weight:800;color:#65d6c4;margin:8px 0}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:#253b56;padding:13px;border-radius:10px}.stat b{display:block;font-size:22px;margin-top:5px}.question h3{font-size:16px;line-height:1.5}.option{padding:10px;margin:7px 0;border:1px solid #ffffff24;border-radius:9px}.correct{border-color:#65d6c4;background:#16483f}.wrong{border-color:#ff8e8e;background:#542e39}.solution{color:#c5d4e8;font-size:13px;line-height:1.5;margin-top:10px}button{border:0;border-radius:10px;padding:12px 15px;font-weight:700;background:#65d6c4;color:#09201e;cursor:pointer;width:100%;margin-top:8px}
+</style></head><body><main class="wrap"><div class="panel"><div class="muted">EXAMORA • TEST RESULT</div><h1 id="heading">Your Result</h1><div class="score" id="score">—</div><p class="muted" id="meta"></p><div class="stats"><div class="stat">Correct<b id="correct">—</b></div><div class="stat">Wrong<b id="wrong">—</b></div><div class="stat">Not Attempted<b id="unattempted">—</b></div><div class="stat">Accuracy<b id="accuracy">—</b></div></div><button onclick="location.href='index.html'">Go to Home</button></div><h2>Solutions & Review</h2><div id="review"></div></main>
+<script>
+let data;try{data=JSON.parse(sessionStorage.getItem("examora_latest_result")||"null")}catch(e){}
+if(!data){document.getElementById("heading").textContent="Result not found";document.getElementById("meta").textContent="Please open this page by submitting a test.";document.getElementById("review").remove();}
+else{
+const hi=data.language==="hi";const tr=(s)=>{if(!hi)return s;const pairs=[["Answer:","उत्तर:"],["The series increases by","श्रृंखला में प्रत्येक बार वृद्धि होती है"],["Find","ज्ञात करें"],["Calculate","गणना करें"]];let t=String(s);for(const p of pairs)t=t.split(p[0]).join(p[1]);return t};
+document.getElementById("heading").textContent=data.exam+" • "+data.topic+" • Test "+data.testNo;
+document.getElementById("score").textContent=data.score+" / "+data.total+" Marks";
+document.getElementById("meta").textContent="Submitted successfully";
+document.getElementById("correct").textContent=data.correct;
+document.getElementById("wrong").textContent=data.wrong;
+document.getElementById("unattempted").textContent=data.unattempted;
+document.getElementById("accuracy").textContent=(data.correct+data.wrong?Math.round(data.correct/(data.correct+data.wrong)*100):0)+"%";
+const root=document.getElementById("review");
+data.questions.forEach((q,i)=>{const chosen=data.answers[i];const card=document.createElement("section");card.className="question";const h=document.createElement("h3");h.textContent=(hi?"प्रश्न ":"Question ")+(i+1)+": "+tr(q.question);card.append(h);q.opts.forEach((v,j)=>{const d=document.createElement("div");d.className="option"+(j===q.correct?" correct":"")+(chosen===j&&j!==q.correct?" wrong":"");d.textContent=String.fromCharCode(65+j)+". "+tr(v);card.append(d)});const p=document.createElement("p");p.className="muted";p.textContent=chosen===undefined?"Not attempted":chosen===q.correct?"Your answer is correct":"Your answer: "+String.fromCharCode(65+chosen);card.append(p);const sol=document.createElement("div");sol.className="solution";sol.textContent=tr("Answer: "+String.fromCharCode(65+q.correct)+". "+q.opts[q.correct]+". "+q.solution);card.append(sol);root.append(card)});
+}
+</script></body></html>
