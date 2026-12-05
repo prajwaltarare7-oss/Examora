@@ -143,6 +143,50 @@ function qmake(seed,n){
  case "Odd One Out": q=make("Find the odd one out: 16, 25, 36, 48.",["16","25","36","48"],"16, 25 and 36 are perfect squares; 48 is not.",3);break;
  default:q=make("Find the next number: 2, 4, 6, 8, ?",["10","11","12","14"],"The sequence increases by 2.",0);
  }
+ if(variant===1||variant===2){
+  if(topic==="Similarities and Differences"){
+   if(variant===1){let months=["January","March","July","October"],day=pick(r,["Monday","Tuesday","Wednesday","Friday"]);q=make("Which word does not belong: "+months.join(", ")+", "+day+"?",[months[0],months[1],day,months[2]],"The day of the week is different from the month names.",2);}
+   else {let sq=pick(r,[16,25,36,49,64]),odd=sq+pick(r,[3,5,7,11]),opts=[sq,sq+9,sq+25,odd];q=make("Which number is not a perfect square: "+opts.join(", ")+"?",opts.map(String),"The first three values are squares; "+odd+" is not.",3);}
+  }
+  if(topic==="Spatial Visualization"){
+   if(variant===1){let n=3+(b()%3),total=n*n*n;q=make("A cube is cut into "+total+" equal smaller cubes after painting all outer faces. How many small cubes have paint on exactly three faces?",["4","6","8","12"],"Only the 8 corner cubes have three painted faces.",2);}
+   else {let l=3+(b()%5),w=4+(a()%4),h=2+(b()%4);q=make("A cuboid has length "+l+" cm, breadth "+w+" cm and height "+h+" cm. How many vertices does it have?",["6","8","10","12"],"Every cuboid has 8 vertices, irrespective of its dimensions.",1);}
+  }
+  if(topic==="Spatial Orientation"||topic==="Direction Test"){
+   if(variant===1){let north=7+(b()%7),south=2+(b()%3),east=3+(a()%6),net=north-south;q=make("A person walks "+north+" m north, "+east+" m east and "+south+" m south. What is the final displacement direction?",["North-east","South-east","North-west","South-west"],"Net northward movement = "+north+" − "+south+" = "+net+" m; eastward movement = "+east+" m. Direction is north-east.",0);}
+   else {let d=pick(r,["North","South","East","West"]),turns=pick(r,["right then right","left then right","right then left then left"]),map={North:0,East:1,South:2,West:3},v=map[d];for(const t of turns.split(" then ")){if(t==="right")v=(v+1)%4;else v=(v+3)%4;}let ans=["North","East","South","West"][v];q=make("A person faces "+d.toLowerCase()+" and turns "+turns+". Which direction is the person facing now?",[ans,"North","East","South"].filter((v,i,a)=>a.indexOf(v)===i).concat(["West"]).slice(0,4),"Follow each turn clockwise for right and anticlockwise for left. The final direction is "+ans+".",0);}
+  }
+  if(topic==="Discrimination"||topic==="Observation"){
+   if(variant===1){let chars="ABCDEFGHJKLMNPQRSTUVWXYZ",a1=pick(r,chars.split("")),b1=pick(r,chars.split("")),c1=pick(r,chars.split("")),d1=pick(r,chars.split("")),good=a1+b1+c1+d1,wrong=good.slice(0,3)+(good[3]==="Z"?"Y":"Z"),opts=[good+"/"+good,good+"/"+wrong,wrong+"/"+good,good.split("").reverse().join("")+"/"+good];q=make("Choose the pair that is exactly identical: "+opts.join(" | "),opts,"Only the first pair matches character by character.",0);}
+   else {let ch=pick(r,["A","B","C","D","7","9"]),str=Array.from({length:9},()=>pick(r,[ch,"A","B","7","9"])).join(""),count=[...str].filter(v=>v===ch).length;q=make("In "+str+", how many times does '"+ch+"' occur?",[String(count),String(count+1),String(Math.max(0,count-1)),String(count+2)],"Count each occurrence of "+ch+". There are "+count+".",0);}
+  }
+  if(topic==="Figural Classification"){
+   if(variant===1){let shapes=["Triangle","Square","Circle","Pentagon"],circleIndex=pick(r,[0,1,2,3]);let opts=[...shapes];[opts[2],opts[circleIndex]]=[opts[circleIndex],opts[2]];q=make("Which of these shapes has no straight sides: "+opts.join(", ")+"?",opts,"A circle has no straight sides.",opts.indexOf("Circle"));}
+   else {let n=3+(b()%4),opts=["Triangle","Square","Pentagon","Hexagon"];let ans=["Triangle","Square","Pentagon","Hexagon"][n-3];q=make("Which shape has exactly "+n+" sides?",opts,"A "+ans.toLowerCase()+" has "+n+" sides.",n-3);}
+  }
+  if(topic==="Non-Verbal Series"){
+   if(variant===1){let a1=pick(r,["▲","●","■","◆"]),b1=pick(r,["▲","●","■","◆"].filter(v=>v!==a1)),seq=[a1,a1,b1,a1,a1,b1];q=make("Complete the pattern: "+seq.join(", ")+", ?",[a1,b1,"○","□"].filter((v,i,a)=>a.indexOf(v)===i).concat(["◇"]).slice(0,4),"The repeating group is "+a1+", "+a1+", "+b1+". Next is "+a1+".",0);}
+   else {let a1=pick(r,["▲","●","■","◆"]),b1=pick(r,["▲","●","■","◆"].filter(v=>v!==a1));q=make("Complete the alternating pattern: "+[a1,b1,a1,b1,a1].join(", ")+", ?",[a1,b1,"○","□"].filter((v,i,a)=>a.indexOf(v)===i).concat(["◇"]).slice(0,4),"The symbols alternate. Next is "+b1+".",1);}
+  }
+  if(topic==="Mirror Image"){
+   let letter=pick(r,["b","d","p","q"]),mirror={b:"d",d:"b",p:"q",q:"p"}[letter];q=make("Which lowercase letter is the vertical mirror image of '"+letter+"'?",[mirror,letter,"p","q"].filter((v,i,a)=>a.indexOf(v)===i).concat(["b","d"]).slice(0,4),"A vertical mirror reverses left and right; '"+letter+"' appears as '"+mirror+"'.",0);
+  }
+  if(topic==="Water Image"){
+   let x0=2+(b()%8),y0=3+(a()%8);q=make("The point ("+x0+", "+y0+") is reflected in a horizontal water-image line (x-axis). What are the coordinates of its image?",["("+x0+", −"+y0+")","(−"+x0+", "+y0+")","("+y0+", "+x0+")","(−"+x0+", −"+y0+")"],"Reflection across the x-axis keeps x unchanged and changes the sign of y.",0);
+  }
+  if(topic==="Paper Folding and Cutting"){
+   if(variant===1){let folds=1+(b()%3),holes=1,ans=Math.pow(2,folds);q=make("A paper is folded "+folds+" time(s). One hole is punched through all layers. How many holes appear after unfolding?",[String(ans),String(folds),String(ans+1),String(ans*2)],"Each fold doubles the layers. Number of holes = 2^"+folds+" = "+ans+".",0);}
+   else {let folds=1+(b()%2),holes=2+(a()%3),ans=holes*Math.pow(2,folds);q=make("A paper is folded "+folds+" time(s), and "+holes+" holes are punched through all layers. How many holes appear after unfolding?",[String(ans),String(holes+folds),String(ans+2),String(holes)],"Each hole is reproduced in "+Math.pow(2,folds)+" layers: "+holes+" × "+Math.pow(2,folds)+" = "+ans+".",0);}
+  }
+  if(topic==="Embedded Figures"){
+   if(variant===1){let side=3+(b()%8);q=make("A square of side "+side+" cm is divided by one diagonal. How many triangular regions are formed?",["1","2","3","4"],"One diagonal divides a square into two triangles.",1);}
+   else {let side=4+(a()%8);q=make("Both diagonals are drawn in a square of side "+side+" cm. How many small triangles are formed?",["2","3","4","6"],"The two diagonals intersect at the centre and form four small triangles.",2);}
+  }
+  if(topic==="Odd One Out"){
+   if(variant===1){let n=2+(b()%5),cube=n*n*n,odd=cube+2;q=make("Find the odd one out: "+[8,27,64,cube,odd].slice(0,4).join(", ")+".",["8","27","64",String(odd)],"8, 27 and 64 are perfect cubes; "+odd+" is not.",3);}
+   else {let p=pick(r,[11,13,17,19,23]),composite=p*3,opts=[11,13,p,composite];q=make("Which number is composite: "+opts.join(", ")+"?",opts.map(String),"The product "+p+" × 3 = "+composite+" is composite.",3);}
+  }
+ }
  return q;
 }
 function build(seed){return Array.from({length:20},(_,i)=>{let q=qmake(seed,i);let correct=q.opts[q.correct];let uniq=[...new Set(q.opts)];while(uniq.length<4)uniq.push("Option "+(uniq.length+1));q.opts=uniq.slice(0,4);q.correct=q.opts.indexOf(correct);return q})}
