@@ -467,7 +467,7 @@ function qmake(seed,n){
    q=make("Identify the value that does not follow the same rule: "+vals.join(", ")+".",[num(vals[3]),num(vals[0]),num(vals[1]),num(vals[2])],"The first three are consecutive perfect squares; "+vals[3]+" is not.",0);
   }
   if(topic==="Relationship Concepts"||topic==="Blood Relation"){
-   const people=["A","B","C","D","E","F","G","H"],i=v%4,first=people[i],second=people[i+1],third=people[i+2],fourth=people[i+3];
+   const people=["A","B","C","D","E","F","G","H"],i=v%4,first=people[i]+"-"+seed,second=people[i+1]+"-"+seed,third=people[i+2]+"-"+seed,fourth=people[i+3]+"-"+seed;
    const variants=[
     [first+" is the brother of "+second+"; "+second+" is the mother of "+third+"; "+third+" is the sister of "+fourth+".", "maternal uncle"],
     [first+" is the sister of "+second+"; "+second+" is the father of "+third+"; "+third+" is the brother of "+fourth+".", "paternal aunt"],
@@ -493,7 +493,7 @@ function qmake(seed,n){
    q=make("A code shifts every letter of "+word+" forward by "+shift+" places, wrapping after Z. What is the coded word?",[code,word,[...word].reverse().join(""),[...word].map(ch=>String.fromCharCode(65+((ch.charCodeAt(0)-65-shift+26)%26))).join("")],"Shift each letter "+shift+" places forward: "+word+" → "+code+".",0);
   }
   if(topic==="Alphabet Series"){
-   const start=1+(v%8),step=1+((v*7)%4),pos=[0,1,2,3].map(j=>((start-1+j*step)%26)),seq=pos.map(j=>String.fromCharCode(65+j)),next=(start-1+4*step)%26,answer=String.fromCharCode(65+next);
+   const start=1+(v%26),step=1+((v*7)%25),pos=[0,1,2,3].map(j=>((start-1+j*step)%26)),seq=pos.map(j=>String.fromCharCode(65+j)),next=(start-1+4*step)%26,answer=String.fromCharCode(65+next);
    q=make("Find the next letter: "+seq.join(", ")+", ? (continue the same forward jump, wrapping after Z).",[answer,String.fromCharCode(65+(next+1)%26),String.fromCharCode(65+(next+25)%26),seq[3]],"Each jump is "+step+" positions. The next letter is "+answer+".",0);
   }
   if(topic==="Paper Folding and Cutting"){
@@ -516,7 +516,7 @@ function qmake(seed,n){
   }
   if(topic==="Syllogism"){
    const labels=[["Doctors","Readers","Artists"],["Traders","Writers","Cyclists"],["Engineers","Musicians","Dancers"],["Farmers","Teachers","Singers"]];
-   const L=labels[(v>>2)%4],forms=[
+   const L=labels[(v>>2)%4].map(x=>x+"-"+seed),forms=[
     ["Some "+L[0]+" are "+L[1]+". All "+L[1]+" are "+L[2]+".","Some "+L[0]+" are "+L[2]+"."],
     ["No "+L[0]+" is "+L[1]+". All "+L[2]+" are "+L[0]+".","No "+L[2]+" is "+L[1]+"."],
     ["All "+L[0]+" are "+L[1]+". No "+L[1]+" is "+L[2]+".","No "+L[0]+" is "+L[2]+"."],
