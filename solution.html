@@ -111,22 +111,81 @@ function makeDiagram(t,q){
   if(/clock|calendar/.test(low))return "CLOCK: |30H − 5.5M|°\nCALENDAR: COUNT DAYS → REMAINDER MODULO 7";
   return hi?"दिलेली माहिती → योग्य नियम/सूत्र → किंमती बसवा → गणना → उत्तर तपासा":"GIVEN DATA → SELECT RULE / FORMULA → SUBSTITUTE VALUES → CALCULATE → VERIFY";
 }
-async function render(){
+async function detailedTopicSteps(topic,q,raw){
+ const t=String(topic||"").toLowerCase(), question=String(q.question||""), solution=String(raw||"");
+ const letterPos=s=>s.toUpperCase().charCodeAt(0)-64;
+ const alpha=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
+ if(/alphabet|coding|decoding/.test(t)){
+  const seqMatch=question.match(/(?:series|sequence)\s*[:\-]?\s*([A-Z](?:\s*,\s*[A-Z]){2,})/i);
+  if(seqMatch){
+   const seq=seqMatch[1].split(",").map(x=>x.trim().toUpperCase());
+   const vals=seq.map(letterPos), diffs=vals.slice(1).map((v,i)=>v-vals[i]);
+   const wrapped=diffs.map(d=>d>13?d-26:d< -13?d+26:d);
+   const nextText=String.fromCharCode(65+(((vals.at(-1)-1+(wrapped.at(-1)||0))%26+26)%26));
+   const pattern=/advance by\s*\+?(\d+)/i.test(solution)?"forward":/backward by\s*(\d+)/i.test(solution)?"backward":"";
+   const stepMatch=solution.match(/(?:advance|backward)\s+by\s*(\d+)/i);
+   if(stepMatch){
+    const step=Number(stepMatch[1]), sign=pattern==="backward"?-1:1, next=String.fromCharCode(65+(((vals.at(-1)-1+sign*step)%26+26)%26));
+    return {title:hi?"अक्षरांची क्रमवार मांडणी":"Letter-by-letter working",steps:[
+     (hi?"दिलेली मालिका: ":"Given series: ")+seq.join(" → "),
+     (hi?"अक्षरांची स्थानिक किंमत (A=1…Z=26): ":"Alphabet positions (A=1…Z=26): ")+seq.map((x,i)=>x+"="+vals[i]).join(", "),
+     (hi?"सलग फरक: ":"Consecutive changes: ")+wrapped.map((d,i)=>seq[i]+"→"+seq[i+1]+" = "+(d>0?"+":"")+d).join("; "),
+     (hi?"नियम: प्रत्येक वेळी ":"Rule: move ")+step+(hi?" स्थानांनी ":" position(s) ")+(sign<0?(hi?"मागे":"backward"):(hi?"पुढे":"forward"))+(hi?" जा. ":" each time. ")+(hi?"Z नंतर A पासून पुन्हा मोजा.":"After Z, continue from A."),
+     (hi?"शेवटचे अक्षर ":"Last letter ")+seq.at(-1)+" ("+vals.at(-1)+") "+(sign<0?"−":"+")+step+" = "+(((vals.at(-1)-1+sign*step+26)%26)+1)+" → "+next,
+     (hi?"म्हणून पुढील अक्षर ":"Therefore the next letter is ")+next+"."
+    ],diagram:seq.join("  →  ")+"  →  "+next};
+   }
+  }
+  const codeMatch=solution.match(/(?:forward:\s*)?([A-Z]{2,})\s*→\s*([A-Z]{2,})/i);
+  const shiftMatch=solution.match(/(?:forward|places forward)\s*(\d+)/i)||question.match(/(\d+)\s*place(?:s)?\s*forward/i);
+  if(codeMatch&&codeMatch[1].length===codeMatch[2].length){
+   const from=codeMatch[1].toUpperCase(),to=codeMatch[2].toUpperCase(),shift=Number(shiftMatch?.[1]||((letterPos(to[0])-letterPos(from[0])+26)%26));
+   const rows=[...from].map((ch,i)=>ch+" ("+letterPos(ch)+") + "+shift+" → "+to[i]+" ("+letterPos(to[i])+")");
+   return {title:hi?"प्रत्येक अक्षराचे रूपांतर":"Convert every letter",steps:[
+    (hi?"दिलेला शब्द: ":"Given word: ")+from,
+    (hi?"नियम: प्रत्येक अक्षराला ":"Rule: add ")+shift+(hi?" स्थानांची भर घाला.":" to each letter's alphabet position."),
+    ...rows,
+    (hi?"मिळालेला कोड: ":"Resulting code: ")+to,
+    (hi?"म्हणून योग्य उत्तर ":"Hence the correct code is ")+to+"."
+   ],diagram:[...from].map((ch,i)=>ch+" → "+to[i]).join("   |   ")};
+  }
+ }
+ if(/number series|arithmetic number series|series/.test(t)){
+  const m=question.match(/(?:number|term|series|sequence)[^:]*[: ]\s*(-?\d+(?:\s*,\s*-?\d+){2,})/i);
+  if(m){
+   const nums=m[1].split(",").map(x=>Number(x.trim())),diff=nums.slice(1).map((v,i)=>v-nums[i]);
+   if(diff.every(d=>d===diff[0])){
+    const next=nums.at(-1)+diff[0];
+    return {title:hi?"संख्यांची पायरी-पायरीने सोडवणूक":"Number-by-number working",steps:[
+     (hi?"दिलेली पदे: ":"Given terms: ")+nums.join(", "),
+     (hi?"फरक काढा: ":"Find consecutive differences: ")+nums.slice(1).map((v,i)=>v+" − "+nums[i]+" = "+diff[i]).join("; "),
+     (hi?"प्रत्येक फरक ":"Each difference is ")+diff[0]+".",
+     (hi?"पुढील पद = शेवटचे पद + फरक = ":"Next term = last term + common difference = ")+nums.at(-1)+" + "+diff[0]+" = "+next+".",
+     (hi?"म्हणून उत्तर ":"Therefore the answer is ")+next+"."
+    ],diagram:nums.join(" → ")+" → "+next};
+   }
+  }
+ }
+ return null;
+}
+
+function render(){
  const q=data.questions[index],chosen=data.answers?.[index],correctText=String.fromCharCode(65+q.correct)+". "+q.opts[q.correct],topic=String(data.topic||""),raw=String(q.solution||"");
  document.getElementById("counter").textContent=(hi?"प्रश्न ":"QUESTION ")+(index+1)+" / "+data.questions.length;document.getElementById("bar").style.width=((index+1)/data.questions.length*100)+"%";
  area.innerHTML="";const spent=Number(data.questionTimes?.[index]||0),secs=Math.floor(spent/1000);let html='<div class="time">'+esc(labels.time)+': '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,"0")+'</div><h2>'+esc(q.question)+'</h2>';
  q.opts.forEach((v,j)=>{html+='<div class="option '+(j===q.correct?'correct ':'')+(chosen===j&&j!==q.correct?'wrong':'')+'"><span class="mark">'+(j===q.correct?'✓':chosen===j?'✗':'')+'</span><span>'+String.fromCharCode(65+j)+'. '+esc(v)+'</span></div>'});
  html+='<p class="muted">'+(chosen===undefined?labels.not:(hi?'तुमचे उत्तर: ':'Your answer: ')+String.fromCharCode(65+chosen))+' • '+labels.correct+': '+esc(correctText)+'</p>';area.innerHTML=html;
- const formula=topicRule(topic),diagram=makeDiagram(topic,q);
+ const formula=topicRule(topic),diagram=makeDiagram(topic,q),detailed=detailedTopicSteps(topic,q,raw);
  const parts=raw.split(/;\s*|\n+|(?<=[.!?])\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);
  let sol='<h3>'+esc(labels.title)+'</h3>';
  sol+='<div class="step"><h4>1. '+esc(labels.given)+'</h4><p>'+esc(q.question)+'</p><p>'+esc(hi?'आपल्याला योग्य पर्याय शोधायचा आहे.':'We need to determine which option satisfies the question.')+'</p></div>';
  sol+='<div class="step"><h4>2. '+esc(labels.rule)+'</h4><div class="formula">'+esc(formula)+'</div></div>';
  sol+='<div class="step"><h4>3. '+esc(labels.work)+'</h4><p><b>'+(hi?'दिलेल्या उत्तरातील गणिती/तार्किक प्रक्रिया:':'Question-specific working recorded for this question:')+'</b></p>';
+ if(detailed){sol+='<div class="formula"><b>'+esc(detailed.title)+'</b>\n'+detailed.steps.map((s,i)=>(i+1)+'. '+s).map(esc).join("\n") +'</div>';}
  if(parts.length){parts.forEach((p,i)=>{sol+='<p><b>'+(hi?'पायरी ':'Step ')+(i+1)+':</b> '+esc(p)+'</p>'})}
  else sol+='<p>'+esc(hi?'प्रश्नातील माहिती सूत्रात बसवा आणि प्रत्येक क्रिया क्रमाने करा.':'Substitute the question values into the formula and carry out each operation in order.')+'</p>';
  sol+='<p><b>'+(hi?'पडताळणी: ':'Verification: ')+'</b>'+esc(hi?'मिळालेले उत्तर योग्य पर्यायाशी जुळते का ते तपासा.':'Check that the calculated result matches the selected correct option.')+'</p></div>';
- sol+='<div class="step"><h4>4. '+esc(labels.diagram)+'</h4><div class="diagram">'+esc(diagram)+'</div></div>';
+ sol+='<div class="step"><h4>4. '+esc(labels.diagram)+'</h4><div class="diagram">'+esc(detailed?.diagram||diagram)+'</div></div>';
  sol+='<div class="step"><h4>5. '+esc(labels.why)+'</h4><p>'+esc(hi?'प्रश्नात दिलेल्या अटींवरच ही पद्धत लागू केली आहे. प्रत्येक गणना/नियम वरच्या टप्प्यांमध्ये तपासा.':'This method uses only the conditions stated in the question. Check each calculation or deduction in the steps above.')+'</p><p><b>'+esc(labels.answer)+': '+esc(correctText)+'</b></p></div>';
  box.innerHTML=sol;
  await translateHindiTree(area);await translateHindiTree(box);
