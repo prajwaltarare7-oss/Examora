@@ -66,7 +66,7 @@ function makeHardQuestion(r,seed,n,add){
   break;
  }
  case 7:{
-  const total=money(520,1480,10),a=2+(salt%6),b=2+((salt+3)%7),one=total/(a+b),small=Math.min(a,b)*one,transfer=Math.max(10,Math.floor(small/10/10)*10),x=a*one-transfer,y=b*one+transfer,g=gcd(Math.round(x),Math.round(y)),ans=(Math.round(x)/g)+":"+(Math.round(y)/g);
+  const a=2+(salt%6),b=2+((salt+3)%7),unit=40+(salt%20)*10,total=(a+b)*unit,one=unit,transfer=10+(salt%5)*10,x=a*one-transfer,y=b*one+transfer,g=gcd(x,y),ans=(x/g)+":"+(y/g);
   q=add("₹"+total+" is divided between A and B in the ratio "+a+":"+b+". A transfers ₹"+transfer+" to B. What is the new ratio A:B?",[ans,a+":"+b,((Math.round(x+transfer))/g)+":"+((Math.round(y-transfer))/g),(Math.round(y)/g)+":"+(Math.round(x)/g)],0,
   "One part = ₹"+total+" ÷ "+(a+b)+" = ₹"+one.toFixed(2)+". After transfer: A = ₹"+x.toFixed(2)+", B = ₹"+y.toFixed(2)+". New ratio = "+ans+".");
   break;
