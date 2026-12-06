@@ -308,7 +308,7 @@ function qmake(seed,n){
     break;
    }
    case "Syllogism": {
-    const forms=[["All P are Q; Some Q are R","Some P are R"],["No P is Q; All R are P","No R is Q"],["Some P are Q; All Q are R","Some P are R"],["All P are Q; No Q is R","No P is R"]];
+    const forms=[["Some P are Q; All Q are R","Some P are R"],["No P is Q; All R are P","No R is Q"],["Some P are Q; All Q are R","Some P are R"],["All P are Q; No Q is R","No P is R"]];
     const f=forms[t];q=make("Statements: "+f[0]+". Which conclusion definitely follows?",[f[1],"All R are P","Some Q are not P","No conclusion follows"],"Represent the sets: "+f[0]+". Therefore "+f[1]+" follows by the valid set relation.",0);break;
    }
    case "Statement and Conclusion": {
@@ -330,8 +330,8 @@ function qmake(seed,n){
     q=make("If a ★ b = a² + 2b and a △ b = 3a − b, evaluate ("+x+" ★ "+y+") − ("+z+" △ "+x+").",[N((x*x+2*y)-(3*z-x)),N(ans),N((x*x+2*y)+(3*z-x)),N(x*x+y-z)],"First: "+x+" ★ "+y+" = "+(x*x+2*y)+". Second: "+z+" △ "+x+" = "+(3*z-x)+". Difference = "+((x*x+2*y)-(3*z-x))+".",0);break;
    }
    case "Missing Number": {
-    const p=2+(seed+n)%8, qv=3+(seed*3+n)%9, vals=[p*p,p*qv,qv*qv,(p+qv)*(p+qv)];
-    const answer=vals[3];q=make("Find the missing number: "+vals[0]+", "+vals[1]+", "+vals[2]+", "+answer+" (pattern: square of consecutive terms in a multiplication table). Which value completes the related sequence "+p+", "+qv+", "+(p+qv)+", ?",[N(p+qv+qv),N(p+qv),N(p*qv),N(p*p)],"The rule is add the previous two terms: "+p+" + "+qv+" = "+(p+qv)+", then "+p+" + "+qv+" = "+(p+qv)+".",1);break;
+    const p=2+(seed+n)%8, qv=3+(seed*3+n)%9, sum=p+qv, answer=qv+sum;
+    q=make("Find the missing term in the sequence "+p+", "+qv+", "+sum+", ?",[N(answer),N(sum),N(p*qv),N(p*p)],"Each term is the sum of the previous two: "+p+" + "+qv+" = "+sum+"; next = "+qv+" + "+sum+" = "+answer+".",0);break;
    }
    case "Dice": {
     const top=1+(seed+n)%6,front=1+(seed*3+n)%6,right=1+(seed*5+n)%6;
