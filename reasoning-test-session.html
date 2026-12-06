@@ -418,6 +418,95 @@ function qmake(seed,n){
   }
  }
 
+
+ // Expand test-to-test data ranges so every test number receives fresh values.
+ {
+  const v=seed*101+n*37+topicHash*13, num=(x)=>String(x);
+  if(topic==="Analogy"){
+   const x=2+(v%27),k=3+((v*7)%19),z=4+((v*11)%23),ans=z*z+k;
+   q=make("Complete the numerical analogy: "+x+" : "+(x*x+k)+" :: "+z+" : ?",[num(ans),num(z*z),num(ans+k),num(z+k)],"The rule is square the first number and add "+k+". Therefore "+z+"² + "+k+" = "+ans+".",0);
+  }
+  if(topic==="Similarities and Differences"||topic==="Odd One Out"){
+   const p=10+(v%180),vals=[p*p,(p+1)*(p+1),(p+2)*(p+2),(p+2)*(p+2)+p+1];
+   q=make("Identify the value that does not follow the same rule: "+vals.join(", ")+".",[num(vals[3]),num(vals[0]),num(vals[1]),num(vals[2])],"The first three are consecutive perfect squares; "+vals[3]+" is not.",0);
+  }
+  if(topic==="Relationship Concepts"||topic==="Blood Relation"){
+   const people=["A","B","C","D","E","F","G","H"],i=v%4,first=people[i],second=people[i+1],third=people[i+2],fourth=people[i+3];
+   const variants=[
+    [first+" is the brother of "+second+"; "+second+" is the mother of "+third+"; "+third+" is the sister of "+fourth+".", "maternal uncle"],
+    [first+" is the sister of "+second+"; "+second+" is the father of "+third+"; "+third+" is the brother of "+fourth+".", "paternal aunt"],
+    [first+" is the father of "+second+"; "+second+" is the mother of "+third+"; "+third+" is the brother of "+fourth+".", "maternal grandfather"],
+    [first+" is the son of "+second+"; "+second+" is the sister of "+third+"; "+third+" is the mother of "+fourth+".", "maternal cousin"]
+   ];
+   const item=variants[(v>>3)%4];q=make(item[0]+" How is "+first+" related to "+fourth+"?",[item[1],"Nephew","Brother-in-law","Paternal grandfather"],"Trace the three stated links in order. "+first+" is the "+item[1]+" of "+fourth+".",0);
+  }
+  if(topic==="Figural Classification"){
+   const sides=3+(v%35),diags=sides*(sides-3)/2;
+   q=make("A regular polygon has "+sides+" sides. Find the number of diagonals using the vertex-joining rule.",[num(diags),num(sides*(sides-1)/2),num(sides*2),num(sides-3)],"Diagonals = n(n−3)/2 = "+sides+"×"+(sides-3)+"/2 = "+diags+".",0);
+  }
+  if(topic==="Arithmetic Number Series"||topic==="Number Series"){
+   const start=12+(v%250),d=3+((v*3)%29),seq=[start,start+d,start+2*d+1,start+3*d+3],ans=start+4*d+6;
+   q=make("Find the next term: "+seq.join(", ")+", ? (the successive differences increase by one).",[num(ans),num(ans+d),num(ans+1),num(ans+2*d)],"Differences: "+d+", "+(d+1)+", "+(d+2)+". Next difference = "+(d+3)+", so answer = "+ans+".",0);
+  }
+  if(topic==="Non-Verbal Series"){
+   const symbols=["▲","●","■","◆"],u=symbols[v%4],w=symbols[(v+1)%4],z=symbols[(v+2)%4],len=6+(v%5),seq=[];
+   for(let j=0;j<len;j++)seq.push([u,w,z,w,u,w,z,w,u][j]);
+   q=make("Complete the repeating mirror-pattern sequence: "+seq.join(", ")+", ?",[z,u,w,symbols[(v+3)%4]],"The repeating block is "+u+", "+w+", "+z+", "+w+". The next symbol is "+z+".",0);
+  }
+  if(topic==="Coding and Decoding"){
+   const words=["MIND","BANK","RACE","FORK","LAMP","COLD","SHIP","WAVE","GOLD","RING","TASK","FIRE","JUMP","VAST","CODE","PLAN"],word=words[v%words.length],shift=1+(v%20),code=[...word].map(ch=>String.fromCharCode(65+((ch.charCodeAt(0)-65+shift)%26))).join("");
+   q=make("A code shifts every letter of "+word+" forward by "+shift+" places, wrapping after Z. What is the coded word?",[code,word,[...word].reverse().join(""),[...word].map(ch=>String.fromCharCode(65+((ch.charCodeAt(0)-65-shift+26)%26))).join("")],"Shift each letter "+shift+" places forward: "+word+" → "+code+".",0);
+  }
+  if(topic==="Alphabet Series"){
+   const start=1+(v%8),step=1+((v*7)%4),pos=[0,1,2,3].map(j=>((start-1+j*step)%26)),seq=pos.map(j=>String.fromCharCode(65+j)),next=(start-1+4*step)%26,answer=String.fromCharCode(65+next);
+   q=make("Find the next letter: "+seq.join(", ")+", ? (continue the same forward jump, wrapping after Z).",[answer,String.fromCharCode(65+(next+1)%26),String.fromCharCode(65+(next+25)%26),seq[3]],"Each jump is "+step+" positions. The next letter is "+answer+".",0);
+  }
+  if(topic==="Paper Folding and Cutting"){
+   const folds=1+(v%6),holes=1+((v*7)%9),ans=holes*(2**folds);
+   q=make("A sheet is folded in half "+folds+" times. Then "+holes+" holes are punched through every layer, away from fold lines. How many holes appear after unfolding?",[num(ans),num(ans+holes),num(holes*folds),num(2**folds)],"Each fold doubles the layers: 2^"+folds+" = "+(2**folds)+". Total holes = "+holes+"×"+(2**folds)+" = "+ans+".",0);
+  }
+  if(topic==="Embedded Figures"){
+   const order=2+(v%22),upright=order*(order+1)*(order+2)/6;
+   q=make("A triangular grid has order "+order+". How many upright triangles of all sizes are formed?",[num(upright),num(order*order),num(order*(order+1)/2),num(upright+order)],"For upright triangles in a triangular grid: n(n+1)(n+2)/6 = "+order+"×"+(order+1)+"×"+(order+2)+"/6 = "+upright+".",0);
+  }
+  if(topic==="Spatial Visualization"){
+   const side=3+(v%24),answer=6*(side-2)*(side-2);
+   q=make("A cube is painted on all six outer faces and cut into "+(side**3)+" equal cubes. How many small cubes have exactly one painted face?",[num(answer),num(12*(side-2)),num(8),num((side-2)**3)],"Exactly one painted face cubes lie in the interior of each face: 6×("+side+"−2)² = "+answer+".",0);
+  }
+  if(topic==="Sitting Arrangement"||topic==="Puzzle Test"){
+   const people=["A","B","C","D","E","F","G"],order=[...people],rr=rng(v+seed*7919+n*104729);
+   for(let j=order.length-1;j>0;j--){const k=Math.floor(rr()*(j+1));[order[j],order[k]]=[order[k],order[j]];}
+   const ask=v%5,answer=order[ask+1];
+   q=make("Seven people sit in a row facing north in this left-to-right order: "+order.join(" – ")+". "+order[ask]+" exchanges seats with the person immediately to the right. Who now sits in the "+(ask+2)+"th position from the left?",[answer,order[ask],order[(ask+2)%7],order[(ask+3)%7]],"The exchange swaps positions "+(ask+1)+" and "+(ask+2)+". The "+(ask+2)+"th position is now occupied by "+answer+".",0);
+  }
+  if(topic==="Syllogism"){
+   const labels=[["Doctors","Readers","Artists"],["Traders","Writers","Cyclists"],["Engineers","Musicians","Dancers"],["Farmers","Teachers","Singers"]];
+   const L=labels[(v>>2)%4],forms=[
+    ["Some "+L[0]+" are "+L[1]+". All "+L[1]+" are "+L[2]+".","Some "+L[0]+" are "+L[2]+"."],
+    ["No "+L[0]+" is "+L[1]+". All "+L[2]+" are "+L[0]+".","No "+L[2]+" is "+L[1]+"."],
+    ["All "+L[0]+" are "+L[1]+". No "+L[1]+" is "+L[2]+".","No "+L[0]+" is "+L[2]+"."],
+    ["Some "+L[0]+" are "+L[1]+". No "+L[1]+" is "+L[2]+".","Some "+L[0]+" are not "+L[2]+"."]
+   ],f=forms[v%4];
+   q=make("Statements: "+f[0]+" Which conclusion definitely follows?",[f[1],"All "+L[2]+" are "+L[0]+".","No "+L[0]+" is "+L[1]+".","No valid conclusion follows."],"Use the set relation in the statements. The guaranteed conclusion is: "+f[1],0);
+  }
+  if(topic==="Statement and Conclusion"){
+   const who=["Aarav","Meera","Kabir","Nisha","Rohan","Sara","Ishaan","Tara"][v%8],score=40+(v%61),cut=30+(v%25);
+   q=make("Rule: A candidate qualifies only if the score is at least "+cut+" and identity verification is complete. "+who+" scored "+score+" and completed verification. Which conclusion follows?",[score>=cut?who+" qualifies.":who+" does not qualify.",who+" must rank first.","Every candidate with the same score qualifies.","The rule has no effect."],"Check both conditions: score "+score+(score>=cut?" meets":" does not meet")+" the threshold "+cut+"; verification is complete.",0);
+  }
+  if(topic==="Dice"){
+   const top=1+(v%6),front=1+((v*5+1)%6),right=1+((v*7+2)%6),op=7-top;
+   q=make("On a standard die, opposite faces sum to 7. If the top face is "+top+", front is "+front+" and right is "+right+", what number is opposite the top, and what is the sum of the front and its opposite?",[num(op)+" and 7",num(7-front)+" and "+op,num(op)+" and "+(front+7),num(top)+" and 7"],"Opposite top = 7−"+top+" = "+op+". Any opposite pair sums to 7, including front and its opposite.",0);
+  }
+  if(topic==="Cube and Cuboid"){
+   const l=3+(v%47),w=4+((v*3)%41),h=2+((v*7)%39),tsa=2*(l*w+w*h+h*l),vol=l*w*h;
+   q=make("A cuboid has dimensions "+l+" cm × "+w+" cm × "+h+" cm. Find its total surface area and volume.",[tsa+" cm²; "+vol+" cm³",(l*w+h*l)+" cm²; "+vol+" cm³",tsa+" cm²; "+(l*w*h*2)+" cm³",(l+w+h)+" cm²; "+vol+" cm³"],"TSA = 2(lb+bh+hl) = "+tsa+" cm². Volume = lbh = "+vol+" cm³.",0);
+  }
+  if(topic==="Missing Number"){
+   const p=11+(v%180),d=3+((v*7)%45),seq=[p,p+d,p+2*d+1,p+3*d+3],ans=p+4*d+6;
+   q=make("Find the missing term: "+seq.join(", ")+", ? (first differences rise by 1 each time).",[num(ans),num(ans+d),num(ans+1),num(ans+2*d)],"Differences are "+d+", "+(d+1)+", "+(d+2)+". Next difference = "+(d+3)+", giving "+ans+".",0);
+  }
+ }
+
  return q;
 }
 function build(seed){return Array.from({length:20},(_,i)=>{let q=qmake(seed,i);let correct=String(q.opts[q.correct]);let uniq=[...new Set(q.opts.map(String))];if(uniq.length<4){let base=Number(correct);let candidates=Number.isFinite(base)?[base+1,base-1,base+2,base-2,base+3,base-3].map(String):["Cannot be determined","None of these","All of these","Insufficient data"];for(const candidate of candidates){if(!uniq.includes(candidate)&&uniq.length<4)uniq.push(candidate)}}let opts=uniq.slice(0,4),rr=rng(seed*7919+i*104729+53);for(let j=opts.length-1;j>0;j--){let k=Math.floor(rr()*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]]}q.opts=opts;q.correct=q.opts.indexOf(correct);if(q.correct<0)q.correct=0;return q})}
