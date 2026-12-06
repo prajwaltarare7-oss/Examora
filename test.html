@@ -135,7 +135,7 @@ function makeAdvanced(seed,n){
   if(style===0){var a=ri(1,4),b=a+ri(2,5),c=ri(2,5),d=c+ri(2,6),den=b*d,num=a*d+c*b,g=gcd(num,den),ans=(num/g)+"/"+(den/g);return mk("Evaluate "+a+"/"+b+" + "+c+"/"+d+".",ans,"LCM denominator = "+den+"; numerator = "+num+". Reduce by "+g+" to get "+ans,[(a+c)+"/"+(b+d),(a*d-c*b)+"/"+den,(a*c)+"/"+den],"Fraction multi-step");}
   if(style===1){var den=ri(4,12),num=ri(1,den-1),whole=ri(5,20),ans=whole*den/num;return mk(num+"/"+den+" of a number is "+whole+". Find the number.",ans,"Number = "+whole+" × "+den+" ÷ "+num+" = "+ans,[whole*den,whole*num,ans+den],"Reverse fraction");}
   if(style===2){var a=ri(2,6),b=ri(3,8),c=ri(2,5),d=ri(4,9),num=a*c,den=b*d,g=gcd(num,den),ans=(num/g)+"/"+(den/g);return mk("Find the product of "+a+"/"+b+" and "+c+"/"+d+".",ans,"Multiply numerators and denominators: "+num+"/"+den+" = "+ans,[a*d+"/"+(b*c),a*c+"/"+(b+d),a+c+"/"+(b+d)],"Fraction product");}
-  return mk("Which fraction is equivalent to 3/5?","6/10","Multiplying numerator and denominator by the same non-zero integer preserves the fraction.",["6/15","9/20","12/25"],"Fraction theory");
+  var fn=ri(2,8),fd=ri(3,9),mul=ri(2,5),fa=fn*mul,fb=fd*mul;return mk("Which fraction is equivalent to "+fn+"/"+fd+"?",fa+"/"+fb,"Multiply both numerator and denominator by "+mul+" to get "+fa+"/"+fb+".",[fa+"/"+fd,fn+"/"+fb,(fn+mul)+"/"+(fd+mul)],"Fraction theory");
  }
  case "Basic Arithmetic Operations":{
   var a=ri(18,65),b=ri(4,15),c=ri(3,12),d=ri(5,25);
