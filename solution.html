@@ -116,7 +116,7 @@ async function detailedTopicSteps(topic,q,raw){
  const letterPos=s=>s.toUpperCase().charCodeAt(0)-64;
  const alpha=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
  if(/alphabet|coding|decoding/.test(t)){
-  const seqMatch=question.match(/(?:series|sequence)\s*[:\-]?\s*([A-Z](?:\s*,\s*[A-Z]){2,})/i);
+  const seqMatch=question.match(/(?:series|sequence|letter)\s*[:\-]?\s*([A-Z](?:\s*,\s*[A-Z]){2,})/i)||question.match(/:\s*([A-Z](?:\s*,\s*[A-Z]){2,})/i);
   if(seqMatch){
    const seq=seqMatch[1].split(",").map(x=>x.trim().toUpperCase());
    const vals=seq.map(letterPos), diffs=vals.slice(1).map((v,i)=>v-vals[i]);
