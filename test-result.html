@@ -12,7 +12,7 @@ const hi=data.language==="hi";const tr=(s)=>{if(!hi)return s;const pairs=[["Answ
 const correct=Number(data.correct)||0,wrong=Number(data.wrong)||0,unattempted=Number(data.unattempted)||0,attempted=correct+wrong,total=Number(data.total)||40,gross=correct*2,penalty=wrong*0.25,finalMarks=Math.round((gross-penalty)*100)/100;
 document.getElementById("heading").textContent=data.exam+" • "+data.topic+" • Test "+data.testNo;
 document.getElementById("score").textContent=finalMarks+" / "+total+" Marks";
-document.getElementById("meta").textContent=hi?"प्रयास किए गए: "+attempted+" / 20 प्रश्न • प्रत्येक सही उत्तर 2 अंक • गलत उत्तर पर 0.25 अंक कटेंगे":"Attempted: "+attempted+" / 20 Questions • 2 marks per correct answer • 0.25 mark deducted per wrong answer";
+document.getElementById("meta").textContent="Attempted: "+attempted+" / 20 Questions • 2 marks per correct answer • 0.25 mark deducted per wrong answer";
 document.getElementById("attempted").textContent=attempted+" / 20";
 document.getElementById("correct").textContent=correct;
 document.getElementById("wrong").textContent=wrong;
@@ -21,7 +21,7 @@ document.getElementById("grossMarks").textContent=gross.toFixed(2);
 document.getElementById("negativeMarks").textContent="−"+penalty.toFixed(2);
 document.getElementById("accuracy").textContent=(attempted?Math.round(correct/attempted*100):0)+"%";
 document.getElementById("totalMarks").textContent=finalMarks.toFixed(2)+" / "+total;
-if(hi){document.getElementById("heading").textContent="परीक्षा परिणाम • "+data.topic+" • टेस्ट "+data.testNo;document.getElementById("attemptedLabel").firstChild.textContent="प्रयास किए";document.getElementById("correctLabel").firstChild.textContent="सही उत्तर";document.getElementById("wrongLabel").firstChild.textContent="गलत उत्तर";document.getElementById("unattemptedLabel").firstChild.textContent="प्रयास नहीं किए";document.getElementById("grossLabel").firstChild.textContent="सही उत्तरों के अंक";document.getElementById("negativeLabel").firstChild.textContent="नेगेटिव मार्किंग (−0.25 प्रत्येक)";document.getElementById("accuracyLabel").firstChild.textContent="सटीकता";document.getElementById("totalLabel").firstChild.textContent="कुल प्राप्त अंक";document.getElementById("solutionButton").textContent="समाधान";document.getElementById("backTopics").textContent="टॉपिक टेस्ट पर वापस जाएँ";}
+
 const root=document.getElementById("review");
 data.questions.forEach((q,i)=>{const chosen=data.answers[i];const card=document.createElement("section");card.className="question";const h=document.createElement("h3");h.textContent=(hi?"प्रश्न ":"Question ")+(i+1)+": "+tr(q.question);card.append(h);q.opts.forEach((v,j)=>{const d=document.createElement("div");d.className="option"+(j===q.correct?" correct":"")+(chosen===j&&j!==q.correct?" wrong":"");d.textContent=String.fromCharCode(65+j)+". "+tr(v);card.append(d)});const p=document.createElement("p");p.className="muted";p.textContent=chosen===undefined?"Not attempted":chosen===q.correct?"Your answer is correct":"Your answer: "+String.fromCharCode(65+chosen);card.append(p);const sol=document.createElement("div");sol.className="solution";sol.textContent=tr("Answer: "+String.fromCharCode(65+q.correct)+". "+q.opts[q.correct]+". "+q.solution);card.append(sol);root.append(card)});
 }
