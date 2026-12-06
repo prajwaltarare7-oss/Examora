@@ -1,62 +1,85 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Test Solution | EXAMORA</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101827;color:#f4f7ff;font-family:Arial,sans-serif}main{height:100dvh;display:flex;flex-direction:column;padding:8px;gap:6px;max-width:820px;margin:auto}.panel,.question{background:#1b2a40;border:1px solid #ffffff20;border-radius:12px;padding:12px;margin:0}.muted{color:#aab8cc;font-size:13px}.time-spent{color:#ffd166;font-size:13px;font-weight:700;margin:8px 0}.cbt-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.progress{height:7px;background:#ffffff20;border-radius:9px;overflow:hidden;margin-top:9px}.progress div{height:100%;background:#65d6c4;width:0}.question-area{flex:1;min-height:0;overflow:auto}.question h3{font-size:16px;line-height:1.4;margin:9px 0}.option{display:flex;align-items:center;gap:9px;padding:10px;margin:7px 0;border:1px solid #ffffff24;border-radius:9px;font-size:14px}.option.correct{border-color:#65d6c4;background:#16483f}.option.wrong{border-color:#ff8e8e;background:#542e39}.mark{font-size:20px;font-weight:900;min-width:22px}.correct .mark{color:#65d6c4}.wrong .mark{color:#ff8e8e}.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nav button{padding:11px 5px}.solution{background:#253b56;border:1px solid #65d6c455;border-radius:10px;padding:12px;line-height:1.55;font-size:14px;white-space:pre-wrap}.solution b{color:#65d6c4}.solution .step{margin-top:12px;padding-top:9px;border-top:1px solid #ffffff20}.solution .step p{margin:7px 0;line-height:1.6}.solution .step p b{color:#ffd166}button{border:0;border-radius:9px;padding:11px;background:#65d6c4;color:#09201e;font-weight:800}button:disabled{opacity:.4}
-</style></head><body><main><div class="panel"><div class="cbt-head"><b id="counter">Question</b><b id="testName">EXAMORA • SOLUTION</b></div><div class="progress"><div id="bar"></div></div></div><div id="questionArea" class="question-area"></div><div class="nav"><button id="prev" type="button">PREVIOUS</button><button id="next" type="button">NEXT</button></div><div id="solutionBox" class="solution"></div></main><script>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>Detailed Test Solution | EXAMORA</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101827;color:#f4f7ff;font-family:Arial,sans-serif}body{padding:10px}main{max-width:850px;margin:auto;display:flex;flex-direction:column;gap:10px}.panel,.question,.solution{background:#1b2a40;border:1px solid #ffffff20;border-radius:13px;padding:14px}.muted{color:#aab8cc;font-size:13px}.head{display:flex;justify-content:space-between;gap:10px;align-items:center}.progress{height:7px;background:#ffffff20;border-radius:9px;overflow:hidden;margin-top:10px}.progress div{height:100%;background:#65d6c4;width:0}.time{color:#ffd166;font-size:13px;font-weight:bold;margin:8px 0}.question h2{font-size:17px;line-height:1.55;margin:8px 0 12px}.option{display:flex;gap:9px;padding:10px;margin:7px 0;border:1px solid #ffffff24;border-radius:9px;line-height:1.45}.correct{border-color:#65d6c4;background:#16483f}.wrong{border-color:#ff8e8e;background:#542e39}.mark{font-size:18px;font-weight:bold;min-width:20px}.solution{line-height:1.65}.solution h3{font-size:17px;margin:2px 0 10px;color:#65d6c4}.step{border-top:1px solid #ffffff20;padding-top:10px;margin-top:12px}.step h4{margin:0 0 6px;color:#ffd166;font-size:14px}.step p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.formula{background:#101d30;border-left:3px solid #65d6c4;padding:10px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere}.diagram{background:#101d30;border:1px dashed #65d6c488;border-radius:9px;padding:12px;text-align:center;white-space:pre-wrap;line-height:1.7;font-family:monospace;overflow-wrap:anywhere}.nav{display:grid;grid-template-columns:1fr 1fr;gap:9px}.nav button, .home{border:0;border-radius:9px;padding:12px;background:#65d6c4;color:#09201e;font-weight:800}.nav button:disabled{opacity:.4}.home{width:100%}.hint{color:#aab8cc;font-size:12px}
+</style></head><body><main>
+<div class="panel"><div class="head"><b id="counter">Question</b><b id="testName">EXAMORA • SOLUTION</b></div><div class="progress"><div id="bar"></div></div></div>
+<div id="questionArea" class="question"></div><div id="solutionBox" class="solution"></div>
+<div class="nav"><button id="prev" type="button">PREVIOUS</button><button id="next" type="button">NEXT</button></div><button class="home" id="back" type="button">BACK TO RESULT</button>
+</main><script>
 let data=null;try{data=JSON.parse(sessionStorage.getItem("examora_latest_result")||localStorage.getItem("examora_latest_result")||"null")}catch(e){}
 const area=document.getElementById("questionArea"),box=document.getElementById("solutionBox");
-if(!data||!Array.isArray(data.questions)){area.innerHTML="<div class='panel'>Saved test solution not found. Please attempt the test again.</div>";box.textContent="";document.getElementById("prev").disabled=true;document.getElementById("next").disabled=true;}
+const hi=!!(data&&data.language==="hi");
+const labels=hi?{question:"प्रश्न",time:"इस प्रश्न पर लगा समय",given:"प्रश्न में दी गई जानकारी",rule:"लागू नियम / सूत्र",work:"पूरी चरण-दर-चरण हल प्रक्रिया",diagram:"आकृति से समझें",answer:"अंतिम उत्तर",why:"यह तरीका क्यों?",your:"आपका उत्तर",correct:"सही उत्तर",not:"प्रयास नहीं किया",prev:"पिछला प्रश्न",next:"अगला प्रश्न",back:"परिणाम पर वापस जाएँ",title:"विस्तृत समाधान"}:{question:"QUESTION",time:"TIME SPENT ON THIS QUESTION",given:"WHAT IS GIVEN",rule:"RULE / FORMULA USED",work:"COMPLETE STEP-BY-STEP WORKING",diagram:"VISUAL METHOD / DIAGRAM",answer:"FINAL ANSWER",why:"WHY THIS METHOD?",your:"Your answer",correct:"Correct answer",not:"Not attempted",prev:"PREVIOUS",next:"NEXT",back:"BACK TO RESULT",title:"DETAILED EXPLANATION"};
+if(!data||!Array.isArray(data.questions)){area.textContent="Saved solution not found. Please submit a test first.";box.textContent="";document.getElementById("prev").disabled=true;document.getElementById("next").disabled=true;}
 else{
-let index=0;const hi=data.language==="hi";
-document.getElementById("testName").textContent=(data.exam||"Test")+" • "+(data.topic||"")+" • Test "+data.testNo;
-async function render(){const q=data.questions[index],chosen=data.answers?.[index];document.getElementById("counter").textContent=(hi?"प्रश्न ":"QUESTION ")+(index+1)+" / "+data.questions.length;document.getElementById("bar").style.width=((index+1)/data.questions.length*100)+"%";area.innerHTML="";const card=document.createElement("section");card.className="question";const spent=document.createElement("div");spent.className="time-spent";const ms=Number(data.questionTimes?.[index]||0);const secs=Math.floor(ms/1000);spent.textContent=(hi?"इस प्रश्न पर समय: ":"TIME SPENT ON THIS QUESTION: ")+Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");card.append(spent);const h=document.createElement("h3");h.textContent=q.question;card.append(h);q.opts.forEach((v,j)=>{const d=document.createElement("div");d.className="option"+(j===q.correct?" correct":"")+(chosen===j&&j!==q.correct?" wrong":"");const mark=document.createElement("span");mark.className="mark";mark.textContent=j===q.correct?"✓":chosen===j?"✗":"";const txt=document.createElement("span");txt.textContent=String.fromCharCode(65+j)+". "+String(v);d.append(mark,txt);card.append(d)});area.append(card);function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function getRule(){
- const t=String(data.topic||"").toLowerCase();
+let index=0;document.getElementById("testName").textContent=(data.exam||"Test")+" • "+(data.topic||"")+" • Test "+data.testNo;
+document.getElementById("prev").textContent=labels.prev;document.getElementById("next").textContent=labels.next;document.getElementById("back").textContent=labels.back;
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function topicRule(t){
  const rules={
- "number system":"HCF rule: Use the Euclidean method or take the common factor outside. HCF(a×k, b×k) = k × HCF(a,b).",
- "whole numbers":"Distributive law: a×b + a×c = a×(b+c).",
- "decimals":"Decimal multiplication: Multiply as whole numbers, then place the decimal point using the total number of decimal places.",
- "fractions":"Addition of fractions: Make denominators equal using the LCM, add the numerators, then simplify.",
- "basic arithmetic operations":"BODMAS: Brackets → Orders → Division/Multiplication → Addition/Subtraction.",
- "percentage":"Percentage formula: x% of N = (x/100) × N.",
- "ratio and proportion":"Ratio sharing: Total parts = sum of ratio terms. One part = total quantity ÷ total parts.",
- "average":"Average = Sum of observations ÷ Number of observations. Sum = Average × Count.",
- "interest":"Simple Interest (SI) = (Principal × Rate × Time) ÷ 100.",
- "profit and loss":"Selling Price at profit = Cost Price × (100 + Profit%) ÷ 100.",
- "discount":"Price after discount = Marked Price × (100 − Discount%) ÷ 100.",
- "mensuration":"Area of a square = side × side = side².",
- "time and distance":"Distance = Speed × Time. Keep units consistent.",
- "ratio and time":"For the same work, time is proportional to the work-rate ratio; compare the given parts.",
- "time and work":"One-day work = 1 ÷ days taken. Combined one-day work is the sum of individual one-day works."
+ "percentage":["Percentage = (Part ÷ Whole) × 100\n x% of N = (x ÷ 100) × N","प्रतिशत = (भाग ÷ कुल) × 100\n x% का N = (x ÷ 100) × N"],
+ "average":["Average = Sum of observations ÷ Number of observations\nSum = Average × Count","सरासरी = सर्व संख्यांची बेरीज ÷ संख्यांची संख्या\nबेरीज = सरासरी × संख्या"],
+ "ratio and proportion":["Total parts = a + b (+ …)\nOne part = Total quantity ÷ Total parts\nRequired share = Required parts × One part","एकूण भाग = a + b (+ …)\nएक भाग = एकूण संख्या ÷ एकूण भाग\nहिस्सा = आवश्यक भाग × एक भाग"],
+ "interest":["Simple Interest = (P × R × T) ÷ 100\nAmount = Principal + Simple Interest","सरळ व्याज = (मुद्दल × दर × वेळ) ÷ 100\nएकूण रक्कम = मुद्दल + व्याज"],
+ "profit and loss":["Profit = SP − CP; Loss = CP − SP\nProfit% = (Profit ÷ CP) × 100\nSP at p% profit = CP × (100+p) ÷ 100","नफा = विक्री किंमत − खरेदी किंमत; तोटा = खरेदी किंमत − विक्री किंमत\nनफा% = (नफा ÷ खरेदी किंमत) × 100"],
+ "discount":["Discount = Marked Price × Discount% ÷ 100\nSelling Price = Marked Price − Discount","सूट = छापील किंमत × सूट% ÷ 100\nविक्री किंमत = छापील किंमत − सूट"],
+ "mensuration":["Rectangle: Area = l × b; Perimeter = 2(l+b)\nSquare: Area = a²; Perimeter = 4a\nCircle: Area = πr²; Circumference = 2πr","आयत: क्षेत्रफळ = लांबी × रुंदी; परिमिती = 2(लांबी+रुंदी)\nचौरस: क्षेत्रफळ = बाजू²; परिमिती = 4 × बाजू"],
+ "time and distance":["Speed = Distance ÷ Time\nDistance = Speed × Time\nTime = Distance ÷ Speed\n1 km/h = 5/18 m/s","वेग = अंतर ÷ वेळ\nअंतर = वेग × वेळ\nवेळ = अंतर ÷ वेग"],
+ "time and work":["One-day work = 1 ÷ number of days\nCombined rate = 1/A + 1/B\nTime together = 1 ÷ combined rate","एका दिवसाचे काम = 1 ÷ एकूण दिवस\nएकत्रित कामाचा दर = 1/A + 1/B\nएकत्र लागणारा वेळ = 1 ÷ एकत्रित दर"],
+ "fractions":["For a/b + c/d: LCM of denominators → convert numerators → add → simplify.\nFraction of quantity = numerator × quantity ÷ denominator.","अपूर्णांकांची बेरीज: छेदांचा ल.सा.वि. काढा → अंश समान करा → बेरीज करा → सोपे करा."],
+ "decimals":["For addition/subtraction, align decimal points. For multiplication, multiply as integers and place the decimal using total decimal places.","बेरीज-वजाबाकीसाठी दशांश बिंदू एका रेषेत ठेवा. गुणाकारात दशांश स्थाने मोजून उत्तरात दशांश बिंदू लावा."],
+ "basic arithmetic operations":["BODMAS: Brackets → Orders → Division/Multiplication (left to right) → Addition/Subtraction (left to right).","BODMAS: कंस → घात → भागाकार/गुणाकार (डावीकडून उजवीकडे) → बेरीज/वजाबाकी."],
+ "number system":["HCF: greatest common divisor. LCM: smallest positive common multiple. For two positive integers: HCF × LCM = product of the numbers.","म.सा.वि. म्हणजे सर्वात मोठा समान विभाजक. ल.सा.वि. म्हणजे सर्वात लहान समान गुणज. दोन संख्यांसाठी म.सा.वि. × ल.सा.वि. = संख्यांचा गुणाकार."],
+ "algebra":["Keep both sides balanced. Apply inverse operations in reverse order to isolate the unknown. Substitute the result back to verify.","दोन्ही बाजूंचा समतोल राखा. अज्ञात राशी वेगळी करण्यासाठी उलट क्रिया करा. उत्तर मूळ समीकरणात ठेवून तपासा."],
+ "geometry":["Identify the given sides/angles first. Use the matching property or theorem; show substitution with units and verify angle/side conditions.","दिलेल्या बाजू/कोनांची माहिती ओळखा. योग्य गुणधर्म किंवा प्रमेय वापरा; किंमती सूत्रात बसवा आणि एकके तपासा."],
+ "trigonometry":["sinθ = Opposite/Hypotenuse; cosθ = Adjacent/Hypotenuse; tanθ = Opposite/Adjacent. Choose the ratio matching the known sides.","sinθ = समोरची बाजू/कर्ण; cosθ = लगतची बाजू/कर्ण; tanθ = समोरची बाजू/लगतची बाजू. दिलेल्या बाजूंनुसार गुणोत्तर निवडा."],
+ "probability":["Probability = Number of favourable outcomes ÷ Total equally likely outcomes. Value lies from 0 to 1.","संभाव्यता = अनुकूल परिणामांची संख्या ÷ एकूण समान शक्यता असलेले परिणाम. उत्तर 0 ते 1 दरम्यान असते."],
+ "permutation and combination":["Permutation: nPr = n!/(n−r)! (order matters). Combination: nCr = n!/[r!(n−r)!] (order does not matter).","क्रमचय: nPr = n!/(n−r)! (क्रम महत्त्वाचा). संचय: nCr = n!/[r!(n−r)!] (क्रम महत्त्वाचा नाही)."],
+ "data interpretation":["Percentage = (category value ÷ total) × 100; Average = total ÷ number of entries; percentage change = (change ÷ original) × 100.","टक्केवारी = (घटकाची किंमत ÷ एकूण) × 100; सरासरी = बेरीज ÷ नोंदींची संख्या."],
+ "statistics":["Mean = sum/count; Median = middle value after sorting; Range = maximum − minimum.","मध्यमान = बेरीज/संख्या; मध्यक = क्रम लावल्यानंतर मधली संख्या; विस्तार = कमाल − किमान."]
  };
- for(const k in rules)if(t===k)return rules[k];
- if(t.includes("series"))return "Series rule: Compare consecutive terms and identify the repeating or constant pattern (difference, multiplication, or position change).";
- if(t.includes("alphabet"))return "Alphabet rule: Convert letters to positions (A=1, B=2, …, Z=26) and compare the position changes.";
- if(t.includes("direction"))return "Direction rule: Track each movement in order; opposite directions cancel and the remaining movement gives the final direction.";
- if(t.includes("blood")||t.includes("relationship"))return "Relationship rule: Start from the person named in the question and follow each family link one at a time.";
- if(t.includes("coding"))return "Coding rule: Apply the same letter shift or rearrangement to every character.";
- if(t.includes("mirror"))return "Mirror-image rule: A vertical mirror reverses left and right.";
- if(t.includes("water"))return "Water-image rule: Reflection across a horizontal line reverses top and bottom.";
- if(t.includes("paper folding"))return "Paper-folding rule: Each fold creates layers; a cut or hole is repeated across the matching layers when unfolded.";
- return "Reasoning rule: Identify the exact relationship or pattern in the question, then apply it consistently to all parts.";
+ let k=Object.keys(rules).find(x=>t.toLowerCase().includes(x));if(k)return rules[k][hi?1:0];
+ if(/series|sequence/.test(t.toLowerCase()))return hi?"प्रत्येक सलग पदातील फरक किंवा गुणोत्तर काढा. तोच नियम पुढील पदाला लावा. पर्यायी पॅटर्न असल्यास विषम व सम स्थानांची पदे स्वतंत्र तपासा.":"Compare consecutive terms: calculate differences or ratios. Apply the identified rule to the next term. For alternating patterns, inspect odd and even positions separately.";
+ if(/direction|orientation/.test(t.toLowerCase()))return hi?"प्रारंभिक दिशा लिहा. प्रत्येक वळणानंतर दिशा बदला. उत्तर-दक्षिण आणि पूर्व-पश्चिम हालचाली स्वतंत्रपणे रद्द करून उरलेली दिशा/अंतर शोधा.":"Write the starting direction. Update the facing direction after every turn. Cancel opposite north-south and east-west movements separately to find the net direction and distance.";
+ if(/coding|alphabet/.test(t.toLowerCase()))return hi?"A=1 ते Z=26 अशी अक्षरांची स्थाने लिहा. प्रत्येक अक्षरातील बदल मोजा आणि तोच बदल सर्व अक्षरांना लावा.":"Convert letters to positions (A=1 … Z=26). Find the shift or position rule and apply it consistently to every letter.";
+ if(/blood|relationship/.test(t.toLowerCase()))return hi?"नातेसंबंध एका टप्प्यातून पुढे जा. 'माझी आई', 'आईचा मुलगा' अशा प्रत्येक दुव्याला स्वतंत्र व्यक्ती म्हणून लिहा आणि शेवटी विचारलेल्या व्यक्तीशी नाते ठरवा.":"Trace one relationship link at a time. Draw each person as a separate node, connect parent/child/sibling links, then identify the requested relation from the named person's perspective.";
+ if(/mirror|water|paper|spatial|figural|embedded/.test(t.toLowerCase()))return hi?"आकृतीची दिशा आणि सममिती तपासा. आरशात डावे-उजवे बदलतात; पाण्यात वर-खाली बदलते. घडीच्या प्रश्नात प्रत्येक घडीमुळे तयार झालेल्या थरांचा विचार करा.":"Check orientation and symmetry. A vertical mirror reverses left-right; a water image reverses top-bottom. For folding, count layers and reflect each cut/hole across every fold.";
+ return hi?"प्रश्नातील माहिती आणि विचारलेली गोष्ट वेगळी करा. नियम ओळखा, प्रत्येक टप्पा लागू करा आणि पर्यायांशी उत्तर पडताळा.":"Separate the given information from what is asked. Identify the governing rule, apply it one step at a time, and verify the result against the options.";
 }
-function detailHtml(){
- const answer=String.fromCharCode(65+q.correct)+". "+q.opts[q.correct];
- const raw=String(q.solution||"A detailed explanation is not available for this question.");
- const sentences=raw.split(/(?<=[.!?])\\s+/).filter(Boolean);
- const steps=sentences.length?sentences:[raw];
- let html="<b>"+(hi?"सविस्तर टप्प्याटप्प्याने स्पष्टीकरण":"FULL STEP-BY-STEP SOLUTION")+"</b>";
- html+="<div class='step'><b>"+(hi?"योग्य उत्तर":"Correct answer")+"</b><p>"+esc(answer)+"</p></div>";
- html+="<div class='step'><b>"+(hi?"लागणारा नियम / सूत्र":"Rule / Formula used")+"</b><p>"+esc(getRule())+"</p></div>";
- html+="<div class='step'><b>"+(hi?"टप्प्याटप्प्याने सोडवणे":"Step-by-step working")+"</b>";
- html+="<p><b>"+(hi?"चरण 1:":"Step 1:")+"</b> "+(hi?"प्रश्नातील दिलेली माहिती आणि काय शोधायचे आहे ते ओळखा.":"Identify the given values and what the question asks you to find.")+"</p>";
- html+="<p><b>"+(hi?"चरण 2:":"Step 2:")+"</b> "+esc(steps[0])+"</p>";
- if(steps.length>1)for(let i=1;i<steps.length;i++)html+="<p><b>"+(hi?"चरण ":"Step ")+(i+2)+":</b> "+esc(steps[i])+"</p>";
- else html+="<p><b>"+(hi?"चरण 3:":"Step 3:")+"</b> "+(hi?"मिळालेली गणना पर्यायांशी जुळवा.":"Match the calculated result with the answer options.")+"</p>";
- html+="<p><b>"+(hi?"अंतिम उत्तर":"Final answer")+":</b> "+esc(answer)+"</p></div>";
- return html;
+function makeDiagram(t,q){
+ const s=String(q.solution||"");const low=t.toLowerCase();
+ if(/direction|orientation/.test(low))return hi?"प्रारंभिक दिशा → वळण 1 → वळण 2 → अंतिम दिशा\nविरुद्ध हालचाली रद्द करा → उरलेले अंतर":"STARTING DIRECTION → TURN 1 → TURN 2 → FINAL DIRECTION\nCancel opposite movements → net displacement";
+ if(/blood|relationship/.test(low))return hi?"व्यक्ती A ── नाते ── व्यक्ती B\n                 │\n             व्यक्ती C\nप्रत्येक नात्याची साखळी वेगळी तपासा":"Person A ── relation ── Person B\n                         │\n                      Person C\nTrace each relationship link separately";
+ if(/series|sequence/.test(low))return hi?"पद 1 → पद 2 → पद 3 → पद 4 → पुढील पद\n     फरक/गुणोत्तर शोधा आणि तोच नियम लावा":"TERM 1 → TERM 2 → TERM 3 → TERM 4 → NEXT\n       Find the difference/ratio and continue the same rule";
+ if(/coding|alphabet/.test(low))return "LETTER 1   LETTER 2   LETTER 3\n   ↓          ↓          ↓\nPOSITION → SAME SHIFT → CODE";
+ if(/mirror/.test(low))return "LEFT  ⇄  RIGHT\n      │\n  VERTICAL MIRROR";
+ if(/water/.test(low))return "TOP\n ⇅  WATER REFLECTION\nBOTTOM";
+ if(/paper|spatial|figural|embedded/.test(low))return "ORIGINAL FIGURE → FOLD / ROTATE / REFLECT → COMPARE EACH PART";
+ if(/ratio/.test(low))return hi?"एकूण भाग → एक भागाची किंमत → आवश्यक भाग × एक भाग → उत्तर":"TOTAL RATIO PARTS → VALUE OF ONE PART → REQUIRED PARTS × ONE PART → ANSWER";
+ if(/time and work|pipes/.test(low))return hi?"व्यक्ती A चा दर + व्यक्ती B चा दर → एकत्रित दर → 1 ÷ दर = वेळ":"RATE A + RATE B → COMBINED RATE → 1 ÷ RATE = TIME";
+ if(/time and distance|train|boat/.test(low))return "GIVEN DISTANCE + TIME → SELECT SPEED FORMULA → SUBSTITUTE → CALCULATE";
+ return hi?"दिलेली माहिती → योग्य नियम/सूत्र → किंमती बसवा → गणना → उत्तर तपासा":"GIVEN DATA → SELECT RULE / FORMULA → SUBSTITUTE VALUES → CALCULATE → VERIFY";
 }
-box.innerHTML=detailHtml();document.getElementById("prev").disabled=index===0;document.getElementById("next").disabled=index===data.questions.length-1;
+function render(){
+ const q=data.questions[index],chosen=data.answers?.[index],correctText=String.fromCharCode(65+q.correct)+". "+q.opts[q.correct],topic=String(data.topic||""),raw=String(q.solution||"");
+ document.getElementById("counter").textContent=(hi?"प्रश्न ":"QUESTION ")+(index+1)+" / "+data.questions.length;document.getElementById("bar").style.width=((index+1)/data.questions.length*100)+"%";
+ area.innerHTML="";const spent=Number(data.questionTimes?.[index]||0),secs=Math.floor(spent/1000);let html='<div class="time">'+esc(labels.time)+': '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,"0")+'</div><h2>'+esc(q.question)+'</h2>';
+ q.opts.forEach((v,j)=>{html+='<div class="option '+(j===q.correct?'correct ':'')+(chosen===j&&j!==q.correct?'wrong':'')+'"><span class="mark">'+(j===q.correct?'✓':chosen===j?'✗':'')+'</span><span>'+String.fromCharCode(65+j)+'. '+esc(v)+'</span></div>'});
+ html+='<p class="muted">'+(chosen===undefined?labels.not:(hi?'तुमचे उत्तर: ':'Your answer: ')+String.fromCharCode(65+chosen))+' • '+labels.correct+': '+esc(correctText)+'</p>';area.innerHTML=html;
+ const formula=topicRule(topic),diagram=makeDiagram(topic,q);
+ const parts=raw.split(/\s*;\s*|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+ let sol='<h3>'+esc(labels.title)+'</h3>';
+ sol+='<div class="step"><h4>1. '+esc(labels.given)+'</h4><p>'+esc(q.question)+'</p><p>'+esc(hi?'आपल्याला योग्य पर्याय शोधायचा आहे.':'We need to determine which option satisfies the question.')+'</p></div>';
+ sol+='<div class="step"><h4>2. '+esc(labels.rule)+'</h4><div class="formula">'+esc(formula)+'</div></div>';
+ sol+='<div class="step"><h4>3. '+esc(labels.work)+'</h4><p><b>'+(hi?'दिलेल्या उत्तरातील गणिती/तार्किक प्रक्रिया:':'Question-specific working recorded for this question:')+'</b></p>';
+ if(parts.length){parts.forEach((p,i)=>{sol+='<p><b>'+(hi?'पायरी ':'Step ')+(i+1)+':</b> '+esc(p)+'</p>'})}
+ else sol+='<p>'+esc(hi?'प्रश्नातील माहिती सूत्रात बसवा आणि प्रत्येक क्रिया क्रमाने करा.':'Substitute the question values into the formula and carry out each operation in order.')+'</p>';
+ sol+='<p><b>'+(hi?'पडताळणी: ':'Verification: ')+'</b>'+esc(hi?'मिळालेले उत्तर योग्य पर्यायाशी जुळते का ते तपासा.':'Check that the calculated result matches the selected correct option.')+'</p></div>';
+ sol+='<div class="step"><h4>4. '+esc(labels.diagram)+'</h4><div class="diagram">'+esc(diagram)+'</div></div>';
+ sol+='<div class="step"><h4>5. '+esc(labels.why)+'</h4><p>'+esc(raw|| (hi?'या प्रश्नासाठी अतिरिक्त स्पष्टीकरण उपलब्ध नाही.':'No additional working was stored for this question.'))+'</p><p><b>'+esc(labels.answer)+': '+esc(correctText)+'</b></p></div>';
+ box.innerHTML=sol;document.getElementById("prev").disabled=index===0;document.getElementById("next").disabled=index===data.questions.length-1;
 }
-document.getElementById("prev").onclick=()=>{if(index>0){index--;render()}};document.getElementById("next").onclick=()=>{if(index<data.questions.length-1){index++;render()}};render();
+document.getElementById("prev").onclick=()=>{if(index>0){index--;render();window.scrollTo(0,0)}};document.getElementById("next").onclick=()=>{if(index<data.questions.length-1){index++;render();window.scrollTo(0,0)}};document.getElementById("back").onclick=()=>location.href="test-result.html";render();
 }
 </script></body></html>
