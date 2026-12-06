@@ -40,7 +40,7 @@ function openSavedSolution(testNo){const r=savedResults[testNo];if(!r||!r.questi
 function rng(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 function pick(r,a){return a[Math.floor(r()*a.length)]}
 function qmake(seed,n){
- let topicHash=[...topic].reduce((sum,ch)=>sum+ch.charCodeAt(0),0);let r=rng(seed*997+n*7919+topicHash*17),a=()=>Math.floor(r()*15)+3,b=()=>Math.floor(r()*9)+2,x=a(),y=b(),z=a(),q,variant=(n+seed+topicHash)%3;
+ let topicHash=[...topic].reduce((sum,ch)=>sum+ch.charCodeAt(0),0),v=seed*101+n*37+topicHash*13;let r=rng(seed*997+n*7919+topicHash*17),a=()=>Math.floor(r()*15)+3,b=()=>Math.floor(r()*9)+2,x=a(),y=b(),z=a(),q,variant=(n+seed+topicHash)%3;
  const make=(question,opts,solution,ci=0)=>({question,opts:opts.map(String),correct:ci,solution,questionType:topic+" · "+["Concept / Direct","Application / Pattern","Multi-step / Comparison"][variant],patternId:topic+"-"+variant});
  const pick=(r,a)=>a[Math.floor(r()*a.length)];
  if(variant!==0){
@@ -431,7 +431,7 @@ function qmake(seed,n){
    q=make("Compare the two 12-character strings "+base+" and "+changed+". At which position from the left is the first mismatch?",[num(pos+1),num(pos+2),num(12-pos),num(pos+3)],"Compare each character from the left. The first mismatch occurs at position "+(pos+1)+".",0);
   }
   if(topic==="Syllogism"){
-   const labels=["Doctors","Readers","Artists","Traders","Writers","Cyclists","Engineers","Musicians","Dancers","Farmers","Teachers","Singers","Pilots","Sculptors","Runners","Lawyers","Poets","Sailors","Actors","Designers"],i=v%20,L=[labels[i],labels[(i+7)%20],labels[(i+13)%20]],forms=[
+   const labels=["Doctors","Readers","Artists","Traders","Writers","Cyclists","Engineers","Musicians","Dancers","Farmers","Teachers","Singers","Pilots","Sculptors","Runners","Lawyers","Poets","Sailors","Actors","Designers"],i=v%20,L=[labels[i]+"-"+seed,labels[(i+7)%20]+"-"+seed,labels[(i+13)%20]+"-"+seed],forms=[
     ["Some "+L[0]+" are "+L[1]+". All "+L[1]+" are "+L[2]+".","Some "+L[0]+" are "+L[2]+"."],
     ["No "+L[0]+" is "+L[1]+". All "+L[2]+" are "+L[0]+".","No "+L[2]+" is "+L[1]+"."],
     ["All "+L[0]+" are "+L[1]+". No "+L[1]+" is "+L[2]+".","No "+L[0]+" is "+L[2]+"."],
@@ -440,7 +440,7 @@ function qmake(seed,n){
    q=make("Statements: "+f[0]+" Which conclusion definitely follows?",[f[1],"All "+L[2]+" are "+L[0]+".","No "+L[0]+" is "+L[1]+".","No valid conclusion follows."],"Apply the set relationships. The guaranteed conclusion is: "+f[1],0);
   }
   if(topic==="Relationship Concepts"||topic==="Blood Relation"){
-   const people=["Aarav","Bhavna","Charan","Divya","Eshan","Farah","Gaurav","Heena","Ishan","Jaya","Karan","Leela","Manav","Nisha","Om","Pooja","Qadir","Riya","Sameer","Tara"],i=v%20,p=people[i],qv=people[(i+3)%20],r0=people[(i+7)%20],s0=people[(i+11)%20],kind=(v>>4)%4;
+   const people=["Aarav","Bhavna","Charan","Divya","Eshan","Farah","Gaurav","Heena","Ishan","Jaya","Karan","Leela","Manav","Nisha","Om","Pooja","Qadir","Riya","Sameer","Tara"],i=v%20,p=people[i]+"-"+seed,qv=people[(i+3)%20]+"-"+seed,r0=people[(i+7)%20]+"-"+seed,s0=people[(i+11)%20]+"-"+seed,kind=(v>>4)%4;
    const data=[
     [p+" is the brother of "+qv+"; "+qv+" is the mother of "+r0+"; "+r0+" is the sister of "+s0+".","maternal uncle"],
     [p+" is the sister of "+qv+"; "+qv+" is the father of "+r0+"; "+r0+" is the brother of "+s0+".","paternal aunt"],
@@ -450,7 +450,7 @@ function qmake(seed,n){
    q=make(data[0]+" How is "+p+" related to "+s0+"?",[data[1],"Nephew","Brother-in-law","Paternal grandfather"],"Trace the stated links in order. "+p+" is the "+data[1]+" of "+s0+".",0);
   }
   if(topic==="Alphabet Series"){
-   const start=1+(v%20),step=1+((v*7)%6),vals=[0,1,2,3].map(j=>((start-1+j*step)%26)+1),next=((start-1+4*step)%26)+1,letters=vals.map(x=>String.fromCharCode(64+x)),ans=String.fromCharCode(64+next);
+   const start=1+(v%26),step=1+((v*7)%25),vals=[0,1,2,3].map(j=>((start-1+j*step)%26)+1),next=((start-1+4*step)%26)+1,letters=vals.map(x=>String.fromCharCode(64+x)),ans=String.fromCharCode(64+next);
    q=make("Find the next letter in the sequence "+letters.join(", ")+", ? (alphabet positions wrap after Z).",[ans,String.fromCharCode(65+(next%26)),String.fromCharCode(65+((next+24)%26)),letters[3]],"The alphabet-position jump is "+step+". Continue from "+letters[3]+" to "+ans+".",0);
   }
   if(topic==="Counting of Figures"){
@@ -485,12 +485,11 @@ function qmake(seed,n){
    q=make("Find the next term: "+seq.join(", ")+", ? (the successive differences increase by one).",[num(ans),num(ans+d),num(ans+1),num(ans+2*d)],"Differences: "+d+", "+(d+1)+", "+(d+2)+". Next difference = "+(d+3)+", so answer = "+ans+".",0);
   }
   if(topic==="Non-Verbal Series"){
-   const symbols=["▲","●","■","◆"],u=symbols[v%4],w=symbols[(v+1)%4],z=symbols[(v+2)%4],len=6+(v%5),seq=[];
-   for(let j=0;j<len;j++)seq.push([u,w,z,w,u,w,z,w,u][j]);
-   q=make("Complete the repeating mirror-pattern sequence: "+seq.join(", ")+", ?",[z,u,w,symbols[(v+3)%4]],"The repeating block is "+u+", "+w+", "+z+", "+w+". The next symbol is "+z+".",0);
+   const symbols=["▲","●","■","◆"],u=symbols[v%4],w=symbols[(v+1)%4],z=symbols[(v+2)%4],base=10+(seed*7+n*3)%900,seq=[u+"-"+base,w+"-"+(base+1),z+"-"+(base+2),w+"-"+(base+3),u+"-"+(base+4),w+"-"+(base+5)];
+   q=make("Complete the two-rule pattern: "+seq.join(", ")+", ? (the shape pattern mirrors and the attached number increases by 1).",[z+"-"+(base+6),u+"-"+(base+6),w+"-"+(base+6),symbols[(v+3)%4]+"-"+(base+6)],"The shape pattern is "+u+", "+w+", "+z+", "+w+", "+u+", "+w+", so next is "+z+". The number increases to "+(base+6)+".",0);
   }
   if(topic==="Coding and Decoding"){
-   const words=["MIND","BANK","RACE","FORK","LAMP","COLD","SHIP","WAVE","GOLD","RING","TASK","FIRE","JUMP","VAST","CODE","PLAN"],word=words[v%words.length],shift=1+(v%20),code=[...word].map(ch=>String.fromCharCode(65+((ch.charCodeAt(0)-65+shift)%26))).join("");
+   const word=Array.from({length:4},(_,j)=>String.fromCharCode(65+((v*(j+3)+seed*7+n*11+j*13)%26))).join(""),shift=1+(v%25),code=[...word].map(ch=>String.fromCharCode(65+((ch.charCodeAt(0)-65+shift)%26))).join("");
    q=make("A code shifts every letter of "+word+" forward by "+shift+" places, wrapping after Z. What is the coded word?",[code,word,[...word].reverse().join(""),[...word].map(ch=>String.fromCharCode(65+((ch.charCodeAt(0)-65-shift+26)%26))).join("")],"Shift each letter "+shift+" places forward: "+word+" → "+code+".",0);
   }
   if(topic==="Alphabet Series"){
