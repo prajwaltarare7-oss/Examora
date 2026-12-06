@@ -6,7 +6,7 @@ let data=null;try{data=JSON.parse(sessionStorage.getItem("examora_latest_result"
 const area=document.getElementById("questionArea"),box=document.getElementById("solutionBox");
 if(!data||!Array.isArray(data.questions)){area.innerHTML="<div class='panel'>Saved test solution not found. Please attempt the test again.</div>";box.textContent="";document.getElementById("prev").disabled=true;document.getElementById("next").disabled=true;}
 else{
-let index=0;const hi=data.language==="hi";const cache={};async function translateFull(s){const v=String(s??"");if(!hi||!v)return v;if(cache[v])return cache[v];try{const key="examora_hi_"+btoa(unescape(encodeURIComponent(v)));const old=localStorage.getItem(key);if(old){cache[v]=old;return old;}const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q="+encodeURIComponent(v));if(!r.ok)throw Error();const j=await r.json();const out=Array.isArray(j[0])?j[0].map(x=>x[0]||"").join(""):"";if(out){cache[v]=out;try{localStorage.setItem(key,out)}catch(e){}return out;}}catch(e){}return v}
+let index=0;const hi=data.language==="hi";
 document.getElementById("testName").textContent=(data.exam||"Test")+" • "+(data.topic||"")+" • Test "+data.testNo;
 async function render(){const q=data.questions[index],chosen=data.answers?.[index];document.getElementById("counter").textContent=(hi?"प्रश्न ":"QUESTION ")+(index+1)+" / "+data.questions.length;document.getElementById("bar").style.width=((index+1)/data.questions.length*100)+"%";area.innerHTML="";const card=document.createElement("section");card.className="question";const spent=document.createElement("div");spent.className="time-spent";const ms=Number(data.questionTimes?.[index]||0);const secs=Math.floor(ms/1000);spent.textContent=(hi?"इस प्रश्न पर समय: ":"TIME SPENT ON THIS QUESTION: ")+Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");card.append(spent);const h=document.createElement("h3");h.textContent=q.question;card.append(h);q.opts.forEach((v,j)=>{const d=document.createElement("div");d.className="option"+(j===q.correct?" correct":"")+(chosen===j&&j!==q.correct?" wrong":"");const mark=document.createElement("span");mark.className="mark";mark.textContent=j===q.correct?"✓":chosen===j?"✗":"";const txt=document.createElement("span");txt.textContent=String.fromCharCode(65+j)+". "+String(v);d.append(mark,txt);card.append(d)});area.append(card);function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function getRule(){
@@ -48,15 +48,15 @@ function detailHtml(){
  html+="<div class='step'><b>"+(hi?"योग्य उत्तर":"Correct answer")+"</b><p>"+esc(answer)+"</p></div>";
  html+="<div class='step'><b>"+(hi?"लागणारा नियम / सूत्र":"Rule / Formula used")+"</b><p>"+esc(getRule())+"</p></div>";
  html+="<div class='step'><b>"+(hi?"टप्प्याटप्प्याने सोडवणे":"Step-by-step working")+"</b>";
- html+="<p><b>Step 1:</b> "+(hi?"प्रश्नातील दिलेली माहिती आणि काय शोधायचे आहे ते ओळखा.":"Identify the given values and what the question asks you to find.")+"</p>";
- html+="<p><b>Step 2:</b> "+esc(steps[0])+"</p>";
- if(steps.length>1)for(let i=1;i<steps.length;i++)html+="<p><b>Step "+(i+2)+":</b> "+esc(steps[i])+"</p>";
- else html+="<p><b>Step 3:</b> "+(hi?"मिळालेली गणना पर्यायांशी जुळवा.":"Match the calculated result with the answer options.")+"</p>";
+ html+="<p><b>"+(hi?"चरण 1:":"Step 1:")+"</b> "+(hi?"प्रश्नातील दिलेली माहिती आणि काय शोधायचे आहे ते ओळखा.":"Identify the given values and what the question asks you to find.")+"</p>";
+ html+="<p><b>"+(hi?"चरण 2:":"Step 2:")+"</b> "+esc(steps[0])+"</p>";
+ if(steps.length>1)for(let i=1;i<steps.length;i++)html+="<p><b>"+(hi?"चरण ":"Step ")+(i+2)+":</b> "+esc(steps[i])+"</p>";
+ else html+="<p><b>"+(hi?"चरण 3:":"Step 3:")+"</b> "+(hi?"मिळालेली गणना पर्यायांशी जुळवा.":"Match the calculated result with the answer options.")+"</p>";
  html+="<p><b>"+(hi?"अंतिम उत्तर":"Final answer")+":</b> "+esc(answer)+"</p></div>";
  return html;
 }
 box.innerHTML=detailHtml();document.getElementById("prev").disabled=index===0;document.getElementById("next").disabled=index===data.questions.length-1;
-if(hi){const optionEls=card.querySelectorAll(".option .mark");const rawBox=box.textContent;const values=await Promise.all([q.question,...q.opts.map(String),rawBox].map(translateFull));if(index!==Number(document.getElementById("counter").textContent.match(/\\d+/)?.[0])-1)return;h.textContent=values[0];optionEls.forEach((m,j)=>{m.nextElementSibling.textContent=String.fromCharCode(65+j)+". "+values[j+1]});box.textContent=values[5];}}
+}
 document.getElementById("prev").onclick=()=>{if(index>0){index--;render()}};document.getElementById("next").onclick=()=>{if(index<data.questions.length-1){index++;render()}};render();
 }
 </script></body></html>
