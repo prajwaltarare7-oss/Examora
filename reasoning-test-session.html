@@ -9,14 +9,14 @@ body{background:#101827}body>header{display:none!important}
 main{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:8px;overflow:hidden;display:flex;flex-direction:column}
 #quiz{height:100%;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 #quiz>.panel:first-child{flex:0 0 auto;margin:0;padding:10px;border-radius:10px}
-#questions{flex:1 1 auto;min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr);gap:8px}
+#questions{flex:1 1 auto;min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr);gap:8px;overscroll-behavior:contain}
 #questions>.question{display:grid!important;grid-template-rows:minmax(105px,0.34fr) minmax(0,0.66fr);gap:8px;height:100%;min-height:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
 .question-box,.answers-box{min-height:0;min-width:0;background:#1b2a40;border:1px solid #ffffff20;border-radius:14px;padding:12px;overflow:hidden}
 .question-box{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left}
 .question-meta{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#aab8cc;font-size:14px;font-weight:700;margin-bottom:8px}
 .question-box h3{font-size:clamp(18px,2.6vh,23px);line-height:1.35;margin:0;text-align:left;overflow-wrap:anywhere}
 .answers-box{display:flex;flex-direction:column;justify-content:flex-start;gap:7px;overflow-y:auto;overscroll-behavior:contain}
-.answers-box .opts{display:flex;flex-direction:column;gap:7px;min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain}
+.answers-box .opts{display:flex;flex-direction:column;gap:7px;min-height:0;flex:1 1 auto;overflow-y:scroll;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
 .option{display:flex;align-items:center;padding:clamp(12px,2vh,16px);margin:0;font-size:clamp(18px,2.5vh,22px);line-height:1.3;border:1px solid #ffffff24;border-radius:11px;min-height:50px;flex:0 0 auto;overflow-wrap:anywhere}
 .option input{width:22px;height:22px;flex:0 0 auto;margin-right:13px}
 #quiz>.row{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
@@ -303,20 +303,27 @@ window.addEventListener("keydown",e=>{
  if(!submitted&&(e.key==="Escape"||e.key==="Backspace")){e.preventDefault();showBackConfirm();}
 });
 }
-document.getElementById("submit").onclick=()=>{
+document.getElementById("submit").onclick=async()=>{
  if(submitted)return;
  recordQuestionTime();questionTimes[idx]=(questionTimes[idx]||0);submitted=true;clearInterval(timerHandle);
+ const submitButton=document.getElementById("submit");submitButton.disabled=true;submitButton.textContent=language==="hi"?"कृपया प्रतीक्षा करें...":"Saving result...";
  const correct=qs.reduce((s,q,i)=>s+(answers[i]===q.correct?1:0),0);
  const wrong=Object.keys(answers).length-correct;
  const unattempted=20-Object.keys(answers).length;
  const score=Math.round((correct*2-wrong*0.25)*100)/100;
- const resultData={exam:"Reasoning",topic,testNo:currentTestNo,language,score,correct,wrong,unattempted,total:40,questions:qs,answers,questionTimes};
+ let savedQuestions=qs.map(q=>({...q,opts:[...q.opts]}));
+ if(language==="hi"){
+   try{
+     savedQuestions=await Promise.all(qs.map(async q=>({...q,question:await localize(q.question),opts:await Promise.all(q.opts.map(localize)),solution:await localize(q.solution)})));
+   }catch(e){savedQuestions=qs.map(q=>({...q,opts:[...q.opts]}));}
+ }
+ const resultData={exam:"Reasoning",topic,testNo:currentTestNo,language,score,correct,wrong,unattempted,total:40,questions:savedQuestions,answers,questionTimes};
  savedResults[currentTestNo]=resultData;
  try{
    localStorage.setItem(resultKey,JSON.stringify(savedResults));
    localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
-   sessionStorage.setItem("examora_latest_result",JSON.stringify(resultData));localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
- }catch(e){alert("Result save failed: "+e.message);submitted=false;return;}
+   sessionStorage.setItem("examora_latest_result",JSON.stringify(resultData));
+ }catch(e){alert("Result save failed: "+e.message);submitted=false;submitButton.disabled=false;return;}
  window.location.replace(new URL("./test-result.html?submitted=1",document.baseURI).href);
 };
 </script></body></html>
