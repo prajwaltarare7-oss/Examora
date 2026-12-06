@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#17243a 58%,#101827);color:#f4f7ff;font-family:Arial,sans-serif}header{height:64px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:#0b1220aa;border-bottom:1px solid #ffffff20}.brand{font-size:21px;font-weight:800;letter-spacing:2px}.brand span{color:#65d6c4}a{color:#65d6c4;text-decoration:none}main{max-width:820px;margin:auto;padding:22px 16px 50px}.panel,.question{background:#1b2a40;border:1px solid #ffffff20;border-radius:14px;padding:17px;margin:12px 0}.muted{color:#aab8cc;font-size:13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;background:#65d6c4;color:#09201e;cursor:pointer}.test-list{display:flex;flex-direction:column;gap:9px;margin-top:16px}.test-item{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:left;background:#253b56;color:#f4f7ff;border:1px solid #ffffff20;padding:16px;border-radius:12px}.test-item:active{background:#36516f}.test-name{font-size:17px;font-weight:800}.test-meta{color:#b9c8dc;font-size:13px}.test-start{color:#65d6c4;font-size:14px;font-weight:800}.secondary{background:#31445e;color:#fff}.question h3{font-size:16px;line-height:1.5}.option{display:block;padding:12px;margin:8px 0;border:1px solid #ffffff24;border-radius:10px;cursor:pointer}.option input{margin-right:9px}.correct{border-color:#65d6c4;background:#16483f}.wrong{border-color:#ff8e8e;background:#542e39}.hidden{display:none}.solution{color:#c5d4e8;font-size:13px;line-height:1.5;margin-top:10px}.topline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.progress{height:7px;background:#ffffff20;border-radius:9px;overflow:hidden}.progress div{height:100%;background:#65d6c4;width:0%}
 .cbt-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.cbt-head #timer{font-weight:800;color:#ffd166}.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}.qbox{padding:12px 4px;background:#b34b4b;color:white}.qbox.solved{background:#18865f}.qbox.marked{background:#2469c8}.qbox.current{outline:2px solid white}.lang-modal{position:fixed;inset:0;background:#000c;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px}.lang-card{background:#1b2a40;padding:24px;border-radius:14px;width:100%;max-width:350px}.lang-card button{display:block;width:100%;margin:10px 0}.hidden{display:none!important}</style></head><body><header><a class="brand" href="./">EXAM<span>ORA</span></a><a href="reasoning.html">← Reasoning</a></header><div id="langModal" class="lang-modal hidden"><div class="lang-card"><h2>Select Language / भाषा चुनें</h2><button id="langEn" type="button">English</button><button id="langHi" type="button">हिंदी</button></div></div><main><div class="panel"><div class="muted">SSC GD • REASONING</div><h2 id="topicTitle">Topic Test</h2><p class="muted">Each test has 20 questions. Tap the test number you want to start.</p><div id="testList" class="test-list"></div><p class="muted">Question sets are generated offline from topic-specific patterns. Diagram-heavy topics use text-based pattern questions in this first version.</p></div><div id="quiz" class="hidden"><div class="panel"><div class="cbt-head"><b id="counter">Question 1 / 20</b><b id="timer">25:00</b><button id="toggleGrid" type="button">☰</button></div><div class="progress"><div id="bar"></div></div><div id="scoreLive" class="muted">Answered 0 / 20</div><div id="qnav" class="hidden"><p>Question Palette</p><div id="qgrid" class="qgrid"></div><p>Green: Answered • Red: Not Attempted • Blue: Marked for Review</p></div></div><div id="questions"></div><div class="row"><button class="secondary" id="prev">Previous</button><button class="secondary" id="mark">Mark</button><button id="next">Next</button></div><div class="panel"><button id="submit" style="width:100%">Submit Test</button></div></div><div id="result" class="panel hidden"></div></main>
 <script>
-const names=["Analogy","Similarities and Differences","Spatial Visualization","Spatial Orientation","Visual Memory","Discrimination","Observation","Relationship Concepts","Arithmetical Reasoning","Figural Classification","Arithmetic Number Series","Non-Verbal Series","Coding and Decoding","Blood Relation","Direction Test","Alphabet Series","Number Series","Mirror Image","Water Image","Paper Folding and Cutting","Embedded Figures","Odd One Out"];
+const names=["Analogy","Similarities and Differences","Spatial Visualization","Spatial Orientation","Visual Memory","Discrimination","Observation","Relationship Concepts","Arithmetical Reasoning","Figural Classification","Arithmetic Number Series","Non-Verbal Series","Coding and Decoding","Blood Relation","Direction Test","Alphabet Series","Number Series","Mirror Image","Water Image","Paper Folding and Cutting","Embedded Figures","Odd One Out","Venn Diagram","Position and Placement","Ranking and Order","Sitting Arrangement","Puzzle Test","Syllogism","Statement and Conclusion","Calendar","Clock","Mathematical Operations","Missing Number","Dice","Cube and Cuboid","Counting of Figures"];
 const param=new URLSearchParams(location.search);let topic=decodeURIComponent(param.get("topic")||"Analogy");if(!names.includes(topic))topic="Analogy";document.getElementById("topicTitle").textContent=topic;
 const testList=document.getElementById("testList"),testCards={},resultKey="examora_reasoning_results_"+topic;let savedResults={};try{savedResults=JSON.parse(localStorage.getItem(resultKey)||"{}")}catch(e){}for(let i=1;i<=200;i++){let b=document.createElement("button");b.type="button";b.className="test-item";testCards[i]=b;showTestCard(i);b.addEventListener("click",()=>start(i));testList.append(b)}function showTestCard(i){let b=testCards[i],r=savedResults[i];b.innerHTML="<span class='test-name'>"+topic+" - Test "+i+"</span><span class='test-meta'>20 Questions • 40 Marks • 25 Minutes</span>"+(r?"<span class='test-meta'>Your Score: "+r.score+" / 40 | Correct: "+r.correct+" | Wrong: "+r.wrong+"</span><span class='test-start'>ATTEMPT AGAIN ↻</span>":"<span class='test-start'>START TEST →</span>")}
 let qs=[],answers={},idx=0,submitted=false,currentTestNo=1,language='en',marked={},timerHandle=null,secondsLeft=1500;
@@ -222,6 +222,74 @@ function qmake(seed,n){
  if(topic==="Odd One Out"){
   if(variant===1){let n=5+(b()%4),values=[n*n*n,(n+1)*(n+1)*(n+1),(n+2)*(n+2)*(n+2),(n+2)*(n+2)*(n+2)+2];q=make("Find the odd one out: "+values.join(", ")+".",values.map(String),"The first three numbers are perfect cubes; "+values[3]+" is not.",3);}
   else {let p=pick(r,[17,19,23,29]),composite=p*3,opts=[11,13,p,composite];q=make("Which number is composite: "+opts.join(", ")+"?",opts.map(String),"The product "+p+" × 3 = "+composite+" is composite.",3);}
+ }
+
+ // Dedicated generators for the 14 additional reasoning topics.
+ if(topic==="Venn Diagram"){
+  let a1=12+(b()%18),b1=10+(b()%16),both=3+(b()%Math.min(a1,b1,8)),ans=a1+b1-both;
+  q=make("In a group, "+a1+" students like tea, "+b1+" like coffee and "+both+" like both. How many like at least one?",[String(ans),String(a1+b1),String(ans-both),String(a1+b1+both)],"Use the union rule: "+a1+" + "+b1+" − "+both+" = "+ans+".",0);
+ }
+ if(topic==="Position and Placement"){
+  let total=8+(b()%8),pos=2+(a()%(total-2)),fromRight=total-pos+1;
+  q=make("In a row of "+total+" students, Riya is "+pos+"th from the left. What is her position from the right?",[String(fromRight),String(total-pos),String(pos+1),String(total-pos+2)],"Position from right = total − position from left + 1 = "+total+" − "+pos+" + 1 = "+fromRight+".",0);
+ }
+ if(topic==="Ranking and Order"){
+  let total=18+(b()%20),left=3+(a()%8),right=total-left+1;
+  q=make("A student is "+left+"th from the top and "+right+"th from the bottom. How many students are in the row?",[String(total),String(total+1),String(total-1),String(left+right)],"Total = top rank + bottom rank − 1 = "+left+" + "+right+" − 1 = "+total+".",0);
+ }
+ if(topic==="Sitting Arrangement"){
+  let names=["Amit","Bina","Chetan","Diya","Eshan","Farah"],shift=1+(b()%4),who=names[shift],left=names[(shift+5)%6];
+  q=make("Six people sit in a row facing north in this order: "+names.join(", ")+". Who sits immediately to the left of "+who+"?",[left,names[(shift+1)%6],names[shift],names[(shift+4)%6]],"Facing north, left is the previous person in the stated left-to-right order: "+left+".",0);
+ }
+ if(topic==="Puzzle Test"){
+  let days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],idx0=1+(b()%3),person=["Asha","Bharat","Charu","Deepak"][idx0],day=days[idx0];
+  q=make("Four friends Asha, Bharat, Charu and Deepak each visit on consecutive days Monday to Thursday in the same order. On which day does "+person+" visit?",[day,days[(idx0+1)%4],days[(idx0+2)%4],days[(idx0+3)%4]],"The order is Asha (Monday), Bharat (Tuesday), Charu (Wednesday), Deepak (Thursday). "+person+" visits on "+day+".",0);
+ }
+ if(topic==="Syllogism"){
+  let forms=[
+   ["All roses are flowers. All flowers are plants.","All roses are plants.","Definitely follows"],
+   ["Some books are novels. All novels are long.","Some books are long.","Does not definitely follow"],
+   ["No cats are dogs. All pugs are dogs.","No pugs are cats.","Definitely follows"],
+   ["All pens are tools. Some tools are costly.","All pens are costly.","Does not definitely follow"]
+  ],f0=pick(r,forms),truth=f0[2]==="Definitely follows";
+  q=make(f0[0]+"\nConclusion: "+f0[1]+" Does the conclusion follow?",["Yes, definitely","No, it does not definitely follow","Both statements are false","Cannot read the statements"],"The correct judgement is: "+(truth?"the conclusion follows from the given premises.":"the conclusion is not guaranteed by the premises."),truth?0:1);
+ }
+ if(topic==="Statement and Conclusion"){
+  let cases=[
+   ["The city has announced free bus travel for students.","All students will necessarily use buses.",false],
+   ["Every applicant must submit a photograph with the form.","A form without a photograph is incomplete.",true],
+   ["The school library is closed on Sunday.","The library is open on every other day.",false],
+   ["The notice says helmets are compulsory for riders.","Wearing a helmet is required for riders.",true]
+  ],v=pick(r,cases);
+  q=make("Statement: "+v[0]+"\nConclusion: "+v[1]+" Does the conclusion follow?",["Follows","Does not follow","Both follow and do not follow","Statement is irrelevant"],"Only what is necessarily supported by the statement can be concluded. "+(v[2]?"This conclusion follows.":"This conclusion is not guaranteed."),v[2]?0:1);
+ }
+ if(topic==="Calendar"){
+  let days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],start=b()%7,delta=1+(a()%60),ans=days[(start+delta)%7];
+  q=make("If today is "+days[start]+", what day will it be after "+delta+" days?",[ans,days[(start+delta+1)%7],days[(start+delta+2)%7],days[(start+delta+6)%7]],"Divide "+delta+" by 7; the remainder is "+(delta%7)+". Move "+(delta%7)+" days forward from "+days[start]+" to get "+ans+".",0);
+ }
+ if(topic==="Clock"){
+  let h=1+(b()%11),m=pick(r,[0,10,15,20,30,40,45,50]),angle=Math.abs(30*h-5.5*m);angle=Math.min(angle,360-angle);let opts=[angle,Math.abs(angle-30),Math.min(180,angle+30),Math.abs(180-angle)].map(v=>String(Math.round(v*10)/10));
+  q=make("What is the smaller angle between the hour and minute hands at "+h+":"+String(m).padStart(2,"0")+"?",opts.map(v=>v+"°"),"Angle = |30h − 5.5m| = |30×"+h+" − 5.5×"+m+"| = "+angle+"° (smaller angle).",0);
+ }
+ if(topic==="Mathematical Operations"){
+  let p=2+(b()%8),s=3+(a()%7),t=2+(b()%6),val=p+s*t;
+  q=make("If + means × and × means −, evaluate "+p+" + "+s+" × "+t+".",[String(p*s-t),String((p+s)*t),String(p*s+t),String(p+s-t)],"Replace the signs: "+p+" × "+s+" − "+t+" = "+(p*s-t)+".",0);
+ }
+ if(topic==="Missing Number"){
+  let d=2+(b()%8),start=3+(a()%20),ans=start+4*d;
+  q=make("Find the missing number: "+start+", "+(start+d)+", "+(start+2*d)+", ?, "+(start+4*d),[String(ans),String(ans+d),String(ans-1),String(start+3*d)],"The series increases by "+d+" each time. Missing term = "+(start+3*d)+".",3);
+ }
+ if(topic==="Dice"){
+  let opposite=1+(b()%6),adjacent=[1,2,3,4,5,6].filter(v=>v!==opposite).slice(0,3),opts=[opposite,...adjacent];
+  q=make("On a standard die, which number is opposite "+opposite+"?",[String(7-opposite),String(adjacent[0]),String(adjacent[1]),String(adjacent[2])],"On a standard die, opposite faces sum to 7. Opposite = 7 − "+opposite+" = "+(7-opposite)+".",0);
+ }
+ if(topic==="Cube and Cuboid"){
+  let n=2+(b()%5),painted=6*(n-2)*(n-2),corner=8,edge=12*(n-2),inner=(n-2)*(n-2)*(n-2);
+  q=make("A cube is painted on all faces and cut into "+(n*n*n)+" equal cubes ("+n+" along each edge). How many small cubes have exactly one painted face?",[String(painted),String(corner),String(edge),String(inner)],"Exactly one painted face: 6(n−2)² = 6×"+(n-2)+"² = "+painted+".",0);
+ }
+ if(topic==="Counting of Figures"){
+  let n=2+(b()%5),tri=n*(n+1)/2;
+  q=make("A triangular arrangement has "+n+" rows of smallest triangles. Using the standard simple upright-triangle count n(n+1)/2, how many upright triangles are there?",[String(tri),String(n*n),String(tri+n),String(2*tri)],"Upright triangles = n(n+1)/2 = "+n+"×"+(n+1)+"/2 = "+tri+".",0);
  }
  return q;
 }
