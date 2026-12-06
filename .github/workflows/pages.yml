@@ -1,3 +1,4 @@
+# Redeploy latest site changes.
 name: Deploy Examora to GitHub Pages
 
 on:
