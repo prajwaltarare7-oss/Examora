@@ -27,8 +27,10 @@
 </style>
 </head>
 <body>
-<style>.subject.locked-subject{position:relative;opacity:.72;filter:saturate(.65)}.subject.locked-subject:after{content:"🔒 LOCKED";position:absolute;right:12px;top:10px;padding:5px 8px;border-radius:7px;background:#334155;color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px}</style>
-<script>(()=>{document.querySelectorAll('a.subject[href="mathematics.html"],a.subject[href="reasoning.html"]').forEach(a=>{a.classList.add('locked-subject');a.setAttribute('aria-disabled','true');a.addEventListener('click',e=>{e.preventDefault();alert('Mathematics and Reasoning are temporarily locked.');});});})();</script>
+<style>
+a.subject[href="mathematics.html"],a.subject[href="reasoning.html"]{position:relative;opacity:.72;filter:saturate(.65);pointer-events:none;cursor:not-allowed}
+a.subject[href="mathematics.html"]:after,a.subject[href="reasoning.html"]:after{content:"🔒 LOCKED";position:absolute;right:12px;top:10px;padding:5px 8px;border-radius:7px;background:#334155;color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px}
+</style>
 <header><a class="brand" href="./" aria-label="EXAMORA home"><img src="assets/examora-logo.svg" alt="EXAMORA logo"></a><div class="tag">LEARN • PRACTICE • SUCCEED</div></header>
 <main><div class="eyebrow">Your exam preparation starts here</div><h1>SSC GD</h1><p class="sub">Select Your Subject</p>
 <h2>Subjects</h2><section class="subjects" aria-label="SSC GD subjects"><a class="subject" href="mathematics.html"><div class="symbol">∑</div><div class="subject-info"><h3>Mathematics</h3><p>15 Topics</p><p>3,000 Tests</p></div></a><a class="subject" href="reasoning.html"><div class="symbol">◈</div><div class="subject-info"><h3>Reasoning</h3><p>22 Topics</p><p>4,400 Tests</p></div></a></section></main>
