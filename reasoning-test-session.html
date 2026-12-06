@@ -421,6 +421,7 @@ function qmake(seed,n){
 
  // Expand test-to-test data ranges so every test number receives fresh values.
  {
+  const v=seed*101+n*37+topicHash*13, num=(x)=>String(x);
   if(topic==="Visual Memory"){
    const rr=rng(seed*100003+n*997+topicHash),len=8+(v%5),seq=Array.from({length:len},()=>10+Math.floor(rr()*90)),ask=v%len,answer=seq[ask];
    q=make("Memorise the "+len+"-number sequence: "+seq.join(" – ")+". If read from right to left, what is the "+(ask+1)+"th number from the left?",[num(seq[len-1-ask]),num(answer),num(seq[Math.max(0,len-2-ask)]),num(seq[Math.max(0,len-3-ask)])],"Reverse the sequence. The requested position corresponds to original position "+(len-ask)+", which is "+seq[len-1-ask]+".",0);
@@ -457,7 +458,6 @@ function qmake(seed,n){
    q=make("A rectangular grid contains "+rows+" rows and "+cols+" columns. Count all rectangles of every possible size.",[num(total),num(rows*cols),num(total+rows*cols),num(total-rows*cols)],"Choose two horizontal and two vertical grid lines: "+rows+"×"+(rows+1)+"×"+cols+"×"+(cols+1)+"/4 = "+total+".",0);
   }
 
-  const v=seed*101+n*37+topicHash*13, num=(x)=>String(x);
   if(topic==="Analogy"){
    const x=2+(v%27),k=3+((v*7)%19),z=4+((v*11)%23),ans=z*z+k;
    q=make("Complete the numerical analogy: "+x+" : "+(x*x+k)+" :: "+z+" : ?",[num(ans),num(z*z),num(ans+k),num(z+k)],"The rule is square the first number and add "+k+". Therefore "+z+"² + "+k+" = "+ans+".",0);
