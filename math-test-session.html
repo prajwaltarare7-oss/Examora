@@ -146,9 +146,9 @@ function makeAdvanced(seed,n){
  const p=ri(12,45),q=ri(3,15),u=ri(4,18),v=ri(3,12),base=ri(120,900)*10;
  switch(topic){
  case "Number System":{
-  if(style===0){let k=ri(4,12),a=ri(18,48),b=a+ri(2,18),ans=k*gcd(a,b);return mk("Two numbers are "+(k*a)+" and "+(k*b).+". Find their HCF.",ans,"HCF = "+k+" × HCF("+a+", "+b+") = "+ans,[ans+k,ans*2,ans-k],"Multi-step HCF");}
+  if(style===0){let k=ri(4,12),a=ri(18,48),b=a+ri(2,18),ans=k*gcd(a,b);return mk("Two numbers are "+(k*a)+" and "+(k*b)+". Find their HCF.",ans,"HCF = "+k+" × HCF("+a+", "+b+") = "+ans,[ans+k,ans*2,ans-k],"Multi-step HCF");}
   if(style===1){let d=ri(4,12),n=ri(20,80),ans=n*d+ri(1,d-1);return mk("A number leaves remainder "+(ans%d)+" when divided by "+d+". Which is the least number greater than "+ans+" that is exactly divisible by "+d+"?",ans+(d-ans%d),"Next multiple = "+ans+" + "+(d-ans%d)+" = "+(ans+(d-ans%d)),[ans+d,ans+1,ans+(2*d)],"Reverse divisibility");}
-  if(style===2){let a=ri(3,12),b=ri(4,14),l=a*b*ri(2,5),h=gcd(a,b),ans=l/h;return mk("The HCF and LCM of two numbers are "+h+" and "+l+". If one number is "+(a*h)+", find the other number.",ans,"Product = HCF × LCM. Other number = "+h+" × "+l+" ÷ "+(a*h)+" = "+ans,[ans+h,ans*2,Math.max(1,ans-h)],"HCF–LCM application");}
+  if(style===2){let a=ri(3,12),b=ri(4,14),l=a*b*ri(2,5),h=gcd(a,b),ans=l/a;return mk("The HCF and LCM of two numbers are "+h+" and "+l+". If one number is "+(a*h)+", find the other number.",ans,"Product = HCF × LCM. Other number = "+h+" × "+l+" ÷ "+(a*h)+" = "+ans,[ans+h,ans*2,Math.max(1,ans-h)],"HCF–LCM application");}
   let x=ri(2,9),ans=x*9+1;return mk("Which statement is always true for an integer n?", "The difference between n² and n is even","n²−n = n(n−1), the product of two consecutive integers; one must be even.",["n²+n is always odd","Every prime number is odd","A number divisible by 6 is never divisible by 3"],"Number theory concept");
  }
  case "Whole Numbers":{
@@ -172,7 +172,7 @@ function makeAdvanced(seed,n){
  case "Basic Arithmetic Operations":{
   let a=ri(18,65),b=ri(4,15),c=ri(3,12),d=ri(5,25);
   if(style===0){let ans=a+b*c-d;return mk("Evaluate "+a+" + "+b+" × "+c+" − "+d+".",ans,"Multiplication first: "+b+"×"+c+"="+(b*c)+"; then "+a+"+"+(b*c)+"−"+d+"="+ans,[ (a+b)*c-d,a+b*(c-d),a-b*c+d],"BODMAS multi-step");}
-  if(style===1){let ans=(a-d)/b;return mk("A number divided by "+b+" gives "+((a-d)/b)+". What is the number if "+b+" is added to the quotient before division? (Use quotient "+((a-d)/b)+".)",a-d,"Reverse the division: number = quotient × divisor = "+((a-d)/b)+" × "+b+" = "+(a-d),[a-d+b,(a-d)*b,a-d-b],"Reverse operation");}
+  if(style===1){let quotient=ri(4,18),ans=quotient*b+d;return mk("A number is divided by "+b+" and then "+d+" is added. The result is "+(quotient+d)+". Find the original number.",ans,"Undo the addition: "+(quotient+d)+" − "+d+" = "+quotient+"; multiply by "+b+" to get "+ans+".",[ans+d,ans-b,quotient+d],"Reverse operation");}
   if(style===2){let ans=(a+b)*(c-d);return mk("Simplify ("+a+" + "+b+") × ("+c+" − "+d+").",ans,"First brackets: "+(a+b)+" × "+(c-d)+" = "+ans,[a+b+c-d,(a+b)*c-d,a+b*(c-d)],"Nested operations");}
   return mk("In the standard order of operations, which is performed before addition?","Multiplication and division","Multiplication and division have priority over addition and subtraction, working left to right.",["Addition","Subtraction","Always addition before division"],"Operations theory");
  }
@@ -208,7 +208,7 @@ function makeAdvanced(seed,n){
   return mk("If selling price equals cost price, the result is:","neither profit nor loss","Profit and loss are measured by comparing SP with CP.",["always a profit","always a loss","a discount"],"Profit-loss concept");
  }
  case "Discount":{
-  if(style===0){let mp=ri(30,90)*100,d1=ri(10,25),d2=ri(5,20),sp=mp*(1-d1/100)*(1-d2/100);return mk("A marked price of ₹"+mp receives successive discounts of "+d1+"% and "+d2+"%. Find the final price.",+sp.toFixed(2),"Final = "+mp+"×"+(1-d1/100)+"×"+(1-d2/100)+" = "+sp.toFixed(2),[mp*(1-(d1+d2)/100),mp*(1-d1/100),mp*(1-d2/100)],"Successive discount");}
+  if(style===0){let mp=ri(30,90)*100,d1=ri(10,25),d2=ri(5,20),sp=mp*(1-d1/100)*(1-d2/100);return mk("A marked price of ₹"+mp+" receives successive discounts of "+d1+"% and "+d2+"%. Find the final price.",+sp.toFixed(2),"Final = "+mp+"×"+(1-d1/100)+"×"+(1-d2/100)+" = "+sp.toFixed(2),[mp*(1-(d1+d2)/100),mp*(1-d1/100),mp*(1-d2/100)],"Successive discount");}
   if(style===1){let sp=ri(30,90)*100,d=ri(10,30),mp=sp/(1-d/100);return mk("After a "+d+"% discount, the selling price is ₹"+sp+". Find the marked price.",+mp.toFixed(2),"MP = SP×100/(100−"+d+") = "+mp.toFixed(2),[sp*(1+d/100),sp+d,sp/(d/100)],"Reverse discount");}
   if(style===2){let mp=ri(20,80)*100,sp=mp*.8,extra=mp*.05;return mk("An item marked ₹"+mp+" is sold for ₹"+sp+". Find the discount percentage.",20,"Discount = "+(mp-sp)+"; percentage = "+(mp-sp)+"/"+mp+"×100 = 20%.",[15,25,30],"Discount percentage");}
   return mk("A discount is calculated on which value?","Marked price","Discount percentage is applied to the marked/list price.",["Cost price","Selling price after discount","Profit amount"],"Discount theory");
@@ -221,7 +221,7 @@ function makeAdvanced(seed,n){
  }
  case "Time and Distance":{
   if(style===0){let s=ri(30,70),t=ri(2,5),s2=ri(20,50),t2=ri(1,3),ans=s*t+s2*t2;return mk("A vehicle travels "+t+" h at "+s+" km/h and "+t2+" h at "+s2+" km/h. Find the total distance.",ans,"Distance = "+s+"×"+t+" + "+s2+"×"+t2+" = "+ans+" km.",[s+s2+t+t2,s*(t+t2),ans+t],"Multi-stage journey");}
-  if(style===1){let d=ri(120,360),s=ri(30,60),t=d/s;return mk("A journey of "+d+" km is completed at "+s+" km/h. If the speed were "+(s+ri(10,20))+" km/h, what is the time saved?",(d/s)-(d/(s+20)),"Time = distance/speed; compare old and new travel times.",[d/s,d/(s+20),(d/s)+(d/(s+20))],"Reverse speed-time");}
+  if(style===1){let d=ri(120,360),s=ri(30,60),fast=s+ri(10,20),oldT=d/s,newT=d/fast,ans=oldT-newT;return mk("A journey of "+d+" km is completed at "+s+" km/h. How much time is saved if the speed increases to "+fast+" km/h?",+ans.toFixed(2),"Old time = "+oldT.toFixed(2)+" h; new time = "+newT.toFixed(2)+" h; saved = "+ans.toFixed(2)+" h.",[+oldT.toFixed(2),+newT.toFixed(2),+(oldT+newT).toFixed(2)],"Reverse speed-time");}
   if(style===2){let s=ri(40,80),t=ri(2,5),ans=s*t;return mk("A train moving at "+s+" km/h crosses a pole in "+t+" seconds. Find its length in metres.",s*1000/3600*t,"Convert speed: "+s+"×5/18 m/s; length = speed×time.",[s*t,s*18/5*t,s*1000/60*t],"Unit conversion / train");}
   return mk("If distance is constant and speed is doubled, travel time becomes:","half","Time is inversely proportional to speed for a fixed distance.",["double","four times","unchanged"],"Motion concept");
  }
@@ -234,7 +234,7 @@ function makeAdvanced(seed,n){
  case "Time and Work":{
   if(style===0){let a=ri(8,18),b=ri(10,24),days=a*b/(a+b);return mk("A can finish a job in "+a+" days and B in "+b+" days. How long will they take working together?",+days.toFixed(2),"Combined rate = 1/"+a+" + 1/"+b+" = "+(a+b)+"/"+(a*b)+"; time = "+days.toFixed(2)+" days.",[+(a+b).toFixed(2),+(a*b).toFixed(2),+(a*b/(b-a)).toFixed(2)],"Combined work");}
   if(style===1){let a=ri(8,20),b=ri(10,25),t=ri(2,5),remaining=1-t/a-t/b;return mk("A can finish work in "+a+" days and B in "+b+" days. What fraction of work remains after both work together for "+t+" days?",+remaining.toFixed(3),"Completed = "+t+"/"+a+" + "+t+"/"+b+"; remaining = 1 − completed = "+remaining.toFixed(3),[+(1-t/a).toFixed(3),+(t/a+t/b).toFixed(3),+(1-t/b).toFixed(3)],"Work remaining / reverse");}
-  if(style===2){let a=ri(6,15),b=ri(8,18),c=ri(3,8),rate=1/a+1/b-1/c;return mk("A and B together finish a job in "+c+" days, while A alone takes "+a+" days. Find B's one-day work rate.",rate.toFixed(4),"B's rate = combined rate − A's rate = 1/"+c+" − 1/"+a+" = "+rate.toFixed(4),[(1/a+1/b).toFixed(4),(1/c+1/a).toFixed(4),(1/c-1/b).toFixed(4)],"Reverse work rate");}
+  if(style===2){let c=ri(3,8),a=c+ri(2,10),rate=1/c-1/a;return mk("A and B together finish a job in "+c+" days, while A alone takes "+a+" days. Find B's one-day work rate.",rate.toFixed(4),"B's rate = combined rate − A's rate = 1/"+c+" − 1/"+a+" = "+rate.toFixed(4),[(1/c+1/a).toFixed(4),(1/a).toFixed(4),(1/c).toFixed(4)],"Reverse work rate");}
   return mk("If A completes a job in x days, A's one-day work is:","1/x","One-day work is the reciprocal of total days required.",["x","x²","1−x"],"Work theory");
  }
  }
