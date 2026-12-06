@@ -544,7 +544,7 @@ function qmake(seed,n){
 
 
  if(topic==="Venn Diagram"){
-  const onlyE=2+(v%20),onlyH=3+((v*3)%20),onlyM=4+((v*7)%20),eh=1+((v*11)%8),em=2+((v*13)%8),hm=3+((v*17)%8),all=1+((v*19)%6),none=5+((v*23)%10);
+  const onlyE=2+(v%300),onlyH=3+((v*3)%300),onlyM=4+((v*7)%300),eh=1+((v*11)%80),em=2+((v*13)%80),hm=3+((v*17)%80),all=1+((v*19)%60),none=5+((v*23)%100);
   const E=onlyE+eh+em+all,H=onlyH+eh+hm+all,M=onlyM+em+hm+all,EH=eh+all,EM=em+all,HM=hm+all,total=onlyE+onlyH+onlyM+eh+em+hm+all+none,answer=total-none;
   q=make("In a group of "+total+" people, "+E+" know English, "+H+" know Hindi and "+M+" know Marathi. "+EH+" know both English and Hindi, "+EM+" know both English and Marathi, "+HM+" know both Hindi and Marathi; "+all+" know all three and "+none+" know none. How many know at least one language?",[String(answer),String(E+H+M),String(answer+all),String(total)],"By inclusion-exclusion: E+H+M−EH−EM−HM+all = "+E+"+"+H+"+"+M+"−"+EH+"−"+EM+"−"+HM+"+"+all+" = "+answer+".",0);
  }
