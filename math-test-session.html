@@ -35,7 +35,7 @@ main{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:8px;o
 <div id="backConfirm" class="back-confirm hidden"><div class="back-card"><h2>Test अजून सुरू आहे</h2><p>तुला टेस्ट submit करायची आहे की टेस्टमध्येच राहायचे आहे?</p><div class="back-actions"><button type="button" id="confirmSubmit">Submit</button><button type="button" class="secondary" id="stayTest">Stay</button></div></div></div><div id="langModal" class="lang-modal hidden"><div class="lang-card"><h2>Select Language / भाषा चुनें</h2><button id="langEn" type="button">English</button><button id="langHi" type="button">हिंदी</button></div></div><main><div class="panel"><div class="muted">SSC GD • MATHEMATICS</div><h2 id="topicTitle">Topic Test</h2><p class="muted">Each test has 20 questions. Tap the test number you want to start.</p><div id="testList" class="test-list"></div><p class="muted" id="status">Questions are generated from topic-specific arithmetic templates. Values change by test.</p></div>
 <div id="quiz" class="hidden"><div class="panel"><div class="cbt-head"><b id="counter">Question 1 / 20</b><b id="timer">25:00</b><button id="toggleGrid" type="button">☰</button></div><div class="progress"><div id="bar"></div></div><div id="scoreLive" class="muted">Answered 0 / 20</div><div id="qnav" class="hidden"><p>Question Palette</p><div id="qgrid" class="qgrid"></div><p>Green: Answered • Red: Not Attempted • Blue: Marked for Review</p></div></div><div id="backNotice" class="muted hidden" style="text-align:center;padding:4px 8px;color:#ffd166"></div><div id="questions"></div><div class="row"><button class="secondary" id="prev">Previous</button><button class="secondary" id="mark">Mark</button><button id="next">Next</button></div><div class="panel"><button id="submit" style="width:100%">Submit Test</button></div></div></main>
 <script>
-const names=["Hard Calculation & Multi-Concept","Number System","Whole Numbers","Decimals","Fractions","Basic Arithmetic Operations","Percentage","Ratio and Proportion","Average","Interest","Profit and Loss","Discount","Mensuration","Time and Distance","Ratio and Time","Time and Work"];
+const names=["Number System","Whole Numbers","Decimals","Fractions","Basic Arithmetic Operations","Percentage","Ratio and Proportion","Average","Interest","Profit and Loss","Discount","Mensuration","Time and Distance","Ratio and Time","Time and Work"];
 const params=new URLSearchParams(location.search);let topic=decodeURIComponent(params.get("topic")||"Number System");if(!names.includes(topic))topic="Number System";
 document.getElementById("topicTitle").textContent=topic;
 const testList=document.getElementById("testList"),testCards={},resultKey="examora_math_results_"+topic;let savedResults={};try{savedResults=JSON.parse(localStorage.getItem(resultKey)||"{}")}catch(e){}for(let i=1;i<=200;i++){let b=document.createElement("div");b.className="test-item";b.style.cursor="pointer";testCards[i]=b;showTestCard(i);b.addEventListener("click",()=>start(i));testList.append(b)}function showTestCard(i){let b=testCards[i],r=savedResults[i];b.innerHTML="<span class='test-name'>"+topic+" - Test "+i+"</span><span class='test-meta'>20 Questions • 40 Marks • 25 Minutes</span>"+(r?"<span class='test-meta'>Your Score: "+r.score+" / 40 | Correct: "+r.correct+" | Wrong: "+r.wrong+"</span><div class='row' style='gap:10px'><span class='test-start'>ATTEMPT AGAIN ↻</span><button class='secondary' type='button' onclick='event.stopPropagation();openSavedSolution("+i+")'>SOLUTION</button></div>":"<span class='test-start'>START TEST →</span>")}
@@ -46,81 +46,11 @@ function openSavedSolution(testNo){const r=savedResults[testNo];if(!r||!r.questi
 function rng(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 function gcd(a,b){return b?gcd(b,a%b):a}
 
-function makeHardQuestion(r,seed,n,add){
- const salt=Math.abs(seed*7919+n*104729);
- const pct=(base,span)=>base+(salt%span);
- const money=(base,span,step=100)=>Math.round((base+(salt%span))/step)*step;
- const type=(n+seed)%10; let q;
- switch(type){
- case 0:{
-  const p=[10,12,15,20,25][salt%5],d=[8,10,12,15,20,25][(salt+2)%6],v=money(3200,6800);
-  const ans=v*(100+p)*(100-d)/10000;
-  q=add("A value of ₹"+v+" is increased by "+p+"% and then decreased by "+d+"%. Find the final value.",[ans,v*(1+(p-d)/100),v*(100-d)/100,v*(100+p)/100],0,
-  "Successive change: ₹"+v+" × "+(100+p)+"/100 = ₹"+(v*(100+p)/100)+". Then ₹"+(v*(100+p)/100)+" × "+(100-d)+"/100 = ₹"+ans+".");
-  break;
- }
- case 1:{
-  const mp=money(4500,8500),d1=[10,12,15,20,25][salt%5],d2=[5,8,10,12,15][(salt+3)%5],gst=[5,12,18][(salt+1)%3];
-  const after1=mp*(100-d1)/100,after2=after1*(100-d2)/100,ans=after2*(100+gst)/100;
-  q=add("A shop gives successive discounts of "+d1+"% and "+d2+"% on a marked price of ₹"+mp+". GST of "+gst+"% is added after the discounts. Find the final bill.",[ans,mp*(100-d1-d2+gst)/100,after2,mp*(100+gst)/100],0,
-  "First discount: ₹"+mp+" × "+(100-d1)+"/100 = ₹"+after1+". Second discount: ₹"+after1+" × "+(100-d2)+"/100 = ₹"+after2+". Add GST: ₹"+after2+" × "+(100+gst)+"/100 = ₹"+ans+".");
-  break;
- }
- case 2:{
-  const cp=money(850,4100,50),extraPct=5+(salt%11),extra=cp*extraPct/100,profit=12+(salt%17),cost=cp+extra,sp=cost*(100+profit)/100;
-  q=add("A trader buys an article for ₹"+cp+", spends ₹"+extra+" on transport, and sells it for ₹"+sp+". Find the profit percentage on total cost.",[profit,profit+extraPct,profit-5,Math.round((sp-cp)*100/cp)],0,
-  "Total cost = ₹"+cp+" + ₹"+extra+" = ₹"+cost+". Profit = ₹"+sp+" − ₹"+cost+" = ₹"+(sp-cost)+". Profit % = "+(sp-cost)+"/"+cost+" × 100 = "+profit+"%.");
-  break;
- }
- case 3:{
-  const count=6+(salt%5),avg=32+(salt%29),old=12+(salt%31),change=count*(2+(salt%5)),neu=old+change,ans=avg+change/count;
-  q=add("The average of "+count+" numbers is "+avg+". One number "+old+" is replaced by "+neu+". Find the new average.",[ans,avg+change,avg-change/count,avg],0,
-  "Original total = "+count+" × "+avg+" = "+count*avg+". New total = "+count*avg+" − "+old+" + "+neu+" = "+(count*avg-old+neu)+". New average = "+(count*avg-old+neu)+" ÷ "+count+" = "+ans+".");
-  break;
- }
- case 4:{
-  const A=8+(salt%13),B=A+5+(salt%9),C=A+12+(salt%11),rate=1/A+1/B+1/C,days=1/rate,fmt=days.toFixed(2);
-  q=add("A can complete a job in "+A+" days, B in "+B+" days and C in "+C+" days. How many days will they take working together?",[fmt,(days+2).toFixed(2),(A/2).toFixed(2),(B/2).toFixed(2)],0,
-  "Combined one-day work = 1/"+A+" + 1/"+B+" + 1/"+C+" = "+rate.toFixed(5)+". Time = 1 ÷ "+rate.toFixed(5)+" = "+fmt+" days.");
-  break;
- }
- case 5:{
-  const s1=30+2*(salt%21),s2=s1+10+2*((salt+7)%16),ans=2*s1*s2/(s1+s2),fmt=ans.toFixed(2);
-  q=add("A vehicle covers equal distances at "+s1+" km/h and "+s2+" km/h. Find its average speed for the whole journey.",[fmt,((s1+s2)/2).toFixed(2),Math.sqrt(s1*s2).toFixed(2),s1.toFixed(2)],0,
-  "For equal distances, average speed = 2uv/(u+v) = 2 × "+s1+" × "+s2+" ÷ ("+s1+" + "+s2+") = "+fmt+" km/h.");
-  break;
- }
- case 6:{
-  const P=money(3500,11500),R=5+(salt%11),T=2+(salt%4),si=P*R*T/100,ci=P*Math.pow(1+R/100,T)-P,ans=ci-si,fmt=ans.toFixed(2);
-  q=add("Find the difference between compound interest and simple interest on ₹"+P+" at "+R+"% per annum for "+T+" years.",[fmt,si.toFixed(2),ci.toFixed(2),(si*2).toFixed(2)],0,
-  "Simple interest = ₹"+P+" × "+R+" × "+T+" ÷ 100 = ₹"+si.toFixed(2)+". Compound interest = ₹"+P+" × (1 + "+R+"/100)^"+T+" − ₹"+P+" = ₹"+ci.toFixed(2)+". Difference = ₹"+fmt+".");
-  break;
- }
- case 7:{
-  const a=2+(salt%6),b=2+((salt+3)%7),unit=40+(salt%20)*10,total=(a+b)*unit,one=unit,transfer=10+(salt%5)*10,x=a*one-transfer,y=b*one+transfer,g=gcd(x,y),ans=(x/g)+":"+(y/g);
-  q=add("₹"+total+" is divided between A and B in the ratio "+a+":"+b+". A transfers ₹"+transfer+" to B. What is the new ratio A:B?",[ans,a+":"+b,((Math.round(x+transfer))/g)+":"+((Math.round(y-transfer))/g),(Math.round(y)/g)+":"+(Math.round(x)/g)],0,
-  "One part = ₹"+total+" ÷ "+(a+b)+" = ₹"+one.toFixed(2)+". After transfer: A = ₹"+x.toFixed(2)+", B = ₹"+y.toFixed(2)+". New ratio = "+ans+".");
-  break;
- }
- case 8:{
-  const a=400+(salt%17)*20,b=250+((salt+5)%19)*20,c=160+((salt+9)%13)*20,p=10+(salt%5)*5;
-  const ans=3*a/4-2*b/5+p*c/100;
-  q=add("Evaluate: 3/4 of "+a+" − 2/5 of "+b+" + "+p+"% of "+c+".",[ans,3*a/4+2*b/5+p*c/100,3*a/4-2*b/5-p*c/100,a/4+b/5+c/100],0,
-  "3/4 of "+a+" = "+(3*a/4)+". 2/5 of "+b+" = "+(2*b/5)+". "+p+"% of "+c+" = "+(p*c/100)+". Therefore answer = "+ans+".");
-  break;
- }
- default:{
-  const divisor=4+(salt%7),addv=12+((salt+4)%29),beforeAdd=addv+5+((salt+8)%24),mult=2+((salt+2)%5),final=beforeAdd*mult,initial=(beforeAdd-addv)*divisor,ans=initial;
-  q=add("A number is divided by "+divisor+", then "+addv+" is added to the quotient. The result is multiplied by "+mult+" to obtain "+final+". Find the original number.",[ans,final*divisor,((final/mult)+addv)*divisor,ans+addv],0,
-  "Reverse the operations. Before multiplying: "+final+" ÷ "+mult+" = "+beforeAdd+". Before adding "+addv+": "+beforeAdd+" − "+addv+" = "+(beforeAdd-addv)+". Original number = "+(beforeAdd-addv)+" × "+divisor+" = "+ans+".");
- }
- }
- return q;
-}function make(seed,n){
+function make(seed,n){
  let topicHash=[...topic].reduce((sum,ch)=>sum+ch.charCodeAt(0),0);let r=rng(seed*997+n*7919+topicHash*17),a=()=>Math.floor(r()*18)+3,b=()=>Math.floor(r()*12)+2;
  let x=a(),y=b(),z=a(),q,variant=(n+seed+topicHash)%3;
  const add=(question,opts,correct,solution)=>({question,opts:opts.map(String),correct,solution,questionType:topic+" · "+["Concept / Direct","Application / Reverse","Multi-step / Comparison"][variant],patternId:topic+"-"+variant});
- if(topic==="Hard Calculation & Multi-Concept")return makeHardQuestion(r,seed,n,add);
+ 
  if(variant!==0){
   switch(topic){
    case "Number System":
