@@ -326,4 +326,20 @@ document.getElementById("submit").onclick=async()=>{
  }catch(e){alert("Result save failed: "+e.message);submitted=false;submitButton.disabled=false;return;}
  window.location.replace(new URL("./test-result.html?submitted=1",document.baseURI).href);
 };
+
+// Keep CBT navigation controls in English even when Hindi is selected or the submit state updates.
+(function keepCbtControlsEnglish(){
+  const labels={prev:"Previous",next:"Next",submit:"Submit Test"};
+  function enforce(){
+    for(const [id,label] of Object.entries(labels)){
+      const el=document.getElementById(id);
+      if(el && el.textContent!==label) el.textContent=label;
+    }
+  }
+  enforce();
+  const observer=new MutationObserver(enforce);
+  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+  document.addEventListener("DOMContentLoaded",enforce);
+  window.addEventListener("pageshow",enforce);
+})();
 </script></body></html>
