@@ -95,7 +95,7 @@ function render(){
  q.opts.forEach((v,j)=>{html+='<div class="option '+(j===q.correct?'correct ':'')+(chosen===j&&j!==q.correct?'wrong':'')+'"><span class="mark">'+(j===q.correct?'✓':chosen===j?'✗':'')+'</span><span>'+String.fromCharCode(65+j)+'. '+esc(v)+'</span></div>'});
  html+='<p class="muted">'+(chosen===undefined?labels.not:(hi?'तुमचे उत्तर: ':'Your answer: ')+String.fromCharCode(65+chosen))+' • '+labels.correct+': '+esc(correctText)+'</p>';area.innerHTML=html;
  const formula=topicRule(topic),diagram=makeDiagram(topic,q);
- const parts=raw.split(/\\s*;\\s*|\\n+|(?<=[.!?])\\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);\s*|\n+/).map(x=>x.trim()).filter(Boolean);
+ const parts=raw.split(/;\s*|\n+|(?<=[.!?])\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);
  let sol='<h3>'+esc(labels.title)+'</h3>';
  sol+='<div class="step"><h4>1. '+esc(labels.given)+'</h4><p>'+esc(q.question)+'</p><p>'+esc(hi?'आपल्याला योग्य पर्याय शोधायचा आहे.':'We need to determine which option satisfies the question.')+'</p></div>';
  sol+='<div class="step"><h4>2. '+esc(labels.rule)+'</h4><div class="formula">'+esc(formula)+'</div></div>';
