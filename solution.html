@@ -169,13 +169,13 @@ async function detailedTopicSteps(topic,q,raw){
  return null;
 }
 
-function render(){
+async function render(){
  const q=data.questions[index],chosen=data.answers?.[index],correctText=String.fromCharCode(65+q.correct)+". "+q.opts[q.correct],topic=String(data.topic||""),raw=String(q.solution||"");
  document.getElementById("counter").textContent=(hi?"प्रश्न ":"QUESTION ")+(index+1)+" / "+data.questions.length;document.getElementById("bar").style.width=((index+1)/data.questions.length*100)+"%";
  area.innerHTML="";const spent=Number(data.questionTimes?.[index]||0),secs=Math.floor(spent/1000);let html='<div class="time">'+esc(labels.time)+': '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,"0")+'</div><h2>'+esc(q.question)+'</h2>';
  q.opts.forEach((v,j)=>{html+='<div class="option '+(j===q.correct?'correct ':'')+(chosen===j&&j!==q.correct?'wrong':'')+'"><span class="mark">'+(j===q.correct?'✓':chosen===j?'✗':'')+'</span><span>'+String.fromCharCode(65+j)+'. '+esc(v)+'</span></div>'});
  html+='<p class="muted">'+(chosen===undefined?labels.not:(hi?'तुमचे उत्तर: ':'Your answer: ')+String.fromCharCode(65+chosen))+' • '+labels.correct+': '+esc(correctText)+'</p>';area.innerHTML=html;
- const formula=topicRule(topic),diagram=makeDiagram(topic,q),detailed=detailedTopicSteps(topic,q,raw);
+ const formula=topicRule(topic),diagram=makeDiagram(topic,q),detailed=await detailedTopicSteps(topic,q,raw);
  const parts=raw.split(/;\\s*|\\n+|(?<=[.!?])\\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);
  let sol='<h3>'+esc(labels.title)+'</h3>';
  sol+='<div class="step"><h4>1. '+esc(labels.given)+'</h4><div class="worked-line">'+esc(q.question)+'</div><p class="step-note">'+esc(hi?'प्रश्नातील दिलेली माहिती आणि नेमके काय शोधायचे आहे ते आधी ओळखा.':'First identify the given information and exactly what the question asks you to find.')+'</p></div>';
