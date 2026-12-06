@@ -407,8 +407,8 @@ function qmake(seed,n){
     q=make("A rectangular sheet is folded "+folds+" times in half. "+holes+" holes are punched through all layers, away from fold lines. How many holes appear after complete unfolding?",[N(ans),N(holes*folds),N(ans+folds),N(holes+2**folds)],"Each fold doubles the layers: "+2**folds+" layers. Total holes = "+holes+"×"+(2**folds)+" = "+ans+".",0);break;
    }
    case "Embedded Figures": {
-    const n=2+(seed+n)%5,tri=n*(n+1)*(n+2)/6;
-    q=make("A large triangle is divided into "+n+" equal segments on each side by parallel lines. Using the standard triangular grid, how many upright triangles of all sizes are there?",[N(tri),N(n*n),N(n*(n+1)/2),N(tri+n)],"For a triangular grid of order "+n+", upright triangles = n(n+1)(n+2)/6 = "+tri+".",0);break;
+    const orderN=2+(seed+n)%5,tri=orderN*(orderN+1)*(orderN+2)/6;
+    q=make("A large triangle is divided into "+orderN+" equal segments on each side by parallel lines. Using the standard triangular grid, how many upright triangles of all sizes are there?",[N(tri),N(orderN*orderN),N(orderN*(orderN+1)/2),N(tri+orderN)],"For a triangular grid of order "+orderN+", upright triangles = n(n+1)(n+2)/6 = "+tri+".",0);break;
    }
    case "Odd One Out": {
     const p=11+(seed+n)%9,vals=[p*p,(p+1)*(p+1),(p+2)*(p+2),(p+2)*(p+2)+p];
