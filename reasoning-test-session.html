@@ -333,7 +333,11 @@ document.getElementById("submit").onclick=async()=>{
   function enforce(){
     for(const [id,label] of Object.entries(labels)){
       const el=document.getElementById(id);
-      if(el && el.textContent!==label) el.textContent=label;
+      if(!el) continue;
+      if(el.textContent!==label) el.textContent=label;
+      el.setAttribute("translate","no");
+      el.classList.add("notranslate");
+      el.setAttribute("aria-label",label);
     }
   }
   enforce();
@@ -341,5 +345,6 @@ document.getElementById("submit").onclick=async()=>{
   observer.observe(document.body,{subtree:true,childList:true,characterData:true});
   document.addEventListener("DOMContentLoaded",enforce);
   window.addEventListener("pageshow",enforce);
+  window.addEventListener("languagechange",enforce);
 })();
 </script></body></html>
