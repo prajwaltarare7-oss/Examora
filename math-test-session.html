@@ -148,7 +148,7 @@ function makeAdvanced(seed,n){
  case "Number System":{
   if(style===0){let k=ri(4,12),a=ri(18,48),b=a+ri(2,18),ans=k*gcd(a,b);return mk("Two numbers are "+(k*a)+" and "+(k*b)+". Find their HCF.",ans,"HCF = "+k+" × HCF("+a+", "+b+") = "+ans,[ans+k,ans*2,ans-k],"Multi-step HCF");}
   if(style===1){let d=ri(4,12),n=ri(20,80),ans=n*d+ri(1,d-1);return mk("A number leaves remainder "+(ans%d)+" when divided by "+d+". Which is the least number greater than "+ans+" that is exactly divisible by "+d+"?",ans+(d-ans%d),"Next multiple = "+ans+" + "+(d-ans%d)+" = "+(ans+(d-ans%d)),[ans+d,ans+1,ans+(2*d)],"Reverse divisibility");}
-  if(style===2){let a=ri(3,12),b=ri(4,14),l=a*b*ri(2,5),h=gcd(a,b),ans=l/a;return mk("The HCF and LCM of two numbers are "+h+" and "+l+". If one number is "+(a*h)+", find the other number.",ans,"Product = HCF × LCM. Other number = "+h+" × "+l+" ÷ "+(a*h)+" = "+ans,[ans+h,ans*2,Math.max(1,ans-h)],"HCF–LCM application");}
+  if(style===2){let h=ri(2,10),a=ri(3,12),b=ri(4,14);while(gcd(a,b)!==1)b++;let l=h*a*b,ans=h*b;return mk("The HCF and LCM of two numbers are "+h+" and "+l+". If one number is "+(h*a)+", find the other number.",ans,"Product = HCF × LCM. Other number = "+h+" × "+l+" ÷ "+(h*a)+" = "+ans,[ans+h,ans*2,Math.max(1,ans-h)],"HCF–LCM application");}
   let x=ri(2,9),ans=x*9+1;return mk("Which statement is always true for an integer n?", "The difference between n² and n is even","n²−n = n(n−1), the product of two consecutive integers; one must be even.",["n²+n is always odd","Every prime number is odd","A number divisible by 6 is never divisible by 3"],"Number theory concept");
  }
  case "Whole Numbers":{
@@ -233,7 +233,7 @@ function makeAdvanced(seed,n){
  }
  case "Time and Work":{
   if(style===0){let a=ri(8,18),b=ri(10,24),days=a*b/(a+b);return mk("A can finish a job in "+a+" days and B in "+b+" days. How long will they take working together?",+days.toFixed(2),"Combined rate = 1/"+a+" + 1/"+b+" = "+(a+b)+"/"+(a*b)+"; time = "+days.toFixed(2)+" days.",[+(a+b).toFixed(2),+(a*b).toFixed(2),+(a*b/(b-a)).toFixed(2)],"Combined work");}
-  if(style===1){let a=ri(8,20),b=ri(10,25),t=ri(2,5),remaining=1-t/a-t/b;return mk("A can finish work in "+a+" days and B in "+b+" days. What fraction of work remains after both work together for "+t+" days?",+remaining.toFixed(3),"Completed = "+t+"/"+a+" + "+t+"/"+b+"; remaining = 1 − completed = "+remaining.toFixed(3),[+(1-t/a).toFixed(3),+(t/a+t/b).toFixed(3),+(1-t/b).toFixed(3)],"Work remaining / reverse");}
+  if(style===1){let a=ri(8,20),b=ri(10,25),maxT=Math.max(1,Math.floor((a*b)/(a+b))-1),t=ri(1,maxT),remaining=1-t/a-t/b;return mk("A can finish work in "+a+" days and B in "+b+" days. What fraction of work remains after both work together for "+t+" days?",+remaining.toFixed(3),"Completed = "+t+"/"+a+" + "+t+"/"+b+"; remaining = 1 − completed = "+remaining.toFixed(3),[+(1-t/a).toFixed(3),+(t/a+t/b).toFixed(3),+(1-t/b).toFixed(3)],"Work remaining / reverse");}
   if(style===2){let c=ri(3,8),a=c+ri(2,10),rate=1/c-1/a;return mk("A and B together finish a job in "+c+" days, while A alone takes "+a+" days. Find B's one-day work rate.",rate.toFixed(4),"B's rate = combined rate − A's rate = 1/"+c+" − 1/"+a+" = "+rate.toFixed(4),[(1/c+1/a).toFixed(4),(1/a).toFixed(4),(1/c).toFixed(4)],"Reverse work rate");}
   return mk("If A completes a job in x days, A's one-day work is:","1/x","One-day work is the reciprocal of total days required.",["x","x²","1−x"],"Work theory");
  }
