@@ -53,7 +53,7 @@ function makeHardQuestion(r,seed,n,add){
  case 0:{
   const p=pick([10,12,15,20,25]),d=pick([10,15,20,25]),v=base();
   const ans=v*(100+p)*(100-d)/10000;
-  q=add("A value of ₹"+v+" is increased by "+p+"% and then decreased by "+d%. Find the final value.",[ans, v*(1+(p-d)/100),v*(100-d)/100,v*(100+p)/100],0,
+  q=add("A value of ₹"+v+" is increased by "+p+"% and then decreased by "+d+"%. Find the final value.",[ans, v*(1+(p-d)/100),v*(100-d)/100,v*(100+p)/100],0,
   "Successive change: first increase = ₹"+v+" × "+(100+p)+"/100 = ₹"+(v*(100+p)/100)+". Then decrease this new value by "+d+"%: ₹"+(v*(100+p)/100)+" × "+(100-d)+"/100 = ₹"+ans+".");
   break;
  }
