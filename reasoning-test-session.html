@@ -343,7 +343,7 @@ function qmake(seed,n){
     q=make("A cuboid measures "+l+" cm × "+w+" cm × "+h+" cm. Find the difference between its total surface area and twice its volume divided by "+Math.max(1,l)+".",[N(surf-2*vol/l),N(surf),N(vol),N(surf+2*vol/l)],"TSA = 2(lb+bh+hl) = "+surf+". Volume = lbh = "+vol+". Required = "+surf+" − 2×"+vol+"/"+l+" = "+(surf-2*vol/l)+".",0);break;
    }
    case "Counting of Figures": {
-    const rows=2+(seed+n)%5, cols=2+(seed*3+n)%5;
+    const rows=2+(v%35), cols=2+((v*7)%31);
     const total=rows*(rows+1)*cols*(cols+1)/4;
     q=make("A rectangular grid has "+rows+" rows and "+cols+" columns of equal small rectangles. How many rectangles of all sizes can be counted?",[N(total),N(rows*cols),N(total+rows*cols),N(total-rows*cols)],"Choose 2 of the "+(rows+1)+" horizontal lines and 2 of the "+(cols+1)+" vertical lines: "+rows+"("+ (rows+1)+")×"+cols+"("+(cols+1)+")/4 = "+total+".",0);break;
    }
@@ -398,7 +398,7 @@ function qmake(seed,n){
     q=make("Find the missing letter in the series "+seq.join(", ")+", ?; then identify its alphabetical position.",[ans+" ("+(start+4*step)+")",ans+" ("+(start+3*step)+")",String.fromCharCode(ans.charCodeAt(0)+1)+" ("+(start+4*step+1)+")",seq[3]+" ("+(start+3*step)+")"],"The gap is +"+step+" each time. Next = "+ans+", position "+(start+4*step)+".",0);break;
    }
    case "Mirror Image": case "Water Image": {
-    const x0=2+(seed+n)%9,y0=3+(seed*2+n)%8,vertical=topic==="Mirror Image";
+    const x0=2+(v%900),y0=3+((v*7)%850),vertical=topic==="Mirror Image";
     const ans=vertical?"(−"+x0+", "+y0+")":"("+x0+", −"+y0+")";
     q=make("A point ("+x0+", "+y0+") is reflected in the "+(vertical?"y-axis (vertical mirror)":"x-axis (water image)")+". Find its image coordinates.",[ans,vertical?"("+x0+", −"+y0+")":"(−"+x0+", "+y0+")","(−"+x0+", −"+y0+")","("+y0+", "+x0+")"],"A vertical mirror changes the sign of x; a water image changes the sign of y. Image = "+ans+".",0);break;
    }
@@ -421,13 +421,49 @@ function qmake(seed,n){
 
  // Expand test-to-test data ranges so every test number receives fresh values.
  {
+  if(topic==="Visual Memory"){
+   const rr=rng(seed*100003+n*997+topicHash),len=8+(v%5),seq=Array.from({length:len},()=>10+Math.floor(rr()*90)),ask=v%len,answer=seq[ask];
+   q=make("Memorise the "+len+"-number sequence: "+seq.join(" – ")+". If read from right to left, what is the "+(ask+1)+"th number from the left?",[num(seq[len-1-ask]),num(answer),num(seq[Math.max(0,len-2-ask)]),num(seq[Math.max(0,len-3-ask)])],"Reverse the sequence. The requested position corresponds to original position "+(len-ask)+", which is "+seq[len-1-ask]+".",0);
+  }
+  if(topic==="Discrimination"||topic==="Observation"){
+   const rr=rng(seed*70001+n*1907+topicHash),makeCode=()=>Array.from({length:12},()=>{const z=Math.floor(rr()*36);return z<26?String.fromCharCode(65+z):String(z-26)}).join(""),base=makeCode(),pos=v%12,changed=base.slice(0,pos)+(base[pos]==="Z"?"Y":base[pos]==="9"?"8":"Z")+base.slice(pos+1);
+   q=make("Compare the two 12-character strings "+base+" and "+changed+". At which position from the left is the first mismatch?",[num(pos+1),num(pos+2),num(12-pos),num(pos+3)],"Compare each character from the left. The first mismatch occurs at position "+(pos+1)+".",0);
+  }
+  if(topic==="Syllogism"){
+   const labels=["Doctors","Readers","Artists","Traders","Writers","Cyclists","Engineers","Musicians","Dancers","Farmers","Teachers","Singers","Pilots","Sculptors","Runners","Lawyers","Poets","Sailors","Actors","Designers"],i=v%20,L=[labels[i],labels[(i+7)%20],labels[(i+13)%20]],forms=[
+    ["Some "+L[0]+" are "+L[1]+". All "+L[1]+" are "+L[2]+".","Some "+L[0]+" are "+L[2]+"."],
+    ["No "+L[0]+" is "+L[1]+". All "+L[2]+" are "+L[0]+".","No "+L[2]+" is "+L[1]+"."],
+    ["All "+L[0]+" are "+L[1]+". No "+L[1]+" is "+L[2]+".","No "+L[0]+" is "+L[2]+"."],
+    ["Some "+L[0]+" are "+L[1]+". No "+L[1]+" is "+L[2]+".","Some "+L[0]+" are not "+L[2]+"."]
+   ],f=forms[(v>>2)%4];
+   q=make("Statements: "+f[0]+" Which conclusion definitely follows?",[f[1],"All "+L[2]+" are "+L[0]+".","No "+L[0]+" is "+L[1]+".","No valid conclusion follows."],"Apply the set relationships. The guaranteed conclusion is: "+f[1],0);
+  }
+  if(topic==="Relationship Concepts"||topic==="Blood Relation"){
+   const people=["Aarav","Bhavna","Charan","Divya","Eshan","Farah","Gaurav","Heena","Ishan","Jaya","Karan","Leela","Manav","Nisha","Om","Pooja","Qadir","Riya","Sameer","Tara"],i=v%20,p=people[i],qv=people[(i+3)%20],r0=people[(i+7)%20],s0=people[(i+11)%20],kind=(v>>4)%4;
+   const data=[
+    [p+" is the brother of "+qv+"; "+qv+" is the mother of "+r0+"; "+r0+" is the sister of "+s0+".","maternal uncle"],
+    [p+" is the sister of "+qv+"; "+qv+" is the father of "+r0+"; "+r0+" is the brother of "+s0+".","paternal aunt"],
+    [p+" is the father of "+qv+"; "+qv+" is the mother of "+r0+"; "+r0+" is the brother of "+s0+".","maternal grandfather"],
+    [p+" is the son of "+qv+"; "+qv+" is the sister of "+r0+"; "+r0+" is the mother of "+s0+".","maternal cousin"]
+   ][kind];
+   q=make(data[0]+" How is "+p+" related to "+s0+"?",[data[1],"Nephew","Brother-in-law","Paternal grandfather"],"Trace the stated links in order. "+p+" is the "+data[1]+" of "+s0+".",0);
+  }
+  if(topic==="Alphabet Series"){
+   const start=1+(v%20),step=1+((v*7)%6),vals=[0,1,2,3].map(j=>((start-1+j*step)%26)+1),next=((start-1+4*step)%26)+1,letters=vals.map(x=>String.fromCharCode(64+x)),ans=String.fromCharCode(64+next);
+   q=make("Find the next letter in the sequence "+letters.join(", ")+", ? (alphabet positions wrap after Z).",[ans,String.fromCharCode(65+(next%26)),String.fromCharCode(65+((next+24)%26)),letters[3]],"The alphabet-position jump is "+step+". Continue from "+letters[3]+" to "+ans+".",0);
+  }
+  if(topic==="Counting of Figures"){
+   const rows=2+(v%45),cols=2+((v*7)%43),total=rows*(rows+1)*cols*(cols+1)/4;
+   q=make("A rectangular grid contains "+rows+" rows and "+cols+" columns. Count all rectangles of every possible size.",[num(total),num(rows*cols),num(total+rows*cols),num(total-rows*cols)],"Choose two horizontal and two vertical grid lines: "+rows+"×"+(rows+1)+"×"+cols+"×"+(cols+1)+"/4 = "+total+".",0);
+  }
+
   const v=seed*101+n*37+topicHash*13, num=(x)=>String(x);
   if(topic==="Analogy"){
    const x=2+(v%27),k=3+((v*7)%19),z=4+((v*11)%23),ans=z*z+k;
    q=make("Complete the numerical analogy: "+x+" : "+(x*x+k)+" :: "+z+" : ?",[num(ans),num(z*z),num(ans+k),num(z+k)],"The rule is square the first number and add "+k+". Therefore "+z+"² + "+k+" = "+ans+".",0);
   }
   if(topic==="Similarities and Differences"||topic==="Odd One Out"){
-   const p=10+(v%180),vals=[p*p,(p+1)*(p+1),(p+2)*(p+2),(p+2)*(p+2)+p+1];
+   const p=10+(v%1200),vals=[p*p,(p+1)*(p+1),(p+2)*(p+2),(p+2)*(p+2)+p+1];
    q=make("Identify the value that does not follow the same rule: "+vals.join(", ")+".",[num(vals[3]),num(vals[0]),num(vals[1]),num(vals[2])],"The first three are consecutive perfect squares; "+vals[3]+" is not.",0);
   }
   if(topic==="Relationship Concepts"||topic==="Blood Relation"){
@@ -441,7 +477,7 @@ function qmake(seed,n){
    const item=variants[(v>>3)%4];q=make(item[0]+" How is "+first+" related to "+fourth+"?",[item[1],"Nephew","Brother-in-law","Paternal grandfather"],"Trace the three stated links in order. "+first+" is the "+item[1]+" of "+fourth+".",0);
   }
   if(topic==="Figural Classification"){
-   const sides=3+(v%35),diags=sides*(sides-3)/2;
+   const sides=3+(v%250),diags=sides*(sides-3)/2;
    q=make("A regular polygon has "+sides+" sides. Find the number of diagonals using the vertex-joining rule.",[num(diags),num(sides*(sides-1)/2),num(sides*2),num(sides-3)],"Diagonals = n(n−3)/2 = "+sides+"×"+(sides-3)+"/2 = "+diags+".",0);
   }
   if(topic==="Arithmetic Number Series"||topic==="Number Series"){
@@ -462,15 +498,15 @@ function qmake(seed,n){
    q=make("Find the next letter: "+seq.join(", ")+", ? (continue the same forward jump, wrapping after Z).",[answer,String.fromCharCode(65+(next+1)%26),String.fromCharCode(65+(next+25)%26),seq[3]],"Each jump is "+step+" positions. The next letter is "+answer+".",0);
   }
   if(topic==="Paper Folding and Cutting"){
-   const folds=1+(v%6),holes=1+((v*7)%9),ans=holes*(2**folds);
+   const folds=1+(v%12),holes=1+((v*7)%50),ans=holes*(2**folds);
    q=make("A sheet is folded in half "+folds+" times. Then "+holes+" holes are punched through every layer, away from fold lines. How many holes appear after unfolding?",[num(ans),num(ans+holes),num(holes*folds),num(2**folds)],"Each fold doubles the layers: 2^"+folds+" = "+(2**folds)+". Total holes = "+holes+"×"+(2**folds)+" = "+ans+".",0);
   }
   if(topic==="Embedded Figures"){
-   const order=2+(v%22),upright=order*(order+1)*(order+2)/6;
+   const order=2+(v%250),upright=order*(order+1)*(order+2)/6;
    q=make("A triangular grid has order "+order+". How many upright triangles of all sizes are formed?",[num(upright),num(order*order),num(order*(order+1)/2),num(upright+order)],"For upright triangles in a triangular grid: n(n+1)(n+2)/6 = "+order+"×"+(order+1)+"×"+(order+2)+"/6 = "+upright+".",0);
   }
   if(topic==="Spatial Visualization"){
-   const side=3+(v%24),answer=6*(side-2)*(side-2);
+   const side=3+(v%250),answer=6*(side-2)*(side-2);
    q=make("A cube is painted on all six outer faces and cut into "+(side**3)+" equal cubes. How many small cubes have exactly one painted face?",[num(answer),num(12*(side-2)),num(8),num((side-2)**3)],"Exactly one painted face cubes lie in the interior of each face: 6×("+side+"−2)² = "+answer+".",0);
   }
   if(topic==="Sitting Arrangement"||topic==="Puzzle Test"){
@@ -494,7 +530,7 @@ function qmake(seed,n){
    q=make("Rule: A candidate qualifies only if the score is at least "+cut+" and identity verification is complete. "+who+" scored "+score+" and completed verification. Which conclusion follows?",[score>=cut?who+" qualifies.":who+" does not qualify.",who+" must rank first.","Every candidate with the same score qualifies.","The rule has no effect."],"Check both conditions: score "+score+(score>=cut?" meets":" does not meet")+" the threshold "+cut+"; verification is complete.",0);
   }
   if(topic==="Dice"){
-   const top=1+(v%6),front=1+((v*5+1)%6),right=1+((v*7+2)%6),op=7-top;
+   const die=[1,2,3,4,5,6],dr=rng(v+997);for(let j=5;j>0;j--){const k=Math.floor(dr()*(j+1));[die[j],die[k]]=[die[k],die[j]];}const top=die[0],front=die[1],right=die[2],op=7-top;
    q=make("On a standard die, opposite faces sum to 7. If the top face is "+top+", front is "+front+" and right is "+right+", what number is opposite the top, and what is the sum of the front and its opposite?",[num(op)+" and 7",num(7-front)+" and "+op,num(op)+" and "+(front+7),num(top)+" and 7"],"Opposite top = 7−"+top+" = "+op+". Any opposite pair sums to 7, including front and its opposite.",0);
   }
   if(topic==="Cube and Cuboid"){
@@ -502,7 +538,7 @@ function qmake(seed,n){
    q=make("A cuboid has dimensions "+l+" cm × "+w+" cm × "+h+" cm. Find its total surface area and volume.",[tsa+" cm²; "+vol+" cm³",(l*w+h*l)+" cm²; "+vol+" cm³",tsa+" cm²; "+(l*w*h*2)+" cm³",(l+w+h)+" cm²; "+vol+" cm³"],"TSA = 2(lb+bh+hl) = "+tsa+" cm². Volume = lbh = "+vol+" cm³.",0);
   }
   if(topic==="Missing Number"){
-   const p=11+(v%180),d=3+((v*7)%45),seq=[p,p+d,p+2*d+1,p+3*d+3],ans=p+4*d+6;
+   const p=11+(v%1200),d=3+((v*7)%45),seq=[p,p+d,p+2*d+1,p+3*d+3],ans=p+4*d+6;
    q=make("Find the missing term: "+seq.join(", ")+", ? (first differences rise by 1 each time).",[num(ans),num(ans+d),num(ans+1),num(ans+2*d)],"Differences are "+d+", "+(d+1)+", "+(d+2)+". Next difference = "+(d+3)+", giving "+ans+".",0);
   }
  }
