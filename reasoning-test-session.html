@@ -420,7 +420,7 @@ function qmake(seed,n){
 
  return q;
 }
-function build(seed){return Array.from({length:20},(_,i)=>{let q=qmake(seed,i);let correct=String(q.opts[q.correct]);let uniq=[...new Set(q.opts.map(String))];while(uniq.length<4)uniq.push("Option "+(uniq.length+1));let opts=uniq.slice(0,4),rr=rng(seed*7919+i*104729+53);for(let j=opts.length-1;j>0;j--){let k=Math.floor(rr()*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]]}q.opts=opts;q.correct=q.opts.indexOf(correct);if(q.correct<0)q.correct=0;return q})}
+function build(seed){return Array.from({length:20},(_,i)=>{let q=qmake(seed,i);let correct=String(q.opts[q.correct]);let uniq=[...new Set(q.opts.map(String))];if(uniq.length<4){let base=Number(correct);let candidates=Number.isFinite(base)?[base+1,base-1,base+2,base-2,base+3,base-3].map(String):["Cannot be determined","None of these","All of these","Insufficient data"];for(const candidate of candidates){if(!uniq.includes(candidate)&&uniq.length<4)uniq.push(candidate)}}let opts=uniq.slice(0,4),rr=rng(seed*7919+i*104729+53);for(let j=opts.length-1;j>0;j--){let k=Math.floor(rr()*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]]}q.opts=opts;q.correct=q.opts.indexOf(correct);if(q.correct<0)q.correct=0;return q})}
 const hindiTranslationCache=window.__examoraHindiTranslationCache||(window.__examoraHindiTranslationCache={});
 async function localize(t){
  const value=String(t??"");
