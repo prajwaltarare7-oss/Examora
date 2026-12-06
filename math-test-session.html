@@ -47,75 +47,76 @@ function rng(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return
 function gcd(a,b){return b?gcd(b,a%b):a}
 
 function makeHardQuestion(r,seed,n,add){
- const pick=a=>a[Math.floor(r()*a.length)], base=()=>((Math.floor(r()*8)+3)*1000);
+ const salt=Math.abs(seed*7919+n*104729);
+ const pct=(base,span)=>base+(salt%span);
+ const money=(base,span,step=100)=>Math.round((base+(salt%span))/step)*step;
  const type=(n+seed)%10; let q;
  switch(type){
  case 0:{
-  const p=pick([10,12,15,20,25]),d=pick([10,15,20,25]),v=base();
+  const p=[10,12,15,20,25][salt%5],d=[8,10,12,15,20,25][(salt+2)%6],v=money(3200,6800);
   const ans=v*(100+p)*(100-d)/10000;
-  q=add("A value of ₹"+v+" is increased by "+p+"% and then decreased by "+d+"%. Find the final value.",[ans, v*(1+(p-d)/100),v*(100-d)/100,v*(100+p)/100],0,
-  "Successive change: first increase = ₹"+v+" × "+(100+p)+"/100 = ₹"+(v*(100+p)/100)+". Then decrease this new value by "+d+"%: ₹"+(v*(100+p)/100)+" × "+(100-d)+"/100 = ₹"+ans+".");
+  q=add("A value of ₹"+v+" is increased by "+p+"% and then decreased by "+d+"%. Find the final value.",[ans,v*(1+(p-d)/100),v*(100-d)/100,v*(100+p)/100],0,
+  "Successive change: ₹"+v+" × "+(100+p)+"/100 = ₹"+(v*(100+p)/100)+". Then ₹"+(v*(100+p)/100)+" × "+(100-d)+"/100 = ₹"+ans+".");
   break;
  }
  case 1:{
-  const mp=base(),d1=pick([10,20,25]),d2=pick([5,10,15]),gst=pick([5,12,18]);
+  const mp=money(4500,8500),d1=[10,12,15,20,25][salt%5],d2=[5,8,10,12,15][(salt+3)%5],gst=[5,12,18][(salt+1)%3];
   const after1=mp*(100-d1)/100,after2=after1*(100-d2)/100,ans=after2*(100+gst)/100;
   q=add("A shop gives successive discounts of "+d1+"% and "+d2+"% on a marked price of ₹"+mp+". GST of "+gst+"% is added after the discounts. Find the final bill.",[ans,mp*(100-d1-d2+gst)/100,after2,mp*(100+gst)/100],0,
   "First discount: ₹"+mp+" × "+(100-d1)+"/100 = ₹"+after1+". Second discount: ₹"+after1+" × "+(100-d2)+"/100 = ₹"+after2+". Add GST: ₹"+after2+" × "+(100+gst)+"/100 = ₹"+ans+".");
   break;
  }
  case 2:{
-  const cp=pick([800,1000,1200,1500,2000]),extra=cp/10,profit=pick([15,20,25]),cost=cp+extra,sp=cost*(100+profit)/100,ans=profit;
-  q=add("A trader buys an article for ₹"+cp+", spends ₹"+extra+" on transport, and sells it for ₹"+sp+". Find the profit percentage on total cost.",[ans,profit+10,profit-5,Math.round((sp-cp)*100/cp)],0,
-  "Total cost price = ₹"+cp+" + ₹"+extra+" = ₹"+cost+". Profit = ₹"+sp+" − ₹"+cost+" = ₹"+(sp-cost)+". Profit % = "+(sp-cost)+"/"+cost+" × 100 = "+ans+"%.");
+  const cp=money(850,4100,50),extraPct=5+(salt%11),extra=cp*extraPct/100,profit=12+(salt%17),cost=cp+extra,sp=cost*(100+profit)/100;
+  q=add("A trader buys an article for ₹"+cp+", spends ₹"+extra+" on transport, and sells it for ₹"+sp+". Find the profit percentage on total cost.",[profit,profit+extraPct,profit-5,Math.round((sp-cp)*100/cp)],0,
+  "Total cost = ₹"+cp+" + ₹"+extra+" = ₹"+cost+". Profit = ₹"+sp+" − ₹"+cost+" = ₹"+(sp-cost)+". Profit % = "+(sp-cost)+"/"+cost+" × 100 = "+profit+"%.");
   break;
  }
  case 3:{
-  const count=8,avg=pick([36,42,48,54,60]),old=pick([24,30,36]),neu=old+count*pick([3,4,5]),ans=avg+(neu-old)/count;
-  q=add("The average of "+count+" numbers is "+avg+". One number "+old+" is replaced by "+neu+". Find the new average.",[ans,avg+(neu-old),avg-(neu-old)/count,avg],0,
+  const count=6+(salt%5),avg=32+(salt%29),old=12+(salt%31),change=count*(2+(salt%5)),neu=old+change,ans=avg+change/count;
+  q=add("The average of "+count+" numbers is "+avg+". One number "+old+" is replaced by "+neu+". Find the new average.",[ans,avg+change,avg-change/count,avg],0,
   "Original total = "+count+" × "+avg+" = "+count*avg+". New total = "+count*avg+" − "+old+" + "+neu+" = "+(count*avg-old+neu)+". New average = "+(count*avg-old+neu)+" ÷ "+count+" = "+ans+".");
   break;
  }
  case 4:{
-  const A=pick([12,15,18,20]),B=A*2,C=A*3,days=1/(1/A+1/B+1/C);
-  q=add("A can complete a job in "+A+" days, B in "+B+" days and C in "+C+" days. How many days will they take working together?",[days,A/2,B/2,A],0,
-  "One-day work = 1/"+A+" + 1/"+B+" + 1/"+C+" = "+(1/A+1/B+1/C)+". Since the combined rate is "+(1/days)+" of the work per day, total time = "+days+" days.");
+  const A=8+(salt%13),B=A+5+(salt%9),C=A+12+(salt%11),rate=1/A+1/B+1/C,days=1/rate,fmt=days.toFixed(2);
+  q=add("A can complete a job in "+A+" days, B in "+B+" days and C in "+C+" days. How many days will they take working together?",[fmt,(days+2).toFixed(2),(A/2).toFixed(2),(B/2).toFixed(2)],0,
+  "Combined one-day work = 1/"+A+" + 1/"+B+" + 1/"+C+" = "+rate.toFixed(5)+". Time = 1 ÷ "+rate.toFixed(5)+" = "+fmt+" days.");
   break;
  }
  case 5:{
-  const s1=pick([30,40,45,50]),s2=s1*1.5,dist=pick([60,90,120,180]),ans=2*s1*s2/(s1+s2);
-  q=add("A vehicle covers equal distances at "+s1+" km/h and "+s2+" km/h. Find its average speed for the whole journey.",[ans,(s1+s2)/2,Math.sqrt(s1*s2),s1],0,
-  "For equal distances, average speed = 2uv/(u+v) = 2 × "+s1+" × "+s2+" ÷ ("+s1+" + "+s2+") = "+ans+" km/h.");
+  const s1=30+2*(salt%21),s2=s1+10+2*((salt+7)%16),ans=2*s1*s2/(s1+s2),fmt=ans.toFixed(2);
+  q=add("A vehicle covers equal distances at "+s1+" km/h and "+s2+" km/h. Find its average speed for the whole journey.",[fmt,((s1+s2)/2).toFixed(2),Math.sqrt(s1*s2).toFixed(2),s1.toFixed(2)],0,
+  "For equal distances, average speed = 2uv/(u+v) = 2 × "+s1+" × "+s2+" ÷ ("+s1+" + "+s2+") = "+fmt+" km/h.");
   break;
  }
  case 6:{
-  const P=pick([4000,5000,8000,10000]),R=10,T=2,si=P*R*T/100,ci=P*Math.pow(1+R/100,T)-P,ans=ci-si;
-  q=add("Find the difference between compound interest and simple interest on ₹"+P+" at "+R+"% per annum for 2 years.",[ans,si,ci,si*2],0,
-  "Simple interest = "+P+" × "+R+" × 2 ÷ 100 = ₹"+si+". Compound interest = "+P+" × (1.10)² − "+P+" = ₹"+ci+". Difference = ₹"+ci+" − ₹"+si+" = ₹"+ans+".");
+  const P=money(3500,11500),R=5+(salt%11),T=2+(salt%4),si=P*R*T/100,ci=P*Math.pow(1+R/100,T)-P,ans=ci-si,fmt=ans.toFixed(2);
+  q=add("Find the difference between compound interest and simple interest on ₹"+P+" at "+R+"% per annum for "+T+" years.",[fmt,si.toFixed(2),ci.toFixed(2),(si*2).toFixed(2)],0,
+  "Simple interest = ₹"+P+" × "+R+" × "+T+" ÷ 100 = ₹"+si.toFixed(2)+". Compound interest = ₹"+P+" × (1 + "+R+"/100)^"+T+" − ₹"+P+" = ₹"+ci.toFixed(2)+". Difference = ₹"+fmt+".");
   break;
  }
  case 7:{
-  const total=640,a=5,b=3,transfer=40,one=total/(a+b),x=a*one-transfer,y=b*one+transfer,g=gcd(x,y),ans=(x/g)+":"+(y/g);
-  q=add("₹"+total+" is divided between A and B in the ratio "+a+":"+b+". A transfers ₹"+transfer+" to B. What is the new ratio A:B?",[ans,(a+":"+b),((x+transfer)+":"+(y-transfer)),(y/g)+":"+(x/g)],0,
-  "One part = ₹"+total+" ÷ "+(a+b)+" = ₹"+one+". A initially gets ₹"+(a*one)+" and B gets ₹"+(b*one)+". After transfer: A = ₹"+x+", B = ₹"+y+". New ratio = "+x+":"+y+" = "+ans+".");
+  const total=money(520,1480,10),a=2+(salt%6),b=2+((salt+3)%7),one=total/(a+b),small=Math.min(a,b)*one,transfer=Math.max(10,Math.floor(small/10/10)*10),x=a*one-transfer,y=b*one+transfer,g=gcd(Math.round(x),Math.round(y)),ans=(Math.round(x)/g)+":"+(Math.round(y)/g);
+  q=add("₹"+total+" is divided between A and B in the ratio "+a+":"+b+". A transfers ₹"+transfer+" to B. What is the new ratio A:B?",[ans,a+":"+b,((Math.round(x+transfer))/g)+":"+((Math.round(y-transfer))/g),(Math.round(y)/g)+":"+(Math.round(x)/g)],0,
+  "One part = ₹"+total+" ÷ "+(a+b)+" = ₹"+one.toFixed(2)+". After transfer: A = ₹"+x.toFixed(2)+", B = ₹"+y.toFixed(2)+". New ratio = "+ans+".");
   break;
  }
  case 8:{
-  const a=640,b=350,c=200,ans=3*a/4-2*b/5+15*c/100;
-  q=add("Evaluate: 3/4 of "+a+" − 2/5 of "+b+" + 15% of "+c+".",[ans,3*a/4+2*b/5+15*c/100,3*a/4-2*b/5-15*c/100,a/4+b/5+c/100],0,
-  "3/4 of "+a+" = "+(3*a/4)+". 2/5 of "+b+" = "+(2*b/5)+". 15% of "+c+" = "+(15*c/100)+". Therefore "+(3*a/4)+" − "+(2*b/5)+" + "+(15*c/100)+" = "+ans+".");
+  const a=400+(salt%17)*20,b=250+((salt+5)%19)*20,c=160+((salt+9)%13)*20,p=10+(salt%5)*5;
+  const ans=3*a/4-2*b/5+p*c/100;
+  q=add("Evaluate: 3/4 of "+a+" − 2/5 of "+b+" + "+p+"% of "+c+".",[ans,3*a/4+2*b/5+p*c/100,3*a/4-2*b/5-p*c/100,a/4+b/5+c/100],0,
+  "3/4 of "+a+" = "+(3*a/4)+". 2/5 of "+b+" = "+(2*b/5)+". "+p+"% of "+c+" = "+(p*c/100)+". Therefore answer = "+ans+".");
   break;
  }
  default:{
-  const addv=pick([24,30,36,42]),mult=3,final=150,after=final/mult,initial=(after-addv)*8,ans=initial;
-  q=add("A number is divided by 8, then "+addv+" is added to the quotient. The result is multiplied by "+mult+" to obtain "+final+". Find the original number.",[ans,after*8,final*8-addv,ans+addv],0,
-  "Reverse the operations in order. Before multiplying, the value was "+final+" ÷ "+mult+" = "+after+". Before adding "+addv+", it was "+after+" − "+addv+" = "+(after-addv)+". Original number = "+(after-addv)+" × 8 = "+ans+".");
+  const divisor=4+(salt%7),addv=12+((salt+4)%29),beforeAdd=addv+5+((salt+8)%24),mult=2+((salt+2)%5),final=beforeAdd*mult,initial=(beforeAdd-addv)*divisor,ans=initial;
+  q=add("A number is divided by "+divisor+", then "+addv+" is added to the quotient. The result is multiplied by "+mult+" to obtain "+final+". Find the original number.",[ans,final*divisor,((final/mult)+addv)*divisor,ans+addv],0,
+  "Reverse the operations. Before multiplying: "+final+" ÷ "+mult+" = "+beforeAdd+". Before adding "+addv+": "+beforeAdd+" − "+addv+" = "+(beforeAdd-addv)+". Original number = "+(beforeAdd-addv)+" × "+divisor+" = "+ans+".");
  }
  }
  return q;
-}
-
-function make(seed,n){
+}function make(seed,n){
  let topicHash=[...topic].reduce((sum,ch)=>sum+ch.charCodeAt(0),0);let r=rng(seed*997+n*7919+topicHash*17),a=()=>Math.floor(r()*18)+3,b=()=>Math.floor(r()*12)+2;
  let x=a(),y=b(),z=a(),q,variant=(n+seed+topicHash)%3;
  const add=(question,opts,correct,solution)=>({question,opts:opts.map(String),correct,solution,questionType:topic+" · "+["Concept / Direct","Application / Reverse","Multi-step / Comparison"][variant],patternId:topic+"-"+variant});
@@ -123,7 +124,7 @@ function make(seed,n){
  if(variant!==0){
   switch(topic){
    case "Number System":
-    if(variant===1){let k=b(),p=a(),v=k*p;q=add("A number leaves remainder "+(k-1)+" when divided by "+k+". Which expression is always divisible by "+k+"?",["n+1","n−1","n+k−1","n+k"],0,"If n leaves remainder "+(k-1)+", then n+1 is divisible by "+k+".");}
+    if(variant===1){let k=3+(b()%9),p=11+(a()*3),correct=k*p,opts=[correct,correct+1,correct-1,correct+k+2];q=add("Which of the following numbers is exactly divisible by "+k+"?",opts,0,correct+" ÷ "+k+" = "+p+", so the number is exactly divisible by "+k+".");}
     else {let p=a(),qv=b(),l=p*qv;q=add("The HCF of two numbers is "+p+" and their LCM is "+l+". If one number is "+p*qv+", find the other number.",[String(p),String(qv),String(l),String(p+qv)],0,"Product of two numbers = HCF × LCM. Other number = ("+p+" × "+l+") / "+(p*qv)+" = "+qv+".");}
     break;
    case "Whole Numbers":
