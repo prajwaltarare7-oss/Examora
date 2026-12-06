@@ -63,18 +63,30 @@ function topicRule(t){
  return hi?"प्रश्नातील माहिती आणि विचारलेली गोष्ट वेगळी करा. नियम ओळखा, प्रत्येक टप्पा लागू करा आणि पर्यायांशी उत्तर पडताळा.":"Separate the given information from what is asked. Identify the governing rule, apply it one step at a time, and verify the result against the options.";
 }
 function makeDiagram(t,q){
- const s=String(q.solution||"");const low=t.toLowerCase();
- if(/direction|orientation/.test(low))return hi?"प्रारंभिक दिशा → वळण 1 → वळण 2 → अंतिम दिशा\nविरुद्ध हालचाली रद्द करा → उरलेले अंतर":"STARTING DIRECTION → TURN 1 → TURN 2 → FINAL DIRECTION\nCancel opposite movements → net displacement";
- if(/blood|relationship/.test(low))return hi?"व्यक्ती A ── नाते ── व्यक्ती B\n                 │\n             व्यक्ती C\nप्रत्येक नात्याची साखळी वेगळी तपासा":"Person A ── relation ── Person B\n                         │\n                      Person C\nTrace each relationship link separately";
- if(/series|sequence/.test(low))return hi?"पद 1 → पद 2 → पद 3 → पद 4 → पुढील पद\n     फरक/गुणोत्तर शोधा आणि तोच नियम लावा":"TERM 1 → TERM 2 → TERM 3 → TERM 4 → NEXT\n       Find the difference/ratio and continue the same rule";
- if(/coding|alphabet/.test(low))return "LETTER 1   LETTER 2   LETTER 3\n   ↓          ↓          ↓\nPOSITION → SAME SHIFT → CODE";
- if(/mirror/.test(low))return "LEFT  ⇄  RIGHT\n      │\n  VERTICAL MIRROR";
- if(/water/.test(low))return "TOP\n ⇅  WATER REFLECTION\nBOTTOM";
- if(/paper|spatial|figural|embedded/.test(low))return "ORIGINAL FIGURE → FOLD / ROTATE / REFLECT → COMPARE EACH PART";
- if(/ratio/.test(low))return hi?"एकूण भाग → एक भागाची किंमत → आवश्यक भाग × एक भाग → उत्तर":"TOTAL RATIO PARTS → VALUE OF ONE PART → REQUIRED PARTS × ONE PART → ANSWER";
- if(/time and work|pipes/.test(low))return hi?"व्यक्ती A चा दर + व्यक्ती B चा दर → एकत्रित दर → 1 ÷ दर = वेळ":"RATE A + RATE B → COMBINED RATE → 1 ÷ RATE = TIME";
- if(/time and distance|train|boat/.test(low))return "GIVEN DISTANCE + TIME → SELECT SPEED FORMULA → SUBSTITUTE → CALCULATE";
- return hi?"दिलेली माहिती → योग्य नियम/सूत्र → किंमती बसवा → गणना → उत्तर तपासा":"GIVEN DATA → SELECT RULE / FORMULA → SUBSTITUTE VALUES → CALCULATE → VERIFY";
+  const low=String(t||"").toLowerCase();
+  if(/direction|orientation/.test(low))return hi?"सुरुवातीची दिशा → प्रत्येक वळण नोंदवा → उत्तर-दक्षिण रद्द करा → पूर्व-पश्चिम रद्द करा → उरलेली दिशा/अंतर":"START → RECORD EACH TURN → CANCEL N/S MOVEMENT → CANCEL E/W MOVEMENT → NET DIRECTION / DISTANCE";
+  if(/blood|relationship/.test(low))return hi?"पहिली व्यक्ती → नाते 1 → दुसरी व्यक्ती → नाते 2 → तिसरी व्यक्ती → विचारलेले नाते":"PERSON 1 → RELATION 1 → PERSON 2 → RELATION 2 → PERSON 3 → REQUESTED RELATION";
+  if(/series|sequence/.test(low))return hi?"दिलेली पदे → सलग फरक/गुणोत्तर → नियम → पुढील पद":"GIVEN TERMS → DIFFERENCES / RATIOS → IDENTIFIED RULE → NEXT TERM";
+  if(/coding|alphabet/.test(low))return "LETTER → ALPHABET POSITION → APPLY SAME SHIFT / RULE → CODE";
+  if(/mirror/.test(low))return "LEFT  ⇄  RIGHT\nVERTICAL MIRROR: reverse horizontal position";
+  if(/water/.test(low))return "TOP  ⇅  BOTTOM\nWATER IMAGE: reverse vertical position";
+  if(/paper|spatial|figural|embedded/.test(low))return "ORIGINAL → FOLD / ROTATE / REFLECT → TRACK EACH PART → MATCH OPTION";
+  if(/percentage/.test(low))return hi?"मूळ किंमत = 100% → वाढ/घट लागू करा → नवीन टक्केवारी → अंतिम किंमत":"ORIGINAL = 100% → APPLY INCREASE / DECREASE → NEW PERCENTAGE → FINAL VALUE";
+  if(/average|statistics|data interpretation/.test(low))return "OBSERVATIONS → ADD VALUES → DIVIDE BY COUNT → MEAN";
+  if(/fraction/.test(low))return "a/b + c/d → COMMON DENOMINATOR → CONVERT NUMERATORS → OPERATE → SIMPLIFY";
+  if(/interest/.test(low))return "P + R + T → SI = P×R×T/100 → AMOUNT = P+SI";
+  if(/profit|loss|discount/.test(low))return "COST / MARKED PRICE → APPLY PROFIT, LOSS OR DISCOUNT RATE → SELLING PRICE";
+  if(/mensuration|geometry/.test(low))return "GIVEN DIMENSIONS → SELECT SHAPE FORMULA → SUBSTITUTE → AREA / PERIMETER / VOLUME";
+  if(/trigonometry|height and distance/.test(low))return "OPPOSITE (HEIGHT)\n|\\\n| \\\\ HYPOTENUSE\n|___\\\nADJACENT (BASE)\nChoose sin, cos or tan from the known sides.";
+  if(/time and work|pipes/.test(low))return "A RATE = 1/A TIME + B RATE = 1/B TIME → NET RATE → TIME = 1/NET RATE";
+  if(/time and distance|train|boat/.test(low))return "DISTANCE = SPEED × TIME\nConvert units first; for trains add the lengths being crossed; for boats compare upstream/downstream speeds.";
+  if(/coordinate geometry/.test(low))return "y\n↑       B(x₂,y₂)\n|   A(x₁,y₁)\n+────────→ x\nUse coordinate differences for distance, midpoint or slope.";
+  if(/ratio|partnership/.test(low))return "TOTAL PARTS → VALUE OF ONE PART → REQUIRED PARTS × ONE PART → SHARE";
+  if(/algebra|simplification/.test(low))return "LEFT SIDE = RIGHT SIDE → APPLY INVERSE OPERATIONS / BODMAS → ISOLATE UNKNOWN → SUBSTITUTE TO CHECK";
+  if(/hcf|lcm|number system/.test(low))return "NUMBERS → PRIME FACTORISATION → HCF: MINIMUM COMMON POWERS / LCM: MAXIMUM POWERS";
+  if(/boat and stream/.test(low))return "DOWNSTREAM = STILL WATER + STREAM\nUPSTREAM = STILL WATER − STREAM";
+  if(/clock|calendar/.test(low))return "CLOCK: |30H − 5.5M|°\nCALENDAR: COUNT DAYS → REMAINDER MODULO 7";
+  return hi?"दिलेली माहिती → योग्य नियम/सूत्र → किंमती बसवा → गणना → उत्तर तपासा":"GIVEN DATA → SELECT RULE / FORMULA → SUBSTITUTE VALUES → CALCULATE → VERIFY";
 }
 function render(){
  const q=data.questions[index],chosen=data.answers?.[index],correctText=String.fromCharCode(65+q.correct)+". "+q.opts[q.correct],topic=String(data.topic||""),raw=String(q.solution||"");
@@ -83,7 +95,7 @@ function render(){
  q.opts.forEach((v,j)=>{html+='<div class="option '+(j===q.correct?'correct ':'')+(chosen===j&&j!==q.correct?'wrong':'')+'"><span class="mark">'+(j===q.correct?'✓':chosen===j?'✗':'')+'</span><span>'+String.fromCharCode(65+j)+'. '+esc(v)+'</span></div>'});
  html+='<p class="muted">'+(chosen===undefined?labels.not:(hi?'तुमचे उत्तर: ':'Your answer: ')+String.fromCharCode(65+chosen))+' • '+labels.correct+': '+esc(correctText)+'</p>';area.innerHTML=html;
  const formula=topicRule(topic),diagram=makeDiagram(topic,q);
- const parts=raw.split(/\s*;\s*|\n+/).map(x=>x.trim()).filter(Boolean);
+ const parts=raw.split(/\\s*;\\s*|\\n+|(?<=[.!?])\\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);\s*|\n+/).map(x=>x.trim()).filter(Boolean);
  let sol='<h3>'+esc(labels.title)+'</h3>';
  sol+='<div class="step"><h4>1. '+esc(labels.given)+'</h4><p>'+esc(q.question)+'</p><p>'+esc(hi?'आपल्याला योग्य पर्याय शोधायचा आहे.':'We need to determine which option satisfies the question.')+'</p></div>';
  sol+='<div class="step"><h4>2. '+esc(labels.rule)+'</h4><div class="formula">'+esc(formula)+'</div></div>';
@@ -92,7 +104,7 @@ function render(){
  else sol+='<p>'+esc(hi?'प्रश्नातील माहिती सूत्रात बसवा आणि प्रत्येक क्रिया क्रमाने करा.':'Substitute the question values into the formula and carry out each operation in order.')+'</p>';
  sol+='<p><b>'+(hi?'पडताळणी: ':'Verification: ')+'</b>'+esc(hi?'मिळालेले उत्तर योग्य पर्यायाशी जुळते का ते तपासा.':'Check that the calculated result matches the selected correct option.')+'</p></div>';
  sol+='<div class="step"><h4>4. '+esc(labels.diagram)+'</h4><div class="diagram">'+esc(diagram)+'</div></div>';
- sol+='<div class="step"><h4>5. '+esc(labels.why)+'</h4><p>'+esc(raw|| (hi?'या प्रश्नासाठी अतिरिक्त स्पष्टीकरण उपलब्ध नाही.':'No additional working was stored for this question.'))+'</p><p><b>'+esc(labels.answer)+': '+esc(correctText)+'</b></p></div>';
+ sol+='<div class="step"><h4>5. '+esc(labels.why)+'</h4><p>'+esc(hi?'प्रश्नात दिलेल्या अटींवरच ही पद्धत लागू केली आहे. प्रत्येक गणना/नियम वरच्या टप्प्यांमध्ये तपासा.':'This method uses only the conditions stated in the question. Check each calculation or deduction in the steps above.')+'</p><p><b>'+esc(labels.answer)+': '+esc(correctText)+'</b></p></div>';
  box.innerHTML=sol;document.getElementById("prev").disabled=index===0;document.getElementById("next").disabled=index===data.questions.length-1;
 }
 document.getElementById("prev").onclick=()=>{if(index>0){index--;render();window.scrollTo(0,0)}};document.getElementById("next").onclick=()=>{if(index<data.questions.length-1){index++;render();window.scrollTo(0,0)}};document.getElementById("back").onclick=()=>location.href="test-result.html";render();
