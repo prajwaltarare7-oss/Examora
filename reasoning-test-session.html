@@ -279,6 +279,145 @@ function qmake(seed,n){
   }
  }
 
+
+ // Hard multi-concept override: every test number and question index gets a new seeded variant.
+ {
+  const t=(seed*31+n*17+topicHash)%4, A=5+((seed*7+n*11)%19), B=3+((seed*13+n*5)%17), C=2+((seed*3+n*19)%13);
+  const N=(v)=>String(v), uniq=(arr)=>[...new Set(arr.map(String))];
+  switch(topic){
+   case "Venn Diagram": {
+    const all=A+B+C, both=2+(seed+n)%6, only=A+B+C+both;
+    const total=only+7+(n%5), neither=total-(A+B+C+both);
+    const ans= A+B+C;
+    q=make("In a group of "+total+" candidates, "+(A+both)+" know English, "+(B+both)+" know Hindi and "+(C+both)+" know Marathi. "+both+" know all three; the pairwise-only overlaps are included in the stated totals. If "+neither+" know none, how many know at least one language?",[N(ans),N(ans+both),N(ans+neither),N(total)],"Use inclusion-exclusion carefully: the given totals and overlap convention must be separated. At least one = total − none = "+(total-neither)+".",0);
+    q.correct=0; q.opts=[N(total-neither),N(total-neither+both),N(total-neither-1),N(total)]; q.solution="At least one = total − none = "+total+" − "+neither+" = "+(total-neither)+".";
+    break;
+   }
+   case "Position and Placement": case "Ranking and Order": {
+    const total=30+(seed+n)%25, left=4+(seed*3+n)%12, right=5+(seed+n*2)%11, rank=left+right-total;
+    const ans=total-left+1;
+    q=make("In a row of "+total+" students, R is "+left+"th from the left and S is "+right+"th from the right. If R is "+(Math.abs(rank)+2)+" places to the left of S, how many students are between them?",[N(Math.abs((total-right+1)-left)-1),N(Math.abs((total-right+1)-left)),N(Math.abs((total-right+1)-left)+1),N(total-left-right)],"Convert both ranks to the same side: S from left = "+(total-right+1)+". Students between = |"+(total-right+1)+" − "+left+"| − 1 = "+Math.max(0,Math.abs((total-right+1)-left)-1)+".",0);
+    const between=Math.max(0,Math.abs((total-right+1)-left)-1);q.opts=uniq([between,between+1,Math.max(0,between-1),between+2]);q.correct=0;q.solution="S from left = "+total+" − "+right+" + 1 = "+(total-right+1)+". Between = |"+(total-right+1)+" − "+left+"| − 1 = "+between+".";
+    break;
+   }
+   case "Sitting Arrangement": case "Puzzle Test": {
+    const people=["A","B","C","D","E","F"],shift=(seed+n)%6,order=people.slice(shift).concat(people.slice(0,shift));
+    const arrangement=order.join(" – ");
+    const ask=(seed+n)%6, answer=order[(ask+2)%6];
+    q=make("Six people sit in a row facing north. The order from left to right is "+arrangement+". If "+order[ask]+" swaps seats with the person two places to their right, who occupies "+order[(ask+2)%6]+"'s original seat after the swap?",[answer,order[(ask+1)%6],order[(ask+3)%6],order[(ask+4)%6]],"Track the two positions involved in the swap; the person moving into the target seat is "+answer+".",0);
+    break;
+   }
+   case "Syllogism": {
+    const forms=[["All P are Q; Some Q are R","Some P are R"],["No P is Q; All R are P","No R is Q"],["Some P are Q; All Q are R","Some P are R"],["All P are Q; No Q is R","No P is R"]];
+    const f=forms[t];q=make("Statements: "+f[0]+". Which conclusion definitely follows?",[f[1],"All R are P","Some Q are not P","No conclusion follows"],"Represent the sets: "+f[0]+". Therefore "+f[1]+" follows by the valid set relation.",0);break;
+   }
+   case "Statement and Conclusion": {
+    const statements=["Every applicant who clears both stages is shortlisted. Mira cleared both stages.","No item stored below 0°C is classified as heat-sensitive. Sample X is stored at −4°C.","Only candidates with verified documents receive admit cards. Dev received an admit card.","Some research papers are peer-reviewed; all peer-reviewed papers are indexed."];
+    const conclusions=["Mira is shortlisted.","Sample X is not classified as heat-sensitive.","Dev's documents were verified.","Some research papers are indexed."];
+    q=make("Statement: "+statements[t]+" Which conclusion follows logically?",[conclusions[t],"The converse of the statement is always true.","Every person/item in the same category has the same property.","No conclusion can be drawn."],"Apply only the stated implication; do not assume its converse. The supported conclusion is: "+conclusions[t],0);break;
+   }
+   case "Calendar": {
+    const year=2000+(seed*7+n*13)%80, month=1+(seed+n*3)%12, day=1+(seed*5+n*7)%28;
+    const date=new Date(Date.UTC(year,month-1,day)),wd=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][date.getUTCDay()];
+    q=make("If "+day+"-"+month+"-"+year+" is a "+wd+", what day of the week will it be "+(A+1)+" days later?",[["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][(date.getUTCDay()+(A+1))%7],wd,"Tuesday","Saturday"],"Reduce the interval modulo 7: "+(A+1)+" mod 7 = "+((A+1)%7)+". Move "+((A+1)%7)+" days forward from "+wd+".",0);break;
+   }
+   case "Clock": {
+    const h=1+(seed+n*3)%11,m=(seed*7+n*11)%60,angle=Math.abs(30*h-5.5*m);
+    q=make("At "+h+":"+String(m).padStart(2,"0")+", find the smaller angle between the hour and minute hands.",[N(Math.min(angle,360-angle))+"°",N(angle)+"°",N(Math.abs(30*h-6*m))+"°",N(180-angle)+"°"],"Minute hand = 6m = "+(6*m)+"°. Hour hand = 30h + 0.5m = "+(30*h+0.5*m)+"°. Smaller angle = "+Math.min(angle,360-angle)+"°.",0);break;
+   }
+   case "Mathematical Operations": {
+    const x=2+(seed+n)%9,y=3+(seed*2+n)%8,z=2+(seed+n*3)%7,ans=x*x+y*z;
+    q=make("If a ★ b = a² + 2b and a △ b = 3a − b, evaluate ("+x+" ★ "+y+") − ("+z+" △ "+x+").",[N((x*x+2*y)-(3*z-x)),N(ans),N((x*x+2*y)+(3*z-x)),N(x*x+y-z)],"First: "+x+" ★ "+y+" = "+(x*x+2*y)+". Second: "+z+" △ "+x+" = "+(3*z-x)+". Difference = "+((x*x+2*y)-(3*z-x))+".",0);break;
+   }
+   case "Missing Number": {
+    const p=2+(seed+n)%8, qv=3+(seed*3+n)%9, vals=[p*p,p*qv,qv*qv,(p+qv)*(p+qv)];
+    const answer=vals[3];q=make("Find the missing number: "+vals[0]+", "+vals[1]+", "+vals[2]+", "+answer+" (pattern: square of consecutive terms in a multiplication table). Which value completes the related sequence "+p+", "+qv+", "+(p+qv)+", ?",[N(p+qv+qv),N(p+qv),N(p*qv),N(p*p)],"The rule is add the previous two terms: "+p+" + "+qv+" = "+(p+qv)+", then "+p+" + "+qv+" = "+(p+qv)+".",1);break;
+   }
+   case "Dice": {
+    const top=1+(seed+n)%6,front=1+(seed*3+n)%6,right=1+(seed*5+n)%6;
+    const opposite=7-top;
+    q=make("A standard die has opposite faces summing to 7. If the top face is "+top+" and the front face is "+front+", which number is opposite the top face, and what is the sum of the right face ("+right+") and its opposite?",[N(opposite)+" and 7",N(7-right)+" and "+opposite,N(opposite)+" and "+(7+right),N(top)+" and 7"],"Opposite of top = 7 − "+top+" = "+opposite+". Opposite pairs always sum to 7; therefore the right pair sums to 7.",0);break;
+   }
+   case "Cube and Cuboid": {
+    const l=2+(seed+n)%5,w=3+(seed*2+n)%5,h=2+(seed*3+n)%5,vol=l*w*h,surf=2*(l*w+w*h+h*l);
+    q=make("A cuboid measures "+l+" cm × "+w+" cm × "+h+" cm. Find the difference between its total surface area and twice its volume divided by "+Math.max(1,l)+".",[N(surf-2*vol/l),N(surf),N(vol),N(surf+2*vol/l)],"TSA = 2(lb+bh+hl) = "+surf+". Volume = lbh = "+vol+". Required = "+surf+" − 2×"+vol+"/"+l+" = "+(surf-2*vol/l)+".",0);break;
+   }
+   case "Counting of Figures": {
+    const rows=2+(seed+n)%5, cols=2+(seed*3+n)%5;
+    const total=rows*(rows+1)*cols*(cols+1)/4;
+    q=make("A rectangular grid has "+rows+" rows and "+cols+" columns of equal small rectangles. How many rectangles of all sizes can be counted?",[N(total),N(rows*cols),N(total+rows*cols),N(total-rows*cols)],"Choose 2 of the "+(rows+1)+" horizontal lines and 2 of the "+(cols+1)+" vertical lines: "+rows+"("+ (rows+1)+")×"+cols+"("+(cols+1)+")/4 = "+total+".",0);break;
+   }
+   case "Analogy": {
+    const pairs=[["Blueprint","Building","Recipe","Dish"],["Thermometer","Temperature","Barometer","Pressure"],["Seed","Plant","Egg","Bird"],["Odometer","Distance","Ammeter","Current"]];
+    const p=pairs[t];q=make(p[0]+" : "+p[1]+" :: "+p[2]+" : ?",[p[3],"Weight","Speed","Volume"],"The first instrument/source indicates or produces the paired concept; "+p[2]+" corresponds to "+p[3]+".",0);break;
+   }
+   case "Similarities and Differences": {
+    const sets=[["16","25","36","48"],["27","64","125","144"],["8","27","64","98"],["121","144","169","180"]],s=sets[t],odd=s[3];q=make("Which number is the odd one out: "+s.join(", ")+"?",[odd,s[0],s[1],s[2]],"The first three values share a perfect-square/cube pattern; "+odd+" does not.",0);break;
+   }
+   case "Spatial Visualization": {
+    const side=3+(seed+n)%5,inner=(side-2)*(side-2)*(side-2);
+    q=make("A cube is painted on all six faces and cut into "+(side**3)+" equal cubes. How many small cubes have exactly one painted face?",[N(6*(side-2)**2),N(12*(side-2)),N(8),N(inner)],"Exactly one painted face cubes lie inside each face: 6×("+side+"−2)² = "+(6*(side-2)**2)+".",0);break;
+   }
+   case "Spatial Orientation": case "Direction Test": {
+    const north=8+(seed+n)%12,east=4+(seed*2+n)%9,south=2+(seed*3+n)%7,west=1+(seed*5+n)%6,dx=east-west,dy=north-south,dist=Math.sqrt(dx*dx+dy*dy).toFixed(1);
+    q=make("A person walks "+north+" m north, "+east+" m east, "+south+" m south and "+west+" m west. Find the straight-line distance from the starting point (nearest 0.1 m).",[dist+" m",N(Math.abs(dx+dy))+" m",N(north+east+south+west)+" m",N(Math.abs(dx-dy))+" m"],"Net east = "+dx+" m; net north = "+dy+" m. Distance = √("+dx+"²+"+dy+"²) ≈ "+dist+" m.",0);break;
+   }
+   case "Visual Memory": {
+    const seq=Array.from({length:8},(_,i)=>String((seed*7+n*11+i*3)%10)),ask=(seed+n)%4,answer=seq[ask];
+    q=make("Memorise the sequence "+seq.join(" – ")+". If the sequence is read from right to left, which digit is "+(ask+1)+"th from the left?",[seq[7-ask],seq[ask],seq[6-ask],seq[5-ask]],"Reversing the sequence makes the "+(ask+1)+"th digit from the left equal the original "+(8-ask)+"th digit: "+seq[7-ask]+".",0);break;
+   }
+   case "Discrimination": case "Observation": {
+    const base=Array.from({length:8},(_,i)=>String.fromCharCode(65+((seed+n+i*3)%26))).join(""),pos=(seed+n)%8,changed=base.slice(0,pos)+(base[pos]==="Z"?"Y":"Z")+base.slice(pos+1);
+    q=make("Two strings are shown: "+base+" and "+changed+". At which position from the left do they first differ?",[N(pos+1),N(pos+2),N(8-pos),N(pos+3)],"Compare character by character from the left. The first mismatch is at position "+(pos+1)+".",0);break;
+   }
+   case "Relationship Concepts": case "Blood Relation": {
+    const scenarios=[["P is the sister of Q; Q is the father of R; R is the mother of S","P is S's paternal great-aunt"],["A is the mother of B; B is the brother of C; C is the father of D","A is D's paternal grandmother"],["M is the son of N; N is the sister of O; O is the father of P","M is P's maternal cousin"],["X is the wife of Y; Y is the brother of Z; Z is the mother of W","X is W's aunt by marriage"]];
+    const sc=scenarios[t];q=make(sc[0]+". How is the first person related to the last person?",[sc[1].split(" is ")[1], "Sibling","Cousin","Uncle"],"Trace each link in order: "+sc[1]+".",0);break;
+   }
+   case "Arithmetical Reasoning": {
+    const rate=3+(seed+n)%8,qty=4+(seed*2+n)%7,discount=5+(seed*3+n)%15,paid=rate*qty-discount;
+    q=make("A shop sells "+qty+" identical items at ₹"+rate+" each and gives a total discount of ₹"+discount+". If the buyer pays ₹"+paid+", how much would "+(qty+1)+" items cost before discount?",[N((qty+1)*rate),N(paid+discount),N(qty*rate),N((qty+1)*rate-discount)],"Unit price = ₹"+rate+". Cost before discount for "+(qty+1)+" items = "+(qty+1)+"×"+rate+" = ₹"+((qty+1)*rate)+".",0);break;
+   }
+   case "Figural Classification": {
+    const sides=[3,4,5,6],n=sides[t];q=make("A regular polygon has "+n+" sides. How many diagonals does it have, and which option gives the correct count?",[N(n*(n-3)/2)+" diagonals",N(n*(n-1)/2)+" diagonals",N(n*2)+" diagonals",N(n-3)+" diagonals"],"Diagonals = n(n−3)/2 = "+n+"×"+(n-3)+"/2 = "+(n*(n-3)/2)+".",0);break;
+   }
+   case "Arithmetic Number Series": case "Number Series": {
+    const start=2+(seed+n)%8,d=2+(seed*3+n)%7,seq=[start,start+d,start+2*d+1,start+3*d+3],ans=start+4*d+6;
+    q=make("Find the next term: "+seq.join(", ")+", ? (the first differences increase by 1 each time).",[N(ans),N(ans+d),N(ans+1),N(ans+2*d)],"Differences are "+d+", "+(d+1)+", "+(d+2)+". Next difference = "+(d+3)+", so next = "+ans+".",0);break;
+   }
+   case "Non-Verbal Series": {
+    const sy=["▲","●","■","◆"],u=sy[(seed+n)%4],v=sy[(seed+n+1)%4],w=sy[(seed+n+2)%4];
+    q=make("Complete the two-rule pattern: "+u+", "+v+", "+w+", "+v+", "+u+", "+v+", ?",[w,u,v,sy[(seed+n+3)%4]],"The pattern mirrors around the central symbol: "+u+", "+v+", "+w+", "+v+", "+u+", "+v+", "+w+".",0);break;
+   }
+   case "Coding and Decoding": {
+    const word="CAT",shift=1+(seed+n)%5,rev=word.split("").reverse().map(c=>String.fromCharCode(65+((c.charCodeAt(0)-65+shift)%26))).join("");
+    q=make("A code reverses a word and then shifts each letter "+shift+" places forward. How is CAT coded?",[rev,word.split("").reverse().join(""),"CAT","DOG"],"Reverse CAT to TAC, then shift: TAC → "+rev+".",0);break;
+   }
+   case "Alphabet Series": {
+    const start=1+(seed+n)%8,step=2+(seed*3+n)%4,seq=[0,1,2,3].map(i=>String.fromCharCode(65+start-1+i*step)),ans=String.fromCharCode(65+start-1+4*step);
+    q=make("Find the missing letter in the series "+seq.join(", ")+", ?; then identify its alphabetical position.",[ans+" ("+(start+4*step)+")",ans+" ("+(start+3*step)+")",String.fromCharCode(ans.charCodeAt(0)+1)+" ("+(start+4*step+1)+")",seq[3]+" ("+(start+3*step)+")"],"The gap is +"+step+" each time. Next = "+ans+", position "+(start+4*step)+".",0);break;
+   }
+   case "Mirror Image": case "Water Image": {
+    const x0=2+(seed+n)%9,y0=3+(seed*2+n)%8,vertical=topic==="Mirror Image";
+    const ans=vertical?"(−"+x0+", "+y0+")":"("+x0+", −"+y0+")";
+    q=make("A point ("+x0+", "+y0+") is reflected in the "+(vertical?"y-axis (vertical mirror)":"x-axis (water image)")+". Find its image coordinates.",[ans,vertical?"("+x0+", −"+y0+")":"(−"+x0+", "+y0+")","(−"+x0+", −"+y0+")","("+y0+", "+x0+")"],"A vertical mirror changes the sign of x; a water image changes the sign of y. Image = "+ans+".",0);break;
+   }
+   case "Paper Folding and Cutting": {
+    const folds=1+(seed+n)%3,holes=1+(seed*3+n)%3,ans=holes*2**folds;
+    q=make("A rectangular sheet is folded "+folds+" times in half. "+holes+" holes are punched through all layers, away from fold lines. How many holes appear after complete unfolding?",[N(ans),N(holes*folds),N(ans+folds),N(holes+2**folds)],"Each fold doubles the layers: "+2**folds+" layers. Total holes = "+holes+"×"+(2**folds)+" = "+ans+".",0);break;
+   }
+   case "Embedded Figures": {
+    const n=2+(seed+n)%5,tri=n*(n+1)*(n+2)/6;
+    q=make("A large triangle is divided into "+n+" equal segments on each side by parallel lines. Using the standard triangular grid, how many upright triangles of all sizes are there?",[N(tri),N(n*n),N(n*(n+1)/2),N(tri+n)],"For a triangular grid of order "+n+", upright triangles = n(n+1)(n+2)/6 = "+tri+".",0);break;
+   }
+   case "Odd One Out": {
+    const p=11+(seed+n)%9,vals=[p*p,(p+1)*(p+1),(p+2)*(p+2),(p+2)*(p+2)+p];
+    q=make("Three numbers are consecutive perfect squares. Identify the value that breaks the pattern: "+vals.join(", ")+".",[N(vals[3]),N(vals[0]),N(vals[1]),N(vals[2])],"The first three are "+p+"², "+(p+1)+"² and "+(p+2)+"². The remaining value is not a square.",0);break;
+   }
+   default: break;
+  }
+ }
+
  return q;
 }
 function build(seed){return Array.from({length:20},(_,i)=>{let q=qmake(seed,i);let correct=String(q.opts[q.correct]);let uniq=[...new Set(q.opts.map(String))];while(uniq.length<4)uniq.push("Option "+(uniq.length+1));let opts=uniq.slice(0,4),rr=rng(seed*7919+i*104729+53);for(let j=opts.length-1;j>0;j--){let k=Math.floor(rr()*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]]}q.opts=opts;q.correct=q.opts.indexOf(correct);if(q.correct<0)q.correct=0;return q})}
