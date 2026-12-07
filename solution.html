@@ -47,12 +47,12 @@ async function translateSolutionTree(root){
  const nodes=[];
  while(walker.nextNode()){
   const n=walker.currentNode, value=n.nodeValue||"";
-  const hasLatin=/[A-Za-z]{3}/.test(value), hasDevanagari=/[\\u0900-\\u097F]/.test(value);
+  const hasLatin=/[A-Za-z]{3}/.test(value), hasDevanagari=/[\u0900-\u097F]/.test(value);
   if((target==="hi"&&(hasLatin||hasDevanagari))||(target==="en"&&hasDevanagari))nodes.push(n);
  }
  for(const node of nodes){
   const original=node.nodeValue;
-  if(!original||!/[A-Za-z\\u0900-\\u097F]{3}/.test(original))continue;
+  if(!original||!/[A-Za-z\u0900-\u097F]{3}/.test(original))continue;
   try{
    const key="examora_solution_"+target+"_"+btoa(unescape(encodeURIComponent(original)));
    let translated=localStorage.getItem(key);
