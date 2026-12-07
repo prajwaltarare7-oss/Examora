@@ -48,7 +48,7 @@ async function translateSolutionTree(root){
  while(walker.nextNode()){
   const n=walker.currentNode, value=n.nodeValue||"";
   const hasLatin=/[A-Za-z]{3}/.test(value), hasDevanagari=/[\\u0900-\\u097F]/.test(value);
-  if((target==="hi"&&hasLatin)||(target==="en"&&hasDevanagari))nodes.push(n);
+  if((target==="hi"&&(hasLatin||hasDevanagari))||(target==="en"&&hasDevanagari))nodes.push(n);
  }
  for(const node of nodes){
   const original=node.nodeValue;
