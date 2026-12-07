@@ -110,6 +110,11 @@ function topicRule(t,q,raw){
  const low=text.toLowerCase();
  const isHi=hi;
  const topicKey=String(t||"").toLowerCase();
+ if(/\bci\b|compound interest|चक्रवृद्धि ब्याज|चक्रवाढ व्याज/.test(low) && /\bsi\b|simple interest|साधारण ब्याज|सरल ब्याज|सरळ व्याज/.test(low)){
+  return isHi
+   ? "साधारण ब्याज: SI = (P × R × T) ÷ 100\nचक्रवृद्धि ब्याज: CI = P[(1 + R/100)^T − 1]\nअंतर = CI − SI"
+   : "Simple Interest: SI = (P × R × T) ÷ 100\nCompound Interest: CI = P[(1 + R/100)^T − 1]\nDifference = CI − SI";
+ }
  const topicFormulas=[
   [/number system|hcf and lcm/,"HCF: product of common prime factors with minimum powers; LCM: all prime factors with maximum powers."],
   [/square root and cube root/,"√(a²)=|a|; ∛(a³)=a. For non-perfect powers, group prime factors in pairs (square root) or triples (cube root)."],
@@ -204,6 +209,32 @@ function detailedTopicStepsExpanded(topic,q,raw){
  const steps=[],fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(4)));
  const add=(en,hiText)=>steps.push(hi?hiText:en);
  const done=(title,diagram)=>({title,steps,diagram:diagram||""});
+ // Fully work out compound-interest versus simple-interest questions with substituted values.
+ if((/\bci\b|compound interest|चक्रवृद्धि ब्याज|चक्रवाढ व्याज/i.test(question+" "+source)) &&
+    (/\bsi\b|simple interest|साधारण ब्याज|सरल ब्याज|सरळ व्याज/i.test(question+" "+source))){
+  const rateMatch=question.match(/([0-9]+(?:\.[0-9]+)?)\s*%/);
+  const yearMatch=question.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:years?|वर्ष|साल)/i);
+  const moneyMatch=question.match(/(?:₹|rs\.?\s*)([0-9,]+(?:\.[0-9]+)?)/i);
+  const p=moneyMatch?Number(moneyMatch[1].replace(/,/g,"")):NaN;
+  const rate=rateMatch?Number(rateMatch[1]):NaN, years=yearMatch?Number(yearMatch[1]):NaN;
+  if(Number.isFinite(p)&&p>0&&Number.isFinite(rate)&&rate>=0&&Number.isFinite(years)&&years>0&&years<=20){
+   const si=p*rate*years/100, amount=p*Math.pow(1+rate/100,years), ci=amount-p, diff=ci-si;
+   const money=n=>"₹"+fmt(n);
+   add("Given: Principal P = "+money(p)+", Rate R = "+rate+"% per year, Time T = "+years+" years.","दिया है: मूलधन P = "+money(p)+", दर R = "+rate+"% प्रति वर्ष, समय T = "+years+" वर्ष।");
+   add("Simple Interest formula: SI = (P × R × T) ÷ 100.","साधारण ब्याज का सूत्र: SI = (P × R × T) ÷ 100।");
+   add("Substitute: SI = ("+p+" × "+rate+" × "+years+") ÷ 100.","मान रखें: SI = ("+p+" × "+rate+" × "+years+") ÷ 100।");
+   add("Multiply: SI = "+fmt(p*rate*years)+" ÷ 100.","गुणा करें: SI = "+fmt(p*rate*years)+" ÷ 100।");
+   add("Therefore, SI = "+money(si)+".","इसलिए SI = "+money(si)+"।");
+   add("Compound amount formula: A = P(1 + R/100)^T.","चक्रवृद्धि राशि का सूत्र: A = P(1 + R/100)^T।");
+   add("Substitute: A = "+p+"(1 + "+rate+"/100)^"+years+".","मान रखें: A = "+p+"(1 + "+rate+"/100)^"+years+"।");
+   add("Simplify rate: A = "+p+" × "+fmt(1+rate/100)+"^"+years+".","दर को सरल करें: A = "+p+" × "+fmt(1+rate/100)+"^"+years+"।");
+   add("Calculate amount: A = "+money(amount)+".","गणना करने पर राशि: A = "+money(amount)+"।");
+   add("Compound Interest: CI = A − P = "+money(amount)+" − "+money(p)+" = "+money(ci)+".","चक्रवृद्धि ब्याज: CI = A − P = "+money(amount)+" − "+money(p)+" = "+money(ci)+"।");
+   add("Difference = CI − SI = "+money(ci)+" − "+money(si)+" = "+money(diff)+".","अंतर = CI − SI = "+money(ci)+" − "+money(si)+" = "+money(diff)+"।");
+   add("Final answer: "+money(diff)+".","अंतिम उत्तर: "+money(diff)+"।");
+   return done(hi?"CI और SI का पूरा चरण-दर-चरण हल":"Complete CI versus SI worked solution");
+  }
+ }
  // Arithmetic and geometric number-series patterns.
  if(/series|sequence/.test(t)){
   const m=question.match(/(-?\d+(?:\s*,\s*-?\d+){2,})/);
