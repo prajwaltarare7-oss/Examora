@@ -518,6 +518,104 @@ function detailedTopicStepsExpanded(topic,q,raw){
   add("Two trains: use sum of speeds when moving opposite ways and difference when moving the same way.","दोन रेल्वे विरुद्ध दिशेने असल्यास वेगांची बेरीज आणि एकाच दिशेने असल्यास वेगांचा फरक घ्या.");
   return done(hi?"रेल्वेवरील प्रश्नांची सूत्रांसह पद्धत":"Train-problem formula method");
  }
+ // Comprehensive coverage for remaining common Mathematics and Reasoning chapters.
+ if(topicHas(/boat and stream|boat|stream|नाव|प्रवाह/) && nums.length>=2 && /upstream|downstream|धारा|प्रवाह/i.test(question)){
+  add("Let still-water boat speed = B and stream speed = S.","स्थिर पाण्यातील नावाचा वेग B आणि प्रवाहाचा वेग S माना.");
+  add("Downstream speed = B + S; upstream speed = B − S.","प्रवाहाच्या दिशेने वेग = B + S; प्रवाहाच्या विरुद्ध वेग = B − S.");
+  add("Use time = distance ÷ speed for each journey, keeping distance and speed units consistent.","प्रत्येक प्रवासासाठी वेळ = अंतर ÷ वेग वापरा; अंतर आणि वेगाची एकके समान ठेवा.");
+  add("If both upstream and downstream speeds are given: B = (downstream + upstream)/2 and S = (downstream − upstream)/2.","दोन्ही वेग दिले असल्यास: B = (प्रवाहासोबतचा + विरुद्ध वेग)/2 आणि S = (प्रवाहासोबतचा − विरुद्ध वेग)/2.");
+  return done(hi?"नाव आणि प्रवाहाचे पूर्ण सूत्र":"Boats-and-streams method");
+ }
+ if(topicHas(/discount|छूट|सूट/) && nums.length>=2 && pct){
+  const mp=currency[0]||nums[0],rate=Number(pct[1]),disc=mp*rate/100,sp=mp-disc;
+  add("Marked Price (MP) = "+money(mp)+", Discount = "+rate+"%.","छापील किंमत = "+money(mp)+", सूट = "+rate+"%.");
+  add("Discount = MP × rate ÷ 100 = "+mp+" × "+rate+" ÷ 100 = "+money(disc)+".","सूट = छापील किंमत × दर ÷ 100 = "+mp+" × "+rate+" ÷ 100 = "+money(disc)+"।");
+  add("Selling Price = MP − Discount = "+mp+" − "+clean(disc)+" = "+money(sp)+".","विक्री किंमत = छापील किंमत − सूट = "+mp+" − "+clean(disc)+" = "+money(sp)+"।");
+  return done(hi?"सूट आणि विक्री किंमत":"Discount calculation");
+ }
+ if(topicHas(/probability|प्रायिकता|संभाव्यता/) && nums.length>=2 && /favourable|total outcomes|out of|balls?|dice|coin|cards?|अनुकूल|संभाव्य/i.test(question)){
+  add("Identify the experiment and list the equally likely possible outcomes.","प्रयोग ओळखा आणि समान शक्यता असलेले सर्व परिणाम नोंदवा.");
+  add("Count favourable outcomes = "+nums[0]+"; total outcomes = "+nums[1]+". Verify these counts from the question.","अनुकूल परिणाम = "+nums[0]+"; एकूण परिणाम = "+nums[1]+". हे आकडे प्रश्नातून तपासा.");
+  add("Formula: Probability = favourable outcomes ÷ total outcomes.","सूत्र: संभाव्यता = अनुकूल परिणाम ÷ एकूण परिणाम.");
+  if(nums[1]!==0){const g=(a,b)=>b?g(b,a%b):Math.abs(a),d=g(nums[0],nums[1]);add("Substitute: "+nums[0]+" ÷ "+nums[1]+" = "+clean(nums[0]/nums[1])+" = "+(nums[0]/d)+"/"+(nums[1]/d)+".","किंमती बसवा: "+nums[0]+" ÷ "+nums[1]+" = "+clean(nums[0]/nums[1])+" = "+(nums[0]/d)+"/"+(nums[1]/d)+"।");}
+  return done(hi?"संभाव्यतेचे पायरीवार समाधान":"Probability worked method");
+ }
+ if(topicHas(/permutation|combination|क्रमचय|संचय/) && nums.length>=2){
+  add("Identify n = total distinct objects and r = objects selected/arranged.","n = एकूण वेगळ्या वस्तू आणि r = निवडलेल्या/मांडलेल्या वस्तू ओळखा.");
+  add("Order matters: use permutation ⁿPᵣ = n!/(n−r)!; order does not matter: use combination ⁿCᵣ = n!/[r!(n−r)!].","क्रम महत्त्वाचा असल्यास क्रमचय ⁿPᵣ = n!/(n−r)!; क्रम महत्त्वाचा नसल्यास संचय ⁿCᵣ = n!/[r!(n−r)!] वापरा.");
+  add("Substitute the n and r stated in the question, expand factorials, cancel common factors, then multiply.","प्रश्नातील n आणि r सूत्रात ठेवा, फॅक्टोरियल उघडा, समान घटक रद्द करा आणि गुणाकार करा.");
+  return done(hi?"क्रमचय आणि संचय सोडवण्याची पद्धत":"Permutation and combination method");
+ }
+ if(topicHas(/syllogism|न्यायवाक्य|निष्कर्ष/) && /all|some|no|only|सभी|कुछ|कोई नहीं/i.test(question)){
+  add("Separate the statements from the conclusions; do not use outside knowledge.","विधाने आणि निष्कर्ष वेगळे करा; बाहेरील माहिती वापरू नका.");
+  add("Translate each statement into a set relation: ALL A are B (A lies inside B); NO A is B (disjoint); SOME A are B (overlap exists).","प्रत्येक विधान संच-संबंधात बदला: सर्व A हे B (A हा B च्या आत); कोणतेही A हे B नाही (वेगळे); काही A हे B (छेद आहे).");
+  add("Draw a Venn diagram for only the relations forced by the statements.","विधानांमधून निश्चित होणारेच संबंध व्हेन आकृतीत दाखवा.");
+  add("Test each conclusion against every valid diagram; accept only conclusions that must be true.","प्रत्येक वैध आकृतीत निष्कर्ष तपासा; प्रत्येक वेळी सत्य ठरणारा निष्कर्षच स्वीकारा.");
+  return done(hi?"विधान आणि निष्कर्षाची व्हेन पद्धत":"Syllogism Venn-diagram method","A ⊂ B\nSome B ∩ C\nNo assumed relation unless stated");
+ }
+ if(topicHas(/seating|arrangement|puzzle|बैठक|बैठकी|व्यवस्था/) && /left|right|between|facing|north|south|east|west|डावीकडे|उजवीकडे/i.test(question)){
+  add("List every person/item and convert each clue into one separate constraint.","सर्व व्यक्ती/वस्तूंची यादी करा आणि प्रत्येक संकेत स्वतंत्र अट म्हणून लिहा.");
+  add("Fix the facing direction first. Left and right reverse when a person faces the opposite direction.","प्रथम समोरची दिशा निश्चित करा. व्यक्ती विरुद्ध दिशेला तोंड करून असल्यास डावे-उजवे उलटे होतात.");
+  add("Place fixed-position clues first, then immediate-neighbour clues, then remaining relations.","प्रथम निश्चित स्थानाचे संकेत, नंतर शेजारील संकेत आणि शेवटी उरलेले संबंध लावा.");
+  add("Check every clue against the completed arrangement; reject any layout that violates even one clue.","पूर्ण मांडणीतील प्रत्येक संकेत तपासा; एक जरी अट मोडणारी मांडणी नाकारा.");
+  return done(hi?"बैठक व्यवस्था आणि कोडे सोडवण्याची पद्धत":"Seating arrangement and puzzle method");
+ }
+ if(topicHas(/ranking|order and ranking|क्रम|स्थान|रैंकिंग/) && nums.length>=2){
+  add("Write the rank and total number of people/items exactly as stated.","दिलेला क्रमांक आणि एकूण व्यक्ती/वस्तू अचूक लिहा.");
+  add("If rank is from the top, rank from bottom = total − rank from top + 1.","वरून क्रमांक दिल्यास खालून क्रमांक = एकूण − वरून क्रमांक + 1.");
+  add("If rank is from the bottom, rank from top = total − rank from bottom + 1.","खालून क्रमांक दिल्यास वरून क्रमांक = एकूण − खालून क्रमांक + 1.");
+  add("For people between two ranks from opposite ends: total − (top rank + bottom rank) gives the number between them.","विरुद्ध टोकांवरील दोन क्रमांकांमधील व्यक्ती = एकूण − (वरचा क्रमांक + खालचा क्रमांक).");
+  return done(hi?"क्रमवारीचे पायरीवार नियम":"Ranking and order method");
+ }
+ if(topicHas(/analogy|सादृश्य|समानता|classification|odd one|विसंगत/) && /[A-Z]/i.test(question)){
+  add("Identify the relationship in the first pair: meaning, category, part–whole, function, number operation, or letter shift.","पहिल्या जोडीतील संबंध ओळखा: अर्थ, वर्ग, भाग-संपूर्ण, कार्य, संख्येवरील क्रिया किंवा अक्षरबदल.");
+  add("Apply exactly the same relationship to the second pair; do not choose by appearance alone.","दुसऱ्या जोडीला तोच संबंध लावा; केवळ दिसण्यावरून पर्याय निवडू नका.");
+  add("For odd-one-out, test one common property shared by three options and identify the option that breaks it.","विसंगत पर्यायासाठी तीन पर्यायांतील समान गुणधर्म शोधा आणि तो मोडणारा पर्याय ओळखा.");
+  return done(hi?"सादृश्य आणि विसंगत घटक":"Analogy and classification method");
+ }
+ if(topicHas(/clock|घड्याळ/) && nums.length>=1 && /:\d\d|o'clock|बजे|वाजता/i.test(question)){
+  const tm=question.match(/(\d{1,2})\s*[:.]\s*(\d{1,2})/);
+  if(tm){const h=Number(tm[1])%12,min=Number(tm[2]),angle=Math.abs(30*h-5.5*min),small=Math.min(angle,360-angle);
+   add("Hour hand angle = 30 × "+h+" + 0.5 × "+min+" = "+(30*h+0.5*min)+"°.","तास काट्याचा कोन = 30 × "+h+" + 0.5 × "+min+" = "+(30*h+0.5*min)+"°.");
+   add("Minute hand angle = 6 × "+min+" = "+(6*min)+"°.","मिनिट काट्याचा कोन = 6 × "+min+" = "+(6*min)+"°.");
+   add("Difference = |"+(30*h+0.5*min)+" − "+(6*min)+"| = "+angle+"°; smaller angle = "+small+"°.","फरक = |"+(30*h+0.5*min)+" − "+(6*min)+"| = "+angle+"°; लहान कोन = "+small+"°.");
+   return done(hi?"घड्याळातील कोन":"Clock-angle calculation");
+  }
+ }
+ if(topicHas(/calendar|दिनदर्शिका|कॅलेंडर/) && /day|date|weekday|वार|दिवस/i.test(question)){
+  add("Determine the exact number of days between the two dates, including leap years where applicable.","दोन्ही तारखांमधील अचूक दिवस मोजा; लागू असल्यास अधिवर्ष लक्षात घ्या.");
+  add("Divide the day count by 7; the remainder is the weekday shift.","दिवसांच्या संख्येला 7 ने भागा; बाकी म्हणजे वारातील बदल.");
+  add("Move forward for later dates and backward for earlier dates, wrapping after Sunday/Monday as appropriate.","पुढील तारखेसाठी पुढे आणि आधीच्या तारखेसाठी मागे वार मोजा.");
+  return done(hi?"दिनदर्शिकेतील वार शोधण्याची पद्धत":"Calendar weekday method");
+ }
+ if(topicHas(/data interpretation|bar graph|pie chart|table|तक्ता|आलेख|वृत्तचित्र/) && nums.length>=2){
+  add("Read the title, units, legend and category labels before calculating.","गणना करण्यापूर्वी शीर्षक, एकके, संकेत आणि वर्गांची नावे वाचा.");
+  add("Copy only the values relevant to what the question asks; do not mix totals and percentages.","प्रश्नासाठी आवश्यक मूल्येच घ्या; एकूण संख्या आणि टक्केवारी एकत्र गोंधळू नका.");
+  add("For comparison use difference; for share use (part ÷ total) × 100; for average use sum ÷ count.","तुलनेसाठी फरक; वाट्यासाठी (भाग ÷ एकूण) × 100; सरासरीसाठी बेरीज ÷ संख्या वापरा.");
+  add("Substitute the values from the chart/table and retain the chart's units in the final answer.","तक्ता/आलेखातील मूल्ये सूत्रात ठेवा आणि अंतिम उत्तरात तीच एकके ठेवा.");
+  return done(hi?"डेटा इंटरप्रिटेशनची गणना":"Data-interpretation calculation method");
+ }
+ if(topicHas(/geometry|triangle|circle|quadrilateral|त्रिकोण|वर्तुळ|चतुर्भुज/) && nums.length>=2){
+  add("Identify the exact figure and mark every given side, angle, radius, height or diagonal.","अचूक आकृती ओळखा आणि दिलेल्या बाजू, कोन, त्रिज्या, उंची किंवा कर्ण दाखवा.");
+  add("Choose the theorem/formula that matches the asked quantity; do not mix perimeter, area and volume.","विचारलेल्या राशीला लागू प्रमेय/सूत्र निवडा; परिमिती, क्षेत्रफळ आणि घनफळ यांची गल्लत करू नका.");
+  add("Substitute the given measurements with consistent units, simplify, and state the unit (square/cubic where needed).","दिलेली मापे समान एककांत सूत्रात ठेवा, सोपे करा आणि योग्य एकक (गरजेनुसार वर्ग/घन) लिहा.");
+  if(/triangle|त्रिकोण/.test(t))add("Triangle angle sum = 180°; Pythagoras for a right triangle: hypotenuse² = leg₁² + leg₂².","त्रिकोणातील कोनांची बेरीज = 180°; काटकोन त्रिकोणात कर्ण² = बाजू₁² + बाजू₂².");
+  if(/circle|वर्तुळ/.test(t))add("Circle: circumference = 2πr; area = πr².","वर्तुळ: परिघ = 2πr; क्षेत्रफळ = πr².");
+  return done(hi?"भूमितीचे सूत्र आणि आकृती":"Geometry formula and diagram method");
+ }
+ if(topicHas(/cube|cuboid|cylinder|cone|sphere|घन|घनाभ|दंडगोल|शंकू|गोळा/) && nums.length>=2){
+  add("Identify the solid and list its dimensions (side, length, breadth, height, radius).","घन आकृती ओळखा आणि मापे लिहा (बाजू, लांबी, रुंदी, उंची, त्रिज्या).");
+  add("Select the required formula: volume or curved/total surface area.","आवश्यक सूत्र निवडा: घनफळ किंवा वक्र/एकूण पृष्ठफळ.");
+  add("Substitute values with consistent units and show each multiplication/power before simplifying.","समान एककांत मूल्ये ठेवा आणि सोपे करण्यापूर्वी प्रत्येक गुणाकार/घात दाखवा.");
+  return done(hi?"घनमितीची पायरीवार पद्धत":"Mensuration of solids method");
+ }
+ if(topicHas(/statement and conclusion|assumption|argument|कथन|निष्कर्ष|गृहितक/) ){
+  add("Treat the statement as true only for this question; do not add personal or outside facts.","या प्रश्नापुरते विधान सत्य माना; वैयक्तिक किंवा बाहेरील माहिती जोडू नका.");
+  add("A conclusion must follow necessarily from the statement, not merely be possible or likely.","निष्कर्ष विधानातून निश्चितपणे निघाला पाहिजे; केवळ शक्य किंवा संभाव्य असणे पुरेसे नाही.");
+  add("For assumptions, identify what must already be accepted for the statement/action to make sense.","गृहितकासाठी विधान/कृती अर्थपूर्ण होण्यासाठी आधीपासून काय मान्य असणे आवश्यक आहे ते शोधा.");
+  add("Check each option independently against the exact wording.","प्रत्येक पर्याय अचूक शब्दरचनेशी स्वतंत्रपणे तपासा.");
+  return done(hi?"कथन आणि निष्कर्षाचे विश्लेषण":"Statement and conclusion analysis");
+ }
 // Expand a verified one-line equation chain into individual notebook steps.
  if(source){
   const chunks=source.split(/;\s*|\n+/).map(x=>x.trim()).filter(Boolean);
