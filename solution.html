@@ -454,6 +454,70 @@ function detailedTopicStepsExpanded(topic,q,raw){
    return done(hi?"आयताची परिमिती":"Rectangle perimeter solution");
   }
  }
+ // Additional arithmetic and reasoning patterns with guarded question parsing.
+ if(topicHas(/ages|age|वय|आयु/) && nums.length>=2 && /older|younger|years? (?:old|ago|later)|वर्षांनी|वर्षांपूर्वी|वर्षे मोठा|वर्षे लहान/i.test(question)){
+  const rel=question.match(/(\d+(?:\.\d+)?)\s*years?\s*(older|younger)/i);
+  const ago=question.match(/(\d+(?:\.\d+)?)\s*years?\s*ago/i);
+  if(rel){
+   const diff=Number(rel[1]);
+   add("The stated age difference is "+diff+" years.","दिलेला वयातील फरक "+diff+" वर्षे आहे.");
+   add("Age difference remains constant as both people grow older by the same number of years.","दोघांचे वय समान वर्षांनी वाढल्याने वयातील फरक कायम राहतो.");
+   add("Use the given present-age relation or ratio in the question together with this fixed difference.","प्रश्नातील सध्याच्या वयाचे नाते किंवा गुणोत्तर आणि हा स्थिर फरक वापरा.");
+   add("Do not assume an unknown person's age from the order of numbers; form an equation from the exact relation stated.","फक्त संख्यांच्या क्रमावरून वय गृहीत धरू नका; प्रश्नातील अचूक संबंधावरून समीकरण तयार करा.");
+   return done(hi?"वयावरील प्रश्नाची पद्धत":"Age-problem method");
+  }
+  if(ago){
+   add("The time shift mentioned is "+ago[1]+" years ago.","प्रश्नात दिलेला कालावधी "+ago[1]+" वर्षांपूर्वीचा आहे.");
+   add("If present age is x, age "+ago[1]+" years ago is x − "+ago[1]+".","सध्याचे वय x असल्यास "+ago[1]+" वर्षांपूर्वीचे वय x − "+ago[1]+" असेल.");
+   add("Build the equation using the other person's age and the exact ratio/relation in the question.","दुसऱ्या व्यक्तीचे वय आणि प्रश्नातील गुणोत्तर/संबंध वापरून समीकरण तयार करा.");
+   return done(hi?"वयाच्या प्रश्नाचे समीकरण":"Age equation setup");
+  }
+ }
+ if(topicHas(/partnership|भागीदारी|साझेदारी/) && nums.length>=3 && /months?|महिने|वर्ष|capital|गुंतवणूक|भांडवल/i.test(question)){
+  add("In partnership, profit is divided in the ratio of capital × time.","भागीदारीत नफा हा भांडवल × कालावधी यांच्या प्रमाणात वाटला जातो.");
+  add("For each partner, calculate capital multiplied by the number of months invested.","प्रत्येक भागीदारासाठी भांडवल × गुंतवणुकीचे महिने मोजा.");
+  add("Write the resulting products as a ratio and simplify by their HCF.","मिळालेल्या गुणाकारांचे गुणोत्तर लिहून मसाविने सोपे करा.");
+  add("Multiply the total profit by each partner's ratio share; divide by the sum of ratio parts.","एकूण नफ्याला प्रत्येकाचा गुणोत्तरातील भाग लावून गुणा करा आणि गुणोत्तराच्या एकूण भागांनी भागा.");
+  return done(hi?"भागीदारीतील नफा वाटप":"Partnership profit-sharing method");
+ }
+ if(topicHas(/mixture|alligation|मिश्रण|आलिगेशन/) && nums.length>=3 && /mix|mixture|मिश्रण|combine/i.test(question)){
+  add("Identify the quantities and their respective prices or concentrations before combining.","मिश्रण करण्यापूर्वी प्रत्येक पदार्थाचे प्रमाण आणि त्याची किंमत किंवा सांद्रता ओळखा.");
+  add("For two quantities, total value = (quantity 1 × rate 1) + (quantity 2 × rate 2).","दोन प्रमाणांसाठी एकूण मूल्य = (प्रमाण 1 × दर 1) + (प्रमाण 2 × दर 2).");
+  add("Average rate/concentration = total value ÷ total quantity.","सरासरी दर/सांद्रता = एकूण मूल्य ÷ एकूण प्रमाण.");
+  add("If the question asks alligation, compare the differences crosswise from the mean; keep units consistent.","अॅलिगेशन विचारल्यास मध्यमानापासूनचे फरक आडवे घ्या; सर्व एकके समान ठेवा.");
+  return done(hi?"मिश्रण आणि आलिगेशनची पद्धत":"Mixture and alligation method");
+ }
+ if(topicHas(/pipe|cistern|टाकी|नळ/) && nums.length>=2 && /fill|empty|भरतो|रिकामी|खाली/i.test(question)){
+  add("A pipe filling a tank has positive work rate; an emptying pipe has negative work rate.","टाकी भरणाऱ्या नळाचा कामाचा दर धन आणि रिकामी करणाऱ्या नळाचा दर ऋण घ्या.");
+  add("If a pipe fills in a hours, its one-hour work is 1/a.","नळ a तासांत टाकी भरत असल्यास एका तासाचे काम 1/a.");
+  add("Add filling rates and subtract emptying rates to obtain the net hourly rate.","भरण्याचे दर जोडा आणि रिकामे करण्याचे दर वजा करून निव्वळ तासाचा दर काढा.");
+  add("Required time = 1 ÷ net hourly rate. Check that the net rate is positive.","लागणारा वेळ = 1 ÷ निव्वळ तासाचा दर. निव्वळ दर धन आहे याची खात्री करा.");
+  return done(hi?"नळ आणि टाकीचे पायरीवार सूत्र":"Pipes-and-cisterns method");
+ }
+ if(topicHas(/coding|decoding|कोडिंग|डिकोडिंग/) && /[A-Z]/i.test(question)){
+  const pairs=[...question.matchAll(/([A-Z])\s*(?:is coded as|becomes|=|→|to)\s*([A-Z])/gi)];
+  if(pairs.length){
+   const shifts=pairs.map(x=>((x[2].toUpperCase().charCodeAt(0)-x[1].toUpperCase().charCodeAt(0)+26)%26));
+   add("Convert each letter to its alphabet position (A=1 to Z=26).","प्रत्येक अक्षराचा क्रमांक घ्या (A=1 ते Z=26).");
+   add("Compare the given letter pairs; forward shifts are: "+shifts.join(", ")+".","दिलेल्या अक्षरांच्या जोड्या तुलना करा; पुढील बदल: "+shifts.join(", ")+"।");
+   add("Check whether the same shift, reverse shift, alternating shift, or position-based rule is used.","समान बदल, उलटा बदल, आलटून-पालटून बदल किंवा स्थानानुसार नियम आहे का ते तपासा.");
+   return done(hi?"कोडिंग-डिकोडिंगचे नियम":"Coding-decoding rule analysis");
+  }
+ }
+ if(topicHas(/blood relation|रक्त संबंध|नातेसंबंध/) && /father|mother|brother|sister|son|daughter|uncle|aunt|वडील|आई|भाऊ|बहीण|मुलगा|मुलगी/i.test(question)){
+  add("Read the statement from the named person's point of view; do not reverse the relation accidentally.","वाक्य दिलेल्या व्यक्तीच्या दृष्टीने वाचा; नाते उलटे करू नका.");
+  add("Draw one generation per row: grandparents, parents/uncles-aunts, then children.","प्रत्येक पिढी स्वतंत्र ओळीत दाखवा: आजी-आजोबा, आई-वडील/काका-मामा, नंतर मुले.");
+  add("Use a vertical line for parent-child and a horizontal line for siblings/spouses as specified.","पालक-मूल यासाठी उभी आणि भावंडे/जोडीदार यासाठी आडवी रेषा वापरा.");
+  add("Trace the chain one relation at a time and state the final relation from the exact asked person's viewpoint.","प्रत्येक नाते एकेक करून शोधा आणि प्रश्नात विचारलेल्या व्यक्तीच्या दृष्टीने अंतिम नाते सांगा.");
+  return done(hi?"रक्तसंबंध प्रश्नाची आकृती":"Blood-relation family-tree method","Grandparents\n   │\nParents ── Siblings\n   │\n Children");
+ }
+ if(topicHas(/train|रेल्वे|रेलगाड़ी/) && nums.length>=2 && /km\/h|m\/s|metres?|meters?|मीटर/i.test(question)){
+  add("For trains, convert speed to m/s when length is in metres: km/h × 5/18.","रेल्वेच्या प्रश्नात लांबी मीटरमध्ये असल्यास वेग m/s मध्ये बदला: km/h × 5/18.");
+  add("Crossing a pole: time = train length ÷ speed.","खांब ओलांडण्याचा वेळ = रेल्वेची लांबी ÷ वेग.");
+  add("Crossing a platform: distance = train length + platform length; time = distance ÷ speed.","प्लॅटफॉर्म ओलांडताना अंतर = रेल्वेची लांबी + प्लॅटफॉर्मची लांबी; वेळ = अंतर ÷ वेग.");
+  add("Two trains: use sum of speeds when moving opposite ways and difference when moving the same way.","दोन रेल्वे विरुद्ध दिशेने असल्यास वेगांची बेरीज आणि एकाच दिशेने असल्यास वेगांचा फरक घ्या.");
+  return done(hi?"रेल्वेवरील प्रश्नांची सूत्रांसह पद्धत":"Train-problem formula method");
+ }
 // Expand a verified one-line equation chain into individual notebook steps.
  if(source){
   const chunks=source.split(/;\s*|\n+/).map(x=>x.trim()).filter(Boolean);
