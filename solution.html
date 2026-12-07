@@ -151,6 +151,91 @@ function makeDiagram(t,q){
   if(/clock|calendar/.test(low))return "CLOCK: |30H − 5.5M|°\nCALENDAR: COUNT DAYS → REMAINDER MODULO 7";
   return hi?"दिलेली माहिती → योग्य नियम/सूत्र → किंमती बसवा → गणना → उत्तर तपासा":"GIVEN DATA → SELECT RULE / FORMULA → SUBSTITUTE VALUES → CALCULATE → VERIFY";
 }
+function detailedTopicStepsExpanded(topic,q,raw){
+ const t=String(topic||"").toLowerCase(), question=String(q?.question||""), source=String(raw||"").trim();
+ const steps=[],fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(4)));
+ const add=(en,hiText)=>steps.push(hi?hiText:en);
+ const done=(title,diagram)=>({title,steps,diagram:diagram||""});
+ // Arithmetic and geometric number-series patterns.
+ if(/series|sequence/.test(t)){
+  const m=question.match(/(-?\d+(?:\s*,\s*-?\d+){2,})/);
+  if(m){
+   const a=m[1].split(",").map(x=>Number(x.trim())),d=a.slice(1).map((v,i)=>v-a[i]);
+   add("Given sequence: "+a.join(", "),"दी गई श्रृंखला: "+a.join(", "));
+   add("First differences: "+d.join(", "),"पहले अंतर: "+d.join(", "));
+   if(d.every(x=>x===d[0])){
+    const next=a[a.length-1]+d[0];
+    add("The difference is constant, so this is an arithmetic progression.","अंतर समान है, इसलिए यह समानांतर श्रेणी है।");
+    add("Common difference d = "+d[0],"सार्व अंतर d = "+d[0]);
+    add("Next term = "+a[a.length-1]+" + "+d[0]+" = "+next,"अगला पद = "+a[a.length-1]+" + "+d[0]+" = "+next);
+    add("Therefore, the next number is "+next+".","इसलिए अगली संख्या "+next+" है।");
+    return done(hi?"संख्या श्रृंखला का पूरा हल":"Complete number-series solution",a.join(" → ")+" → "+next);
+   }
+   const ratios=a.slice(1).map((v,i)=>a[i]!==0?v/a[i]:NaN);
+   if(ratios.every(x=>Number.isFinite(x)&&Math.abs(x-ratios[0])<1e-9)){
+    const next=a[a.length-1]*ratios[0];
+    add("Each term is multiplied by the same ratio.","हर पद को समान अनुपात से गुणा किया गया है।");
+    add("Common ratio r = "+fmt(ratios[0]),"सार्व अनुपात r = "+fmt(ratios[0]));
+    add("Next term = "+a[a.length-1]+" × "+fmt(ratios[0])+" = "+fmt(next),"अगला पद = "+a[a.length-1]+" × "+fmt(ratios[0])+" = "+fmt(next));
+    return done(hi?"गुणोत्तर श्रृंखला का हल":"Geometric-series solution",a.join(" → ")+" → "+fmt(next));
+   }
+   const d2=d.slice(1).map((v,i)=>v-d[i]);
+   if(d2.length&&d2.every(x=>x===d2[0])){
+    const nd=d[d.length-1]+d2[0],next=a[a.length-1]+nd;
+    add("Second differences: "+d2.join(", "),"दूसरे अंतर: "+d2.join(", "));
+    add("The second difference is constant: "+d2[0]+".","दूसरा अंतर समान है: "+d2[0]+"।");
+    add("Next first difference = "+d[d.length-1]+" + "+d2[0]+" = "+nd,"अगला पहला अंतर = "+d[d.length-1]+" + "+d2[0]+" = "+nd);
+    add("Next term = "+a[a.length-1]+" + "+nd+" = "+next,"अगला पद = "+a[a.length-1]+" + "+nd+" = "+next);
+    return done(hi?"दूसरे अंतर से हल":"Second-difference solution",a.join(" → ")+" → "+next);
+   }
+  }
+ }
+ // Direction questions: calculate vertical and horizontal displacement separately.
+ if(/direction|orientation/.test(t)){
+  const moves=[...question.matchAll(/(\d+(?:\.\d+)?)\s*(?:m|metres?|meters?)?\s*(north|south|east|west)/gi)].map(x=>({n:+x[1],d:x[2].toLowerCase()}));
+  if(moves.length>=2){
+   const sum=d=>moves.filter(x=>x.d===d).reduce((a,x)=>a+x.n,0),ns=sum("north")-sum("south"),ew=sum("east")-sum("west");
+   add("Movements in order: "+moves.map(x=>x.n+" m "+x.d).join(" → "),"हालचालींचा क्रम: "+moves.map(x=>x.n+" मी. "+x.d).join(" → "));
+   add("North–south net = "+sum("north")+" − "+sum("south")+" = "+ns+" m.","उत्तर–दक्षिण फरक = "+sum("north")+" − "+sum("south")+" = "+ns+" मी.");
+   add("East–west net = "+sum("east")+" − "+sum("west")+" = "+ew+" m.","पूर्व–पश्चिम फरक = "+sum("east")+" − "+sum("west")+" = "+ew+" मी.");
+   if(ns&&ew)add("Shortest displacement = √("+ns+"² + "+ew+"²) = "+fmt(Math.sqrt(ns*ns+ew*ew))+" m.","किमान विस्थापन = √("+ns+"² + "+ew+"²) = "+fmt(Math.sqrt(ns*ns+ew*ew))+" मी.");
+   const dir=(ns>0?"North":ns<0?"South":"")+(ns&&ew?"-":"")+(ew>0?"East":ew<0?"West":"")||"Starting point";
+   add("Net direction: "+dir+".","एकूण दिशा: "+dir+".");
+   return done(hi?"दिशा व विस्थापनाचा सविस्तर हल":"Complete direction and displacement solution","START → "+moves.map(x=>x.n+" "+x.d).join(" → ")+" → "+dir);
+  }
+ }
+ // Percentage of a quantity.
+ let m=question.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of|का|की|के)\s*(?:₹\s*)?(\d+(?:\.\d+)?)/i);
+ if(/percentage|percent|प्रतिशत|टक्के/.test(t+" "+question.toLowerCase())&&m){
+  const p=+m[1],v=+m[2],ans=p*v/100;
+  add("Given: find "+p+"% of "+v+".","दिया है: "+v+" का "+p+"% ज्ञात करना है।");
+  add("Formula: required value = (percentage × total) ÷ 100.","सूत्र: प्रतिशत का मान = (प्रतिशत × कुल संख्या) ÷ 100।");
+  add("Substitute: ("+p+" × "+v+") ÷ 100.","मान रखें: ("+p+" × "+v+") ÷ 100।");
+  add("Multiply: "+(p*v)+" ÷ 100.","गुणा करें: "+(p*v)+" ÷ 100।");
+  add("Divide: "+(p*v)+" ÷ 100 = "+fmt(ans)+".","भाग दें: "+(p*v)+" ÷ 100 = "+fmt(ans)+"।");
+  add("Final answer: "+fmt(ans)+".","अंतिम उत्तर: "+fmt(ans)+"।");
+  return done(hi?"प्रतिशताचा पूर्ण हल":"Complete percentage solution");
+ }
+ // Expand a verified one-line equation chain into individual notebook steps.
+ if(source){
+  const chunks=source.split(/;\s*|\n+/).map(x=>x.trim()).filter(Boolean);
+  for(const chunk of chunks){
+   const eq=chunk.split(/\s*=\s*/);
+   if(eq.length>2){add(eq[0],"दिलेली गणना: "+eq[0]);for(let i=1;i<eq.length;i++)add("= "+eq[i],"= "+eq[i]);}
+   else add(chunk,chunk);
+  }
+  if(steps.length===1){
+   const op=source.match(/(-?\d+(?:\.\d+)?)\s*([+−\-×x*/÷])\s*(-?\d+(?:\.\d+)?)/);
+   if(op){
+    const a=+op[1],b=+op[3],o=op[2],sym=o==="x"||o==="×"?"×":o==="-"?"−":o;let v;
+    if(o==="+")v=a+b;else if(o==="-"||o==="−")v=a-b;else if(o==="x"||o==="×"||o==="*")v=a*b;else if((o==="/"||o==="÷")&&b!==0)v=a/b;
+    if(v!==undefined&&Number.isFinite(v)){steps.unshift(hi?"दिलेली क्रिया: "+a+" "+sym+" "+b:"Identify the operation: "+a+" "+sym+" "+b);steps.splice(1,0,hi?"योग्य क्रिया लावून क्रमाने गणना करा.":"Apply the indicated operation and calculate in order.");add("Calculated value = "+fmt(v),"गणना केलेले मूल्य = "+fmt(v));}
+   }
+  }
+  return done(hi?"प्रश्नानुसार सविस्तर स्पष्टीकरण":"Question-specific worked explanation");
+ }
+ return null;
+}
 function detailedTopicSteps(topic,q,raw){
  const text=String(raw||"").trim();
  if(text){const steps=text.split(/;\s*|\n+/).map(x=>x.trim()).filter(Boolean);if(steps.length)return {title:hi?"चरण-दर-चरण हल":"Step-by-step solution",steps,diagram:""};}
@@ -169,7 +254,7 @@ async function render(){
  area.innerHTML="";const spent=Number(data.questionTimes?.[index]||0),secs=Math.floor(spent/1000);let html='<div class="time">'+esc(labels.time)+': '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,"0")+'</div><h2>'+esc(q.question)+'</h2>';
  q.opts.forEach((v,j)=>{html+='<div class="option '+(j===q.correct?'correct ':'')+(chosen===j&&j!==q.correct?'wrong':'')+'"><span class="mark">'+(j===q.correct?'✓':chosen===j?'✗':'')+'</span><span>'+String.fromCharCode(65+j)+'. '+esc(v)+'</span></div>'});
  html+='<p class="muted">'+(chosen===undefined?labels.not:(hi?'तुमचे उत्तर: ':'Your answer: ')+String.fromCharCode(65+chosen))+' • '+labels.correct+': '+esc(correctText)+'</p>';area.innerHTML=html;
- const formula=topicRule(topic,q,raw),diagram=makeDiagram(topic,q),detailed=await detailedTopicSteps(topic,q,raw);
+ const formula=topicRule(topic,q,raw),diagram=makeDiagram(topic,q),detailed=detailedTopicStepsExpanded(topic,q,raw)||await detailedTopicSteps(topic,q,raw);
  const normalizedRaw=raw.replace(/\\\\n/g,"\n").replace(/\\n/g,"\n").replace(/\\\\t/g," ").replace(/\\t/g," ");
  const parts=normalizedRaw.split(/;\s*|\n+/).map(x=>x.trim()).filter(x=>x&&!/^(DETAILED MATHEMATICAL SOLUTION|QUESTION|TOPIC|FORMULA AND STEP-BY-STEP WORKING|FINAL ANSWER)$/i.test(x));
  let sol='<h3>'+esc(labels.title)+'</h3><section class="paper notebook-paper">';
