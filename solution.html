@@ -267,7 +267,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
   }
  }
  if(/fraction|भिन्न|अपूर्णांक/.test(t)){
-  const fm=question.match(/(-?\d+)\s*\/\s*(\d+)\s*([+−\-×x*/÷])\s*(-?\d+)\s*\/\s*(\d+)/);
+  const fm=question.match(/(-?\d+)\s*\/\s*(\d+)\s*([+−\-×x*\/÷])\s*(-?\d+)\s*\/\s*(\d+)/);
   if(fm){
    const a=+fm[1],b=+fm[2],op=fm[3],d=+fm[4],e=+fm[5];
    if(b!==0&&e!==0){
@@ -322,7 +322,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
  }
  // Explicit elementary arithmetic / decimal expressions only; never evaluate arbitrary question text.
  if(/basic arithmetic operations|whole numbers|decimals|simplification|गणितीय संक्रिया|दशमलव/.test(t)){
-  const am=question.match(/(-?\d+(?:\.\d+)?)\s*([+−\-×x*/÷])\s*(-?\d+(?:\.\d+)?)/);
+  const am=question.match(/(-?\d+(?:\.\d+)?)\s*([+−\-×x*\/÷])\s*(-?\d+(?:\.\d+)?)/);
   if(am){
    const a=+am[1],op=am[2],b=+am[3];let value,shown=op;
    if(op==="+")value=a+b;
@@ -767,7 +767,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
    else add(chunk,chunk);
   }
   if(steps.length===1){
-   const op=source.match(/(-?\d+(?:\.\d+)?)\s*([+−\-×x*/÷])\s*(-?\d+(?:\.\d+)?)/);
+   const op=source.match(/(-?\d+(?:\.\d+)?)\s*([+−\-×x*\/÷])\s*(-?\d+(?:\.\d+)?)/);
    if(op){
     const a=+op[1],b=+op[3],o=op[2],sym=o==="x"||o==="×"?"×":o==="-"?"−":o;let v;
     if(o==="+")v=a+b;else if(o==="-"||o==="−")v=a-b;else if(o==="x"||o==="×"||o==="*")v=a*b;else if((o==="/"||o==="÷")&&b!==0)v=a/b;
