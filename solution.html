@@ -803,9 +803,17 @@ async function render(){
  sol+='<div class="notebook-heading">'+esc(hi?'दिया गया प्रश्न':'Given question')+'</div><div class="worked-line">'+esc(q.question)+'</div>';
  if(formula){sol+='<div class="notebook-heading">'+esc(hi?'सूत्र':'Formula')+'</div><div class="formula">'+esc(formula)+'</div>';}
  sol+='<div class="notebook-heading">'+esc(hi?'हल':'Working')+'</div>';
- if(detailed){detailed.steps.forEach(s=>{sol+='<div class="worked-line equation-line">'+esc(s)+'</div>'})}
- else if(parts.length){parts.forEach(p=>{sol+='<div class="worked-line equation-line">'+esc(p)+'</div>'})}
- if(!parts.length&&!detailed){sol+='<div class="worked-line">'+esc(hi?'इस प्रश्न की पूरी गणना उपलब्ध नहीं है।':'A complete verified derivation is not available for this question.')+'</div>'}
+ // Prefer the question's own worked explanation: generic topic guidance must never
+ // replace a specific solution supplied by the test generator.
+ if(parts.length){
+   parts.forEach((p,i)=>{sol+='<div class="worked-line equation-line"><b>'+(hi?'चरण ':'Step ')+(i+1)+': </b>'+esc(p)+'</div>'});
+ }else if(detailed){
+   detailed.steps.forEach((s,i)=>{sol+='<div class="worked-line equation-line"><b>'+(hi?'चरण ':'Step ')+(i+1)+': </b>'+esc(s)+'</div>'});
+ }else if(detailed?.steps?.length){
+   detailed.steps.forEach((s,i)=>{sol+='<div class="worked-line equation-line"><b>'+(hi?'चरण ':'Step ')+(i+1)+': </b>'+esc(s)+'</div>'});
+ }else{
+   sol+='<div class="worked-line">'+esc(hi?'इस प्रश्न की पूरी गणना उपलब्ध नहीं है।':'A complete verified derivation is not available for this question.')+'</div>';
+ }
  if(detailed?.diagram && !/GIVEN DATA|SELECT RULE|FORMULA|→.*→/.test(detailed.diagram)){sol+='<div class="notebook-heading">'+esc(hi?'आकृति':'Diagram')+'</div><div class="diagram">'+esc(detailed.diagram)+'</div>'}
  sol+='<div class="notebook-heading">'+esc(hi?'अंतिम उत्तर':'Final answer')+'</div><div class="final-answer">'+esc(correctText)+'</div></section>';
  box.innerHTML=sol;
