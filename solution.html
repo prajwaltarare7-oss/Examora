@@ -195,13 +195,13 @@ function detailedTopicStepsExpanded(topic,q,raw){
   const moves=[...question.matchAll(/(\d+(?:\.\d+)?)\s*(?:m|metres?|meters?)?\s*(north|south|east|west)/gi)].map(x=>({n:+x[1],d:x[2].toLowerCase()}));
   if(moves.length>=2){
    const sum=d=>moves.filter(x=>x.d===d).reduce((a,x)=>a+x.n,0),ns=sum("north")-sum("south"),ew=sum("east")-sum("west");
-   add("Movements in order: "+moves.map(x=>x.n+" m "+x.d).join(" → "),"हालचालींचा क्रम: "+moves.map(x=>x.n+" मी. "+x.d).join(" → "));
-   add("North–south net = "+sum("north")+" − "+sum("south")+" = "+ns+" m.","उत्तर–दक्षिण फरक = "+sum("north")+" − "+sum("south")+" = "+ns+" मी.");
-   add("East–west net = "+sum("east")+" − "+sum("west")+" = "+ew+" m.","पूर्व–पश्चिम फरक = "+sum("east")+" − "+sum("west")+" = "+ew+" मी.");
+   add("Movements in order: "+moves.map(x=>x.n+" m "+x.d).join(" → "),"गतियों का क्रम: "+moves.map(x=>x.n+" मी. "+x.d).join(" → "));
+   add("North–south net = "+sum("north")+" − "+sum("south")+" = "+ns+" m.","उत्तर–दक्षिण विस्थापन = "+sum("north")+" − "+sum("south")+" = "+ns+" मी.");
+   add("East–west net = "+sum("east")+" − "+sum("west")+" = "+ew+" m.","पूर्व–पश्चिम विस्थापन = "+sum("east")+" − "+sum("west")+" = "+ew+" मी.");
    if(ns&&ew)add("Shortest displacement = √("+ns+"² + "+ew+"²) = "+fmt(Math.sqrt(ns*ns+ew*ew))+" m.","किमान विस्थापन = √("+ns+"² + "+ew+"²) = "+fmt(Math.sqrt(ns*ns+ew*ew))+" मी.");
    const dir=(ns>0?"North":ns<0?"South":"")+(ns&&ew?"-":"")+(ew>0?"East":ew<0?"West":"")||"Starting point";
    add("Net direction: "+dir+".","एकूण दिशा: "+dir+".");
-   return done(hi?"दिशा व विस्थापनाचा सविस्तर हल":"Complete direction and displacement solution","START → "+moves.map(x=>x.n+" "+x.d).join(" → ")+" → "+dir);
+   return done(hi?"दिशा और विस्थापन का विस्तृत हल":"Complete direction and displacement solution","START → "+moves.map(x=>x.n+" "+x.d).join(" → ")+" → "+dir);
   }
  }
  // Percentage of a quantity.
@@ -214,14 +214,14 @@ function detailedTopicStepsExpanded(topic,q,raw){
   add("Multiply: "+(p*v)+" ÷ 100.","गुणा करें: "+(p*v)+" ÷ 100।");
   add("Divide: "+(p*v)+" ÷ 100 = "+fmt(ans)+".","भाग दें: "+(p*v)+" ÷ 100 = "+fmt(ans)+"।");
   add("Final answer: "+fmt(ans)+".","अंतिम उत्तर: "+fmt(ans)+"।");
-  return done(hi?"प्रतिशताचा पूर्ण हल":"Complete percentage solution");
+  return done(hi?"प्रतिशत का पूरा हल":"Complete percentage solution");
  }
  // Expand a verified one-line equation chain into individual notebook steps.
  if(source){
   const chunks=source.split(/;\s*|\n+/).map(x=>x.trim()).filter(Boolean);
   for(const chunk of chunks){
    const eq=chunk.split(/\s*=\s*/);
-   if(eq.length>2){add(eq[0],"दिलेली गणना: "+eq[0]);for(let i=1;i<eq.length;i++)add("= "+eq[i],"= "+eq[i]);}
+   if(eq.length>2){add(eq[0],"दी गई गणना: "+eq[0]);for(let i=1;i<eq.length;i++)add("= "+eq[i],"= "+eq[i]);}
    else add(chunk,chunk);
   }
   if(steps.length===1){
@@ -229,7 +229,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
    if(op){
     const a=+op[1],b=+op[3],o=op[2],sym=o==="x"||o==="×"?"×":o==="-"?"−":o;let v;
     if(o==="+")v=a+b;else if(o==="-"||o==="−")v=a-b;else if(o==="x"||o==="×"||o==="*")v=a*b;else if((o==="/"||o==="÷")&&b!==0)v=a/b;
-    if(v!==undefined&&Number.isFinite(v)){steps.unshift(hi?"दिलेली क्रिया: "+a+" "+sym+" "+b:"Identify the operation: "+a+" "+sym+" "+b);steps.splice(1,0,hi?"योग्य क्रिया लावून क्रमाने गणना करा.":"Apply the indicated operation and calculate in order.");add("Calculated value = "+fmt(v),"गणना केलेले मूल्य = "+fmt(v));}
+    if(v!==undefined&&Number.isFinite(v)){steps.unshift(hi?"दी गई क्रिया: "+a+" "+sym+" "+b:"Identify the operation: "+a+" "+sym+" "+b);steps.splice(1,0,hi?"योग्य क्रिया लावून क्रमाने गणना करा.":"Apply the indicated operation and calculate in order.");add("Calculated value = "+fmt(v),"गणना किया गया मान = "+fmt(v));}
    }
   }
   return done(hi?"प्रश्नानुसार सविस्तर स्पष्टीकरण":"Question-specific worked explanation");
