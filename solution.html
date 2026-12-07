@@ -234,6 +234,74 @@ async function detailedTopicSteps(topic,q,raw){
    "1 ÷ ("+fmt(rate)+") = "+fmt(total)+" days"
   ],diagram:"A: 1/"+a+" work/day\nB: 1/"+b+" work/day\nTogether: "+fmt(rate)+" work/day"}}
  }
+
+ if(/hcf|gcd|greatest common divisor|highest common factor|म\.सा\.वि|महत्तम समापवर्तक/.test(t+" "+question.toLowerCase())){
+  const m=question.match(/(?:of|find|for|का|की|के|है)?\s*(-?\d+)\s*(?:and|,|&|तथा|और)\s*(-?\d+)/i);
+  if(m){const a=Math.abs(+m[1]),b=Math.abs(+m[2]);let x=a,y=b;while(y){const r=x%y;x=y;y=r;}return {title:hi?"महत्तम समापवर्तक का हल":"HCF / GCD: complete working",steps:[
+   (hi?"दी गई संख्याएँ: ":"Given numbers: ")+a+" और "+b,
+   (hi?"यूक्लिड विधि से बड़ी संख्या को छोटी से भाग दें: ":"Use Euclid's algorithm: divide the larger number by the smaller."),
+   a+" = "+b+" × "+Math.floor(a/b)+" + "+(a%b),
+   (hi?"अब भाजक और शेषफल से दोहराएँ, जब तक शेष 0 न हो। ":"Repeat with divisor and remainder until remainder becomes 0."),
+   (hi?"अंतिम शून्येतर शेषफल ही म.सा.वि. है: ":"The last non-zero remainder is the HCF: ")+x
+  ],diagram:a+" ÷ "+b+" → remainder "+(a%b)+"\nContinue Euclid's algorithm → HCF "+x}}
+ }
+ if(/lcm|least common multiple|ल\.सा\.वि|लघुत्तम समापवर्त्य/.test(t+" "+question.toLowerCase())){
+  const m=question.match(/(-?\d+)\s*(?:and|,|&|तथा|और)\s*(-?\d+)/i);
+  if(m){const a=Math.abs(+m[1]),b=Math.abs(+m[2]);let x=a,y=b;while(y){const r=x%y;x=y;y=r;}const l=a===0||b===0?0:a/x*b;return {title:hi?"लघुत्तम समापवर्त्य का हल":"LCM: complete working",steps:[
+   (hi?"दी गई संख्याएँ: ":"Given numbers: ")+a+" और "+b,
+   (hi?"पहले म.सा.वि. निकालें: ":"First find the HCF: ")+x,
+   (hi?"सूत्र: ल.सा.वि. = पहली संख्या × दूसरी संख्या ÷ म.सा.वि.":"Formula: LCM = First number × Second number ÷ HCF"),
+   "LCM = ("+a+" × "+b+") ÷ "+x,
+   "LCM = "+(a*b)+" ÷ "+x+" = "+l
+  ],diagram:a+" × "+b+" ÷ HCF("+x+") = "+l}}
+ }
+ if(/speed|distance|time and distance|train|चाल|गति|दूरी|अंतर/.test(t+" "+question.toLowerCase())){
+  const d=question.match(/(\d+(?:\.\d+)?)\s*(?:km|किमी|kilomet(?:er|re)s?)\s*(?:in|में|को)\s*(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|घंटे|घंटों)/i);
+  if(d){const dist=+d[1],time=+d[2],speed=dist/time;return {title:hi?"चाल-दूरी-समय का पूरा हल":"Speed, distance and time: complete working",steps:[
+   (hi?"दूरी = ":"Distance = ")+dist+" km",
+   (hi?"समय = ":"Time = ")+time+" hours",
+   (hi?"सूत्र: चाल = दूरी ÷ समय":"Formula: Speed = Distance ÷ Time"),
+   "Speed = "+dist+" ÷ "+time+" = "+fmt(speed)+" km/h",
+   (hi?"अंतिम उत्तर: ":"Final answer: ")+fmt(speed)+" km/h"
+  ],diagram:"DISTANCE "+dist+" km\n÷ TIME "+time+" h\n= SPEED "+fmt(speed)+" km/h"}}
+ }
+ if(/area|perimeter|क्षेत्रफल|परिमाप|वर्ग|आयत|circle|वृत्त|त्रिभुज|triangle|rectangle|square/.test(t+" "+question.toLowerCase())){
+  const circle=/circle|वृत्त|radius|त्रिज्या/.test(t+" "+question.toLowerCase());
+  const triangle=/triangle|त्रिभुज/.test(t+" "+question.toLowerCase());
+  const rect=/rectangle|आयत/.test(t+" "+question.toLowerCase());
+  const square=/square|वर्ग/.test(t+" "+question.toLowerCase());
+  if(circle){
+   const r=question.match(/(?:radius|त्रिज्या|r)\s*(?:=|is|है|की)?\s*(\d+(?:\.\d+)?)/i)?.[1];
+   if(r){const R=+r,A=Math.PI*R*R,C=2*Math.PI*R;return {title:hi?"वृत्त का विस्तृत हल":"Circle: complete working",steps:[
+    (hi?"त्रिज्या (r) = ":"Radius (r) = ")+R,
+    (hi?"क्षेत्रफल का सूत्र = πr²":"Area formula = πr²"),
+    "Area = π × "+R+" × "+R+" = "+fmt(A),
+    (hi?"परिधि का सूत्र = 2πr":"Circumference formula = 2πr"),
+    "Circumference = 2 × π × "+R+" = "+fmt(C)
+   ],diagram:"       .----.\n    .'   r  '.\n   /----•-----\\\nArea = πr² = "+fmt(A)}}
+  }
+  if(rect||square){
+   const l=question.match(/(?:length|लंबाई|लम्बाई)\D{0,10}(\d+(?:\.\d+)?)/i)?.[1]|| (square?question.match(/side\D{0,10}(\d+(?:\.\d+)?)/i)?.[1]:null);
+   const b=square?l:question.match(/(?:breadth|width|चौड़ाई)\D{0,10}(\d+(?:\.\d+)?)/i)?.[1];
+   if(l&&b){const L=+l,B=+b,A=L*B,P=2*(L+B);return {title:hi?"आयत/वर्ग का विस्तृत हल":"Rectangle / square: complete working",steps:[
+    (hi?"लंबाई = ":"Length = ")+L,(hi?"चौड़ाई = ":"Breadth = ")+B,
+    (hi?"क्षेत्रफल = लंबाई × चौड़ाई":"Area = Length × Breadth"),
+    L+" × "+B+" = "+fmt(A),
+    (hi?"परिमाप = 2 × (लंबाई + चौड़ाई)":"Perimeter = 2 × (Length + Breadth)"),
+    "2 × ("+L+" + "+B+") = "+fmt(P)
+   ],diagram:"      "+L+"\n  ┌─────────┐\n"+B+" │         │ "+B+"\n  └─────────┘\n      "+L}}
+  }
+  if(triangle){
+   const base=question.match(/(?:base|आधार)\D{0,10}(\d+(?:\.\d+)?)/i)?.[1],height=question.match(/(?:height|ऊँचाई|लंब)\D{0,10}(\d+(?:\.\d+)?)/i)?.[1];
+   if(base&&height){const B=+base,H=+height,A=B*H/2;return {title:hi?"त्रिभुज का विस्तृत हल":"Triangle: complete working",steps:[
+    (hi?"आधार = ":"Base = ")+B,(hi?"ऊँचाई = ":"Height = ")+H,
+    (hi?"सूत्र: क्षेत्रफल = ½ × आधार × ऊँचाई":"Formula: Area = ½ × Base × Height"),
+    "Area = ½ × "+B+" × "+H,
+    "Area = "+fmt(B*H)+" ÷ 2 = "+fmt(A)
+   ],diagram:"       /\\\n      /  \\\n     / |  \\\n    /  | "+H+"\n   /___|___\\\n      "+B}}
+  }
+ }
+
  if(/ratio|अनुपात|गुणोत्तर/.test(t+" "+question.toLowerCase())){
   const m=question.match(/(\d+)\s*:\s*(\d+)[^\d]{1,35}(\d+(?:\.\d+)?)/);
   if(m){const a=+m[1],b=+m[2],total=+m[3],unit=total/(a+b);return {title:hi?"अनुपात का पूरा हल":"Ratio: complete working",steps:[
