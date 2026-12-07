@@ -48,6 +48,9 @@ main{max-width:850px!important;gap:12px!important}
 .panel{background:#071326!important;border-color:#168cff!important}
 .progress div{background:#168cff!important}
 @media(max-width:600px){.brandbar{padding:7px 4px}.subjecttag{font-size:12px;padding:7px 9px}.paper{padding:14px 10px!important}.paper .step h4{font-size:14px!important}}
+
+/* Render stored calculations as notebook-style lines, without artificial numbered labels */
+.paper .equation-line{background:transparent!important;border:0!important;border-bottom:1px solid #ffffff20!important;border-radius:0!important;border-left:0!important;text-align:center!important;font-family:Georgia,serif!important;font-size:clamp(17px,4.2vw,22px)!important;line-height:1.9!important;padding:8px 4px!important;margin:3px 0!important;color:#f8faff!important}
 </style></head><body><main>
 <div class="brandbar"><div><div class="brandname">🎓 EXAM<span>ORA</span></div><div class="brandtag">Practice • Prepare • Excel</div></div><div class="subjecttag">▦ Mathematics / Reasoning</div></div>
 <div class="panel"><div class="head"><b id="counter">Question</b><b id="testName">EXAMORA • SOLUTION</b></div><div class="progress"><div id="bar"></div></div></div>
@@ -231,13 +234,14 @@ async function render(){
  q.opts.forEach((v,j)=>{html+='<div class="option '+(j===q.correct?'correct ':'')+(chosen===j&&j!==q.correct?'wrong':'')+'"><span class="mark">'+(j===q.correct?'✓':chosen===j?'✗':'')+'</span><span>'+String.fromCharCode(65+j)+'. '+esc(v)+'</span></div>'});
  html+='<p class="muted">'+(chosen===undefined?labels.not:(hi?'तुमचे उत्तर: ':'Your answer: ')+String.fromCharCode(65+chosen))+' • '+labels.correct+': '+esc(correctText)+'</p>';area.innerHTML=html;
  const formula=topicRule(topic),diagram=makeDiagram(topic,q),detailed=await detailedTopicSteps(topic,q,raw);
- const parts=raw.split(/;\\s*|\\n+|(?<=[.!?])\\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);
+ const normalizedRaw=raw.replace(/\\\\n/g,"\n").replace(/\\n/g,"\n").replace(/\\\\t/g," ").replace(/\\t/g," ");
+ const parts=normalizedRaw.split(/;\\s*|\\n+/).map(x=>x.trim()).filter(x=>x&&!/^(DETAILED MATHEMATICAL SOLUTION|QUESTION|TOPIC|FORMULA AND STEP-BY-STEP WORKING|FINAL ANSWER)$/i.test(x));
  let sol='<h3>'+esc(labels.title)+'</h3><section class="paper">';
  sol+='<div class="step"><h4>1. '+esc(labels.given)+'</h4><div class="worked-line">'+esc(q.question)+'</div><p class="step-note">'+esc(hi?'प्रश्नातील दिलेली माहिती आणि नेमके काय शोधायचे आहे ते आधी ओळखा.':'First identify the given information and exactly what the question asks you to find.')+'</p></div>';
  sol+='<div class="step"><h4>2. '+esc(labels.rule)+'</h4><div class="formula">'+esc(formula)+'</div><p class="step-note">'+esc(hi?'हा नियम या प्रश्नाला का लागू होतो ते दिलेल्या माहितीशी जोडून पाहा.':'Match the rule to the information given in this question before calculating.')+'</p></div>';
  sol+='<div class="step"><h4>3. '+esc(labels.work)+'</h4>';
  if(detailed){sol+='<p><b>'+esc(detailed.title)+'</b></p>';detailed.steps.forEach((s,i)=>{sol+='<div class="worked-line"><b>'+(hi?'पायरी ':'Step ')+(i+1)+':</b> '+esc(s)+'</div>'})}
- if(parts.length){parts.forEach((p,i)=>{sol+='<div class="worked-line"><b>'+(hi?'सोडवणूक ':'Working ')+(i+1)+':</b> '+esc(p)+'</div>'})}
+ if(parts.length){parts.forEach((p)=>{sol+='<div class="worked-line equation-line">'+esc(p)+'</div>'})}
  if(!parts.length&&!detailed)sol+='<div class="worked-line">'+esc(hi?'या प्रश्नासाठी स्वतंत्र गणना उपलब्ध नाही. योग्य उत्तराचा अंदाज न बांधता प्रश्नसंचातील मूळ स्पष्टीकरण तपासणे आवश्यक आहे.':'The stored question data does not contain enough working to show a reliable calculation. The original explanation needs to be added for this question.')+'</div>';
  sol+='<p class="step-note">'+esc(hi?'प्रत्येक गणना आधीच्या टप्प्यातून आली आहे का ते तपासा.':'Check that every calculation follows from the previous step.')+'</p></div>';
  sol+='</section><section class="paper"><div class="step"><h4>4. '+esc(labels.diagram)+'</h4><div class="diagram">'+esc(detailed?.diagram||diagram)+'</div></div>';
