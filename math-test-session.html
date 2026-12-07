@@ -338,20 +338,32 @@ window.addEventListener("keydown",e=>{
  if(!submitted&&(e.key==="Escape"||e.key==="Backspace")){e.preventDefault();showBackConfirm();}
 });
 }
-document.getElementById("submit").onclick=()=>{
+document.getElementById("submit").onclick=async()=>{
  if(submitted)return;
  recordQuestionTime();questionTimes[idx]=(questionTimes[idx]||0);submitted=true;clearInterval(timerHandle);
+ const submitButton=document.getElementById("submit");
+ submitButton.disabled=true;
+ submitButton.textContent=language==="hi"?"कृपया प्रतीक्षा करें...":"Saving result...";
  const correct=qs.reduce((s,q,i)=>s+(answers[i]===q.correct?1:0),0);
  const wrong=Object.keys(answers).length-correct;
  const unattempted=20-Object.keys(answers).length;
  const score=Math.round((correct*2-wrong*0.25)*100)/100;
- const resultData={exam:"Mathematics",topic,testNo:currentTestNo,language,score,correct,wrong,unattempted,total:40,questions:qs,answers,questionTimes};
+ let savedQuestions=qs.map(q=>({...q,opts:[...q.opts]}));
+ if(language==="hi"){
+   try{
+     savedQuestions=await Promise.all(qs.map(async q=>({...q,question:await localize(q.question),opts:await Promise.all(q.opts.map(localize)),solution:await localize(q.solution)})));
+   }catch(e){
+     alert("Hindi content could not be saved. Please check your internet connection and submit again.");
+     submitted=false;submitButton.disabled=false;submitButton.textContent="Submit Test";return;
+   }
+ }
+ const resultData={exam:"Mathematics",topic,testNo:currentTestNo,language,score,correct,wrong,unattempted,total:40,questions:savedQuestions,answers,questionTimes};
  savedResults[currentTestNo]=resultData;
  try{
    localStorage.setItem(resultKey,JSON.stringify(savedResults));
    localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
-   sessionStorage.setItem("examora_latest_result",JSON.stringify(resultData));localStorage.setItem("examora_latest_result",JSON.stringify(resultData));
- }catch(e){alert("Result save failed: "+e.message);submitted=false;return;}
+   sessionStorage.setItem("examora_latest_result",JSON.stringify(resultData));
+ }catch(e){alert("Result save failed: "+e.message);submitted=false;submitButton.disabled=false;return;}
  window.location.replace(new URL("./test-result.html?submitted=1",document.baseURI).href);
 };
 </script></body></html>
