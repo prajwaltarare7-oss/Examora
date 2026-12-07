@@ -154,6 +154,27 @@ function makeDiagram(t,q){
 async function detailedTopicSteps(topic,q,raw){
  const t=String(topic||"").toLowerCase(), question=String(q.question||""), solution=String(raw||"");
  const letterPos=s=>s.toUpperCase().charCodeAt(0)-64;
+ // Mathematics: derive exact working for common algebraic expressions from the given values.
+ if(/\\bn\\s*\\^?2\\s*[-−]\\s*n\\b|n²\\s*[-−]\\s*n/i.test(question)){
+  const m=question.match(/n\\s*=\\s*(\\d+)/i);
+  if(m){
+   const n=Number(m[1]),square=n*n,answer=n*(n-1);
+   return {title:hi?"बीजगणित का चरण-दर-चरण हल":"Algebra: step-by-step solution",steps:[
+    (hi?"दिया है: ":"Given: ")+"n = "+n,
+    (hi?"ज्ञात करना है: ":"To find: ")+"n² − n",
+    (hi?"सूत्र / सर्वसमिका: ":"Identity: ")+"n² − n = n(n − 1)",
+    (hi?"मान रखने पर: ":"Substitute n = "+n+": ")+"n² − n = "+n+"² − "+n,
+    (hi?"घात निकालें: ":"Evaluate the square: ")+n+" × "+n+" − "+n+" = "+square+" − "+n,
+    (hi?"घटाएँ: ":"Subtract: ")+square+" − "+n+" = "+answer,
+    (hi?"अतः अंतिम उत्तर: ":"Therefore, the final answer is: ")+answer
+   ],diagram:n+" × ("+n+" − 1)  =  "+n+" × "+(n-1)+"  =  "+answer};
+  }
+ }
+ if(/\\bx\\s*\\^?2\\s*[-−]\\s*x\\b|x²\\s*[-−]\\s*x/i.test(question)){
+  const m=question.match(/x\\s*=\\s*(\\d+)/i);
+  if(m){const x=Number(m[1]),sq=x*x,ans=x*(x-1);return {title:hi?"बीजगणित का हल":"Algebraic solution",steps:[(hi?"दिया है: x = ":"Given: x = ")+x,"x² − x = x(x − 1)","= "+x+"² − "+x,"= "+sq+" − "+x,"= "+ans],diagram:x+" × ("+x+" − 1) = "+ans};}
+ }
+
  const alpha=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
  if(/alphabet|coding|decoding/.test(t)){
   const seqMatch=question.match(/(?:series|sequence|letter)\s*[:\-]?\s*([A-Z](?:\s*,\s*[A-Z]){2,})/i)||question.match(/:\s*([A-Z](?:\s*,\s*[A-Z]){2,})/i);
