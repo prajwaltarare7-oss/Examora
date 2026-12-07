@@ -469,7 +469,6 @@ async function detailedTopicSteps(topic,q,raw){
 }
 
 async function render(){
- if(hi){area.style.visibility="hidden";box.style.visibility="hidden";}
  const q=data.questions[index],chosen=data.answers?.[index],correctText=String.fromCharCode(65+q.correct)+". "+q.opts[q.correct],topic=String(data.topic||""),raw=String(q.solution||"");
  document.getElementById("counter").textContent=(hi?"प्रश्न ":"QUESTION ")+(index+1)+" / "+data.questions.length;document.getElementById("bar").style.width=((index+1)/data.questions.length*100)+"%";
  area.innerHTML="";const spent=Number(data.questionTimes?.[index]||0),secs=Math.floor(spent/1000);let html='<div class="time">'+esc(labels.time)+': '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,"0")+'</div><h2>'+esc(q.question)+'</h2>';
@@ -488,8 +487,7 @@ async function render(){
  if(detailed?.diagram && !/GIVEN DATA|SELECT RULE|FORMULA|→.*→/.test(detailed.diagram)){sol+='<div class="notebook-heading">'+esc(hi?'आकृति':'Diagram')+'</div><div class="diagram">'+esc(detailed.diagram)+'</div>'}
  sol+='<div class="notebook-heading">'+esc(hi?'अंतिम उत्तर':'Final answer')+'</div><div class="final-answer">'+esc(correctText)+'</div></section>';
  box.innerHTML=sol;
- if(hi){try{await translateSolutionTree(box);}catch(e){box.innerHTML='<section class="paper"><h3>हिंदी समाधान लोड नहीं हो पाया</h3><p>कृपया इंटरनेट कनेक्शन जाँचें और समाधान पेज फिर से खोलें।</p></section>';}}
- area.style.visibility="visible";box.style.visibility="visible";
+ if(hi){translateSolutionTree(box).catch(()=>{const note=document.createElement("p");note.className="hint";note.textContent="कुछ अतिरिक्त व्याख्या का अनुवाद उपलब्ध नहीं हो पाया।";box.appendChild(note);});}
  document.getElementById("prev").textContent="Previous";document.getElementById("next").textContent="Next";document.getElementById("back").textContent="Back to Result";
  document.getElementById("prev").disabled=index===0;document.getElementById("next").disabled=index===data.questions.length-1;
 }
