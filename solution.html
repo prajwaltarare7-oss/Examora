@@ -393,7 +393,68 @@ function detailedTopicStepsExpanded(topic,q,raw){
   add("Use the remaining horizontal and vertical displacement to determine the final direction; use Pythagoras only if shortest distance is asked.","उरलेल्या आडव्या व उभ्या विस्थापनातून अंतिम दिशा ठरवा; किमान अंतर विचारल्यासच पायथागोरस वापरा.");
   return done(hi?"दिशा ज्ञानाचे स्पष्टीकरण":"Direction-sense reasoning","N ↑\nW ← + → E\nS ↓");
  }
- // Expand a verified one-line equation chain into individual notebook steps.
+  // More topic-specific worked methods; only calculate when the question structure is recognized.
+ if(topicHas(/hcf|gcd|महत्तम|मसावि/) && nums.length>=2){
+  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a), vals=nums.slice(0,2).map(Math.abs), g=gcd(vals[0],vals[1]), l=vals[0]/g*vals[1];
+  add("Given numbers: "+vals.join(" and ")+".","दिलेल्या संख्या: "+vals.join(" आणि ")+"।");
+  add("Use Euclid's algorithm: divide the larger number by the smaller and continue with divisor and remainder.","युक्लिड पद्धत: मोठ्या संख्येला लहान संख्येने भागा; नंतर भाजक आणि बाकी घेऊन प्रक्रिया पुढे चालू ठेवा.");
+  let a=vals[0],b=vals[1],trace=[];while(b){trace.push(a+" = "+Math.floor(a/b)+" × "+b+" + "+(a%b));[a,b]=[b,a%b];}
+  add("Division steps: "+trace.join("; ")+".","भागाकाराच्या पायऱ्या: "+trace.join("; ")+"।");
+  add("HCF = "+g+".","मसावि = "+g+"।");
+  if(/lcm|लसावि|लघुत्तम/.test(t)){add("LCM × HCF = first number × second number.","लसावि × मसावि = पहिली संख्या × दुसरी संख्या।");add("LCM = ("+vals[0]+" × "+vals[1]+") ÷ "+g+" = "+l+".","लसावि = ("+vals[0]+" × "+vals[1]+") ÷ "+g+" = "+l+"।");}
+  return done(hi?"मसावि आणि लसाविचे पायरीवार समाधान":"HCF and LCM worked solution");
+ }
+ if(topicHas(/linear equation|equation|बीजगणित|समीकरण/) && /[a-z]\s*[+\-−=]/i.test(question)){
+  const m=question.match(/([+-]?\d*)\s*x\s*([+-]\s*\d+)?\s*=\s*([+-]?\d+)/i);
+  if(m){
+   const coef=m[1]===""||m[1]==="+"?1:m[1]==="-"?-1:Number(m[1]),constant=m[2]?Number(m[2].replace(/\s/g,"")):0,rhs=Number(m[3]),x=(rhs-constant)/coef;
+   add("Start with: "+coef+"x "+(constant<0?"− "+Math.abs(constant):"+ "+constant)+" = "+rhs+".","सुरुवात: "+coef+"x "+(constant<0?"− "+Math.abs(constant):"+ "+constant)+" = "+rhs+"।");
+   add("Move the constant to the right side: "+coef+"x = "+rhs+" − ("+constant+") = "+(rhs-constant)+".","स्थिर पद उजवीकडे न्या: "+coef+"x = "+rhs+" − ("+constant+") = "+(rhs-constant)+"।");
+   add("Divide both sides by "+coef+": x = "+(rhs-constant)+" ÷ "+coef+" = "+clean(x)+".","दोन्ही बाजूंना "+coef+" ने भागा: x = "+(rhs-constant)+" ÷ "+coef+" = "+clean(x)+"।");
+   add("Check: "+coef+" × "+clean(x)+(constant<0?" − "+Math.abs(constant):" + "+constant)+" = "+rhs+".","तपासा: "+coef+" × "+clean(x)+(constant<0?" − "+Math.abs(constant):" + "+constant)+" = "+rhs+"।");
+   return done(hi?"रेषीय समीकरणाचे पायरीवार समाधान":"Linear equation worked solution");
+  }
+ }
+ if(topicHas(/fraction|भिन्न|अपूर्णांक/) && nums.length>=2 && /[+\-−×÷/]/.test(question)){
+  const a=nums[0],b=nums[1],c=nums[2],d=nums[3];
+  if(/add|sum|जोड़|बेरीज|योग/.test(t+" "+question.toLowerCase())&&nums.length>=4&&b&&d){
+   const den=b*d,n1=a*d,n2=c*b,n=n1+n2,g=(x,y)=>y?g(y,x%y):Math.abs(x),div=g(n,den);
+   add("Given: "+a+"/"+b+" + "+c+"/"+d+".","दिलेलं: "+a+"/"+b+" + "+c+"/"+d+"।");
+   add("LCM of denominators "+b+" and "+d+" is "+den+".","छेद "+b+" आणि "+d+" यांचा लसावि "+den+" आहे.");
+   add("Convert to like denominators: "+n1+"/"+den+" + "+n2+"/"+den+".","समान छेद करा: "+n1+"/"+den+" + "+n2+"/"+den+"।");
+   add("Add numerators: ("+n1+" + "+n2+")/"+den+" = "+n+"/"+den+".","अंशांची बेरीज: ("+n1+" + "+n2+")/"+den+" = "+n+"/"+den+"।");
+   add("Simplify by "+div+": "+(n/div)+"/"+(den/div)+".","छेद-अंश "+div+" ने भागून सोपे करा: "+(n/div)+"/"+(den/div)+"।");
+   return done(hi?"अपूर्णांकांची बेरीज":"Adding fractions step by step");
+  }
+ }
+ if(topicHas(/time and work|work and time|काम आणि वेळ|कार्य और समय/) && nums.length>=2 && /work|काम|कार्य/i.test(question)){
+  const a=nums[0],b=nums[1];
+  if(a>0&&b>0){
+   const total=a*b/(a+b),rate=1/a+1/b;
+   add("A completes the work in "+a+" days; B completes it in "+b+" days.","A काम "+a+" दिवसांत आणि B काम "+b+" दिवसांत पूर्ण करतो.");
+   add("A's one-day work = 1/"+a+".","A चे एका दिवसाचे काम = 1/"+a+"।");
+   add("B's one-day work = 1/"+b+".","B चे एका दिवसाचे काम = 1/"+b+"।");
+   add("Together, one-day work = 1/"+a+" + 1/"+b+" = "+clean(rate)+".","दोघांचे एका दिवसाचे काम = 1/"+a+" + 1/"+b+" = "+clean(rate)+"।");
+   add("Time together = 1 ÷ ("+clean(rate)+") = "+clean(total)+" days.","दोघांनी मिळून लागणारा वेळ = 1 ÷ ("+clean(rate)+") = "+clean(total)+" दिवस.");
+   return done(hi?"काम आणि वेळेचे पायरीवार समाधान":"Time-and-work worked solution");
+  }
+ }
+ if(topicHas(/perimeter|area|rectangle|आयत|क्षेत्रफळ|परिमिती/) && nums.length>=2){
+  const l=nums[0],w=nums[1];
+  if(/area|क्षेत्रफळ/.test(t+" "+question.toLowerCase())){
+   add("Length = "+l+", Breadth = "+w+".","लांबी = "+l+", रुंदी = "+w+"।");
+   add("Formula: Area of rectangle = length × breadth.","सूत्र: आयताचे क्षेत्रफळ = लांबी × रुंदी।");
+   add("Substitute: Area = "+l+" × "+w+" = "+clean(l*w)+" square units.","किंमती बसवा: क्षेत्रफळ = "+l+" × "+w+" = "+clean(l*w)+" चौरस एकक.");
+   return done(hi?"आयताचे क्षेत्रफळ":"Rectangle area solution");
+  }
+  if(/perimeter|परिमिती/.test(t+" "+question.toLowerCase())){
+   add("Length = "+l+", Breadth = "+w+".","लांबी = "+l+", रुंदी = "+w+"।");
+   add("Formula: Perimeter = 2 × (length + breadth).","सूत्र: परिमिती = 2 × (लांबी + रुंदी)।");
+   add("Substitute: 2 × ("+l+" + "+w+") = 2 × "+(l+w)+" = "+(2*(l+w))+".","किंमती बसवा: 2 × ("+l+" + "+w+") = 2 × "+(l+w)+" = "+(2*(l+w))+"।");
+   return done(hi?"आयताची परिमिती":"Rectangle perimeter solution");
+  }
+ }
+// Expand a verified one-line equation chain into individual notebook steps.
  if(source){
   const chunks=source.split(/;\s*|\n+/).map(x=>x.trim()).filter(Boolean);
   for(const chunk of chunks){
