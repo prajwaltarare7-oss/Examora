@@ -314,9 +314,9 @@ function detailedTopicStepsExpanded(topic,q,raw){
   add("Identify the observations: "+nums.join(", ")+".","निरीक्षणातील संख्या ओळखा: "+nums.join(", ")+"।");
   add("Formula: Average = Sum of observations ÷ Number of observations.","सूत्र: सरासरी = सर्व संख्यांची बेरीज ÷ संख्यांची संख्या।");
   add("Substitute: Average = ("+nums.join(" + ")+") ÷ "+count+".","किंमती बसवा: सरासरी = ("+nums.join(" + ")+") ÷ "+count+"।");
-  add("Sum = "+clean(total)+", so Average = "+clean(total)+" ÷ "+count+" = "+clean(avg)+".","बेरीज = "+clean(total), "बेरीज = "+clean(total));
+  add("Sum = "+clean(total)+", so Average = "+clean(total)+" ÷ "+count+" = "+clean(avg)+".","बेरीज = "+clean(total)+", म्हणून सरासरी = "+clean(total)+" ÷ "+count+" = "+clean(avg)+"।");
   add("Final answer: "+clean(avg)+".","अंतिम उत्तर: "+clean(avg)+"।");
-  return done("Complete average solution");
+  return done(hi?"सरासरीचे संपूर्ण स्पष्टीकरण":"Complete average solution");
  }
  if(topicHas(/profit|loss|नफा|तोटा|लाभ|हानि/) && currency.length>=2){
   const cp=currency[0],sp=currency[1],gain=sp>=cp,delta=Math.abs(sp-cp),rate=delta/cp*100;
@@ -325,7 +325,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
   add((gain?"Profit":"Loss")+" = "+(gain?"SP − CP":"CP − SP")+" = "+money(delta)+".",(gain?"नफा":"तोटा")+" = "+(gain?"SP − CP":"CP − SP")+" = "+money(delta)+"।");
   add((gain?"Profit":"Loss")+" % = ("+money(delta)+" ÷ "+money(cp)+") × 100 = "+clean(rate)+"%.",(gain?"नफा":"तोटा")+" % = ("+money(delta)+" ÷ "+money(cp)+") × 100 = "+clean(rate)+"%।");
   add("Final answer: "+clean(rate)+"% "+(gain?"profit.":"loss."),"अंतिम उत्तर: "+clean(rate)+"% "+(gain?"नफा.":"तोटा.") );
-  return done("Complete profit and loss solution");
+  return done(hi?"नफा-तोट्याचे संपूर्ण स्पष्टीकरण":"Complete profit and loss solution");
  }
  if(topicHas(/simple interest|interest|व्याज/) && currency.length && pct && nums.length>=2){
   const p=currency[0],rate=Number(pct[1]),time=nums.find(n=>n!==p&&n!==rate&&n>0);
@@ -336,7 +336,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
    add("Substitute: SI = ("+p+" × "+rate+" × "+time+") ÷ 100.","किंमती बसवा: SI = ("+p+" × "+rate+" × "+time+") ÷ 100।");
    add("Multiply: "+clean(p*rate*time)+" ÷ 100 = "+money(si)+".","गुणाकार: "+clean(p*rate*time)+" ÷ 100 = "+money(si)+"।");
    add("Amount = Principal + Interest = "+money(p)+" + "+money(si)+" = "+money(p+si)+".","एकूण रक्कम = मुद्दल + व्याज = "+money(p)+" + "+money(si)+" = "+money(p+si)+"।");
-   return done("Complete simple-interest solution");
+   return done(hi?"साध्या व्याजाचे संपूर्ण स्पष्टीकरण":"Complete simple-interest solution");
   }
  }
  if(topicHas(/time and distance|speed|train|boat|वेग|अंतर|दूरी/) && nums.length>=2){
@@ -346,7 +346,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
   add("Substitute: Distance = "+speed+" × "+time+".","किंमती बसवा: अंतर = "+speed+" × "+time+"।");
   add("Calculate: Distance = "+clean(distance)+".","गणना: अंतर = "+clean(distance)+"।");
   add("Check that speed and time units are compatible before accepting the unit.","उत्तराची एकके योग्य आहेत का ते तपासा.");
-  return done("Complete speed, time and distance solution");
+  return done(hi?"वेग, वेळ आणि अंतराचे संपूर्ण स्पष्टीकरण":"Complete speed, time and distance solution");
  }
  if(topicHas(/percentage|percent|टक्के|प्रतिशत/) && pct && nums.length>=2){
   const p=Number(pct[1]),base=nums.find(n=>n!==p),ans=base*p/100;
@@ -354,7 +354,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
   add("Formula: Percentage value = (Rate × Base) ÷ 100.","सूत्र: टक्केवारीचे मूल्य = (दर × मूळ संख्या) ÷ 100।");
   add("Substitute: ("+p+" × "+base+") ÷ 100.","किंमती बसवा: ("+p+" × "+base+") ÷ 100।");
   add("Multiply: "+clean(p*base)+" ÷ 100 = "+clean(ans)+".","गुणाकार: "+clean(p*base)+" ÷ 100 = "+clean(ans)+"।");
-  return done("Complete percentage calculation");
+  return done(hi?"टक्केवारीचे संपूर्ण स्पष्टीकरण":"Complete percentage calculation");
  }
  if(topicHas(/ratio|proportion|अनुपात|प्रमाण/) && nums.length>=3){
   const a=nums[0],b=nums[1],total=nums[2],unit=total/(a+b);
@@ -362,7 +362,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
   add("Total parts = "+a+" + "+b+" = "+(a+b)+".","एकूण भाग = "+a+" + "+b+" = "+(a+b)+"।");
   add("Value of one part = "+clean(total)+" ÷ "+(a+b)+" = "+clean(unit)+".","एका भागाचे मूल्य = "+clean(total)+" ÷ "+(a+b)+" = "+clean(unit)+"।");
   add("Shares = "+a+" × "+clean(unit)+" = "+clean(a*unit)+" and "+b+" × "+clean(unit)+" = "+clean(b*unit)+".","वाटे = "+a+" × "+clean(unit)+" = "+clean(a*unit)+" आणि "+b+" × "+clean(unit)+" = "+clean(b*unit)+"।");
-  return done("Complete ratio and proportion solution");
+  return done(hi?"गुणोत्तराचे संपूर्ण स्पष्टीकरण":"Complete ratio and proportion solution");
  }
  if(topicHas(/series|sequence|number series|संख्या श्रृंखला/) && nums.length>=3){
   const diffs=nums.slice(1).map((v,i)=>v-nums[i]), second=diffs.slice(1).map((v,i)=>v-diffs[i]);
@@ -375,7 +375,7 @@ function detailedTopicStepsExpanded(topic,q,raw){
    return done("Complete arithmetic-series solution",nums.join(" → ")+" → "+next);
   }
   add("Second differences: "+second.join(", ")+".","दुसरे फरक: "+second.join(", ")+"।");
-  return done("Number-series analysis",nums.join(" → "));
+  return done(hi?"संख्या मालिकेचे विश्लेषण":"Number-series analysis",nums.join(" → "));
  }
  // Reasoning solutions: expose the exact rule used instead of only a generic hint.
  if(topicHas(/alphabet series|letter series|अक्षर श्रृंखला/) && /[A-Z].*[A-Z]/i.test(question)){
@@ -384,14 +384,14 @@ function detailedTopicStepsExpanded(topic,q,raw){
   add("Convert letters into positions using A=1, B=2, …, Z=26.","A=1, B=2, …, Z=26 या नियमानुसार अक्षरांचे क्रमांक काढा.");
   add("Letter positions found: "+pos.join(", ")+".","अक्षरांचे क्रमांक: "+pos.join(", ")+"।");
   add("Compare consecutive position changes to identify the repeating shift.","पुढील अक्षराचा नियम शोधण्यासाठी क्रमांकांमधील फरक तुलना करा.");
-  return done("Alphabet-series reasoning");
+  return done(hi?"अक्षर मालिकेचे तर्कशुद्ध स्पष्टीकरण":"Alphabet-series reasoning");
  }
  if(topicHas(/direction|दिशा/) && /north|south|east|west|उत्तर|दक्षिण|पूर्व|पश्चिम/i.test(question)){
   add("Draw a reference compass: North ↑, South ↓, East →, West ←.","दिशादर्शक काढा: उत्तर ↑, दक्षिण ↓, पूर्व →, पश्चिम ←.");
   add("Read every movement in the order given and record each turn before calculating.","प्रश्नातील हालचाली त्याच क्रमाने नोंदवा आणि प्रत्येक वळण दाखवा.");
   add("Combine opposite movements on the same axis; do not combine north/south with east/west.","एकाच अक्षावरील विरुद्ध हालचाली वजा करा; उत्तर-दक्षिण आणि पूर्व-पश्चिम एकत्र करू नका.");
   add("Use the remaining horizontal and vertical displacement to determine the final direction; use Pythagoras only if shortest distance is asked.","उरलेल्या आडव्या व उभ्या विस्थापनातून अंतिम दिशा ठरवा; किमान अंतर विचारल्यासच पायथागोरस वापरा.");
-  return done("Direction-sense reasoning","N ↑\nW ← + → E\nS ↓");
+  return done(hi?"दिशा ज्ञानाचे स्पष्टीकरण":"Direction-sense reasoning","N ↑\nW ← + → E\nS ↓");
  }
  // Expand a verified one-line equation chain into individual notebook steps.
  if(source){
