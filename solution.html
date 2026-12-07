@@ -235,15 +235,18 @@ async function detailedTopicSteps(topic,q,raw){
   ],diagram:"A: 1/"+a+" work/day\nB: 1/"+b+" work/day\nTogether: "+fmt(rate)+" work/day"}}
  }
 
- if(/hcf|gcd|greatest common divisor|highest common factor|म\.सा\.वि|महत्तम समापवर्तक/.test(t+" "+question.toLowerCase())){
-  const m=question.match(/(?:of|find|for|का|की|के|है)?\s*(-?\d+)\s*(?:and|,|&|तथा|और)\s*(-?\d+)/i);
-  if(m){const a=Math.abs(+m[1]),b=Math.abs(+m[2]);let x=a,y=b;while(y){const r=x%y;x=y;y=r;}return {title:hi?"महत्तम समापवर्तक का हल":"HCF / GCD: complete working",steps:[
-   (hi?"दी गई संख्याएँ: ":"Given numbers: ")+a+" और "+b,
-   (hi?"यूक्लिड विधि से बड़ी संख्या को छोटी से भाग दें: ":"Use Euclid's algorithm: divide the larger number by the smaller."),
-   a+" = "+b+" × "+Math.floor(a/b)+" + "+(a%b),
-   (hi?"अब भाजक और शेषफल से दोहराएँ, जब तक शेष 0 न हो। ":"Repeat with divisor and remainder until remainder becomes 0."),
-   (hi?"अंतिम शून्येतर शेषफल ही म.सा.वि. है: ":"The last non-zero remainder is the HCF: ")+x
-  ],diagram:a+" ÷ "+b+" → remainder "+(a%b)+"\nContinue Euclid's algorithm → HCF "+x}}
+ if(/hcf|gcd|greatest common divisor|highest common factor|म\\.सा\\.वि|महत्तम समापवर्तक/.test(t+" "+question.toLowerCase())){
+  const m=question.match(/(?:of|find|for|का|की|के|है)?\\s*(-?\\d+)\\s*(?:and|,|&|तथा|और)\\s*(-?\\d+)/i);
+  if(m){
+   const a=Math.abs(+m[1]),b=Math.abs(+m[2]);let x=a,y=b,trace=[];
+   while(y!==0){const quotient=Math.floor(x/y),remainder=x%y;trace.push(x+" = "+y+" × "+quotient+" + "+remainder);x=y;y=remainder;}
+   return {title:hi?"महत्तम समापवर्तक का हल":"HCF / GCD: complete working",steps:[
+    (hi?"दी गई संख्याएँ: ":"Given numbers: ")+a+" और "+b,
+    (hi?"यूक्लिड विभाजन विधि लगाएँ:":"Apply Euclid's division algorithm:"),
+    ...trace,
+    (hi?"अंतिम शेष 0 है। उससे पहले का भाजक ही म.सा.वि. है: ":"The remainder is now 0. The previous divisor is the HCF: ")+x
+   ],diagram:trace.join("\\n")+"\\nHCF = "+x};
+  }
  }
  if(/lcm|least common multiple|ल\.सा\.वि|लघुत्तम समापवर्त्य/.test(t+" "+question.toLowerCase())){
   const m=question.match(/(-?\d+)\s*(?:and|,|&|तथा|और)\s*(-?\d+)/i);
