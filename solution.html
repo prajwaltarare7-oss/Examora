@@ -451,7 +451,7 @@ async function render(){
  html+='<p class="muted">'+(chosen===undefined?labels.not:(hi?'तुमचे उत्तर: ':'Your answer: ')+String.fromCharCode(65+chosen))+' • '+labels.correct+': '+esc(correctText)+'</p>';area.innerHTML=html;
  const formula=topicRule(topic,q,raw),diagram=makeDiagram(topic,q),detailed=await detailedTopicSteps(topic,q,raw);
  const normalizedRaw=raw.replace(/\\\\n/g,"\n").replace(/\\n/g,"\n").replace(/\\\\t/g," ").replace(/\\t/g," ");
- const parts=normalizedRaw.split(/;\\s*|\\n+/).map(x=>x.trim()).filter(x=>x&&!/^(DETAILED MATHEMATICAL SOLUTION|QUESTION|TOPIC|FORMULA AND STEP-BY-STEP WORKING|FINAL ANSWER)$/i.test(x));
+ const parts=normalizedRaw.split(/;\s*|\n+/).map(x=>x.trim()).filter(x=>x&&!/^(DETAILED MATHEMATICAL SOLUTION|QUESTION|TOPIC|FORMULA AND STEP-BY-STEP WORKING|FINAL ANSWER)$/i.test(x));
  let sol='<h3>'+esc(labels.title)+'</h3><section class="paper notebook-paper">';
  sol+='<div class="notebook-heading">'+esc(hi?'दिया गया प्रश्न':'Given question')+'</div><div class="worked-line">'+esc(q.question)+'</div>';
  if(formula){sol+='<div class="notebook-heading">'+esc(hi?'सूत्र':'Formula')+'</div><div class="formula">'+esc(formula)+'</div>';}
