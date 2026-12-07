@@ -803,14 +803,14 @@ async function render(){
  sol+='<div class="notebook-heading">'+esc(hi?'दिया गया प्रश्न':'Given question')+'</div><div class="worked-line">'+esc(q.question)+'</div>';
  if(formula){sol+='<div class="notebook-heading">'+esc(hi?'सूत्र':'Formula')+'</div><div class="formula">'+esc(formula)+'</div>';}
  sol+='<div class="notebook-heading">'+esc(hi?'हल':'Working')+'</div>';
- // Prefer the question's own worked explanation: generic topic guidance must never
- // replace a specific solution supplied by the test generator.
- if(parts.length){
-   parts.forEach((p,i)=>{sol+='<div class="worked-line equation-line"><b>'+(hi?'चरण ':'Step ')+(i+1)+': </b>'+esc(p)+'</div>'});
- }else if(detailed){
-   detailed.steps.forEach((s,i)=>{sol+='<div class="worked-line equation-line"><b>'+(hi?'चरण ':'Step ')+(i+1)+': </b>'+esc(s)+'</div>'});
- }else if(detailed?.steps?.length){
-   detailed.steps.forEach((s,i)=>{sol+='<div class="worked-line equation-line"><b>'+(hi?'चरण ':'Step ')+(i+1)+': </b>'+esc(s)+'</div>'});
+ // Combine topic-specific derivation with the generator's exact answer explanation.
+ // This preserves concrete values while adding the missing intermediate reasoning.
+ const worked=[...(detailed?.steps||[])];
+ for(const p of parts){
+   if(!worked.some(s=>String(s).trim().toLowerCase()===p.toLowerCase())) worked.push(p);
+ }
+ if(worked.length){
+   worked.forEach((s,i)=>{sol+='<div class="worked-line equation-line"><b>'+(hi?'चरण ':'Step ')+(i+1)+': </b>'+esc(s)+'</div>'});
  }else{
    sol+='<div class="worked-line">'+esc(hi?'इस प्रश्न की पूरी गणना उपलब्ध नहीं है।':'A complete verified derivation is not available for this question.')+'</div>';
  }
