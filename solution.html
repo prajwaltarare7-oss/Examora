@@ -110,11 +110,11 @@ function topicRule(t,q,raw){
  const low=text.toLowerCase();
  const isHi=hi;
  // Select a rule only when the question itself provides enough evidence.
- if(/\\bn\\s*\\^?2\\s*[-−]\\s*n\\b|n²\\s*[-−]\\s*n/i.test(text)){
+ if(/\bn\s*\^?2\s*[-−]\s*n\b|n²\s*[-−]\s*n/i.test(text)){
   return isHi?"n² − n = n(n − 1)":"n² − n = n(n − 1)";
  }
- if(/\\bx\\s*\\^?2\\s*[-−]\\s*x\\b|x²\\s*[-−]\\s*x/i.test(text))return "x² − x = x(x − 1)";
- if(/\\bpercentage\\b|\\bpercent\\b|%/.test(low))return isHi?"प्रतिशत = (भाग ÷ कुल) × 100":"Percentage = (Part ÷ Whole) × 100";
+ if(/\bx\s*\^?2\s*[-−]\s*x\b|x²\s*[-−]\s*x/i.test(text))return "x² − x = x(x − 1)";
+ if(/\bpercentage\b|\bpercent\b|%/.test(low))return isHi?"प्रतिशत = (भाग ÷ कुल) × 100":"Percentage = (Part ÷ Whole) × 100";
  if(/simple interest|सरल ब्याज|सरळ व्याज/.test(low))return isHi?"साधारण ब्याज = (मूलधन × दर × समय) ÷ 100":"Simple Interest = (Principal × Rate × Time) ÷ 100";
  if(/average|औसत|सरासरी/.test(low))return isHi?"औसत = सभी मानों का योग ÷ मानों की संख्या":"Average = Sum of values ÷ Number of values";
  if(/profit|loss|नफा|तोटा|लाभ|हानि/.test(low))return isHi?"लाभ = विक्रय मूल्य − क्रय मूल्य; हानि = क्रय मूल्य − विक्रय मूल्य":"Profit = Selling Price − Cost Price; Loss = Cost Price − Selling Price";
@@ -122,7 +122,7 @@ function topicRule(t,q,raw){
  if(/ratio|अनुपात|गुणोत्तर/.test(low))return isHi?"कुल भाग = अनुपात के सभी पदों का योग":"Total parts = Sum of ratio terms";
  if(/area|क्षेत्रफल|क्षेत्रफळ/.test(low))return isHi?"आकृति पहचानकर उसी का क्षेत्रफल सूत्र चुनें।":"Identify the shape, then use its area formula.";
  if(/hcf|lcm|म\.सा\.वि|ल\.सा\.वि|महत्तम समापवर्तक|लघुत्तम समापवर्त्य/.test(low))return isHi?"म.सा.वि. = सबसे बड़ा समान विभाजक; ल.सा.वि. = सबसे छोटा समान गुणज":"HCF = greatest common divisor; LCM = least common multiple";
- if(/\\d+\\s*[+−-]\\s*\\d+|\\d+\\s*[×x*]\\s*\\d+/.test(text))return isHi?"संख्याओं पर दी गई गणितीय क्रिया को क्रम से हल करें।":"Apply the indicated arithmetic operation in order.";
+ if(/\d+\s*[+−-]\s*\d+|\d+\s*[×x*]\s*\d+/.test(text))return isHi?"संख्याओं पर दी गई गणितीय क्रिया को क्रम से हल करें।":"Apply the indicated arithmetic operation in order.";
  return "";
 }
 function makeDiagram(t,q){
@@ -155,8 +155,8 @@ async function detailedTopicSteps(topic,q,raw){
  const t=String(topic||"").toLowerCase(), question=String(q.question||""), solution=String(raw||"");
  const letterPos=s=>s.toUpperCase().charCodeAt(0)-64;
  // Mathematics: derive exact working for common algebraic expressions from the given values.
- if(/\\bn\\s*\\^?2\\s*[-−]\\s*n\\b|n²\\s*[-−]\\s*n/i.test(question)){
-  const m=question.match(/n\\s*=\\s*(\\d+)/i);
+ if(/\bn\s*\^?2\s*[-−]\s*n\b|n²\s*[-−]\s*n/i.test(question)){
+  const m=question.match(/n\s*=\s*(\d+)/i);
   if(m){
    const n=Number(m[1]),square=n*n,answer=n*(n-1);
    return {title:hi?"बीजगणित का चरण-दर-चरण हल":"Algebra: step-by-step solution",steps:[
@@ -170,8 +170,8 @@ async function detailedTopicSteps(topic,q,raw){
    ],diagram:n+" × ("+n+" − 1)  =  "+n+" × "+(n-1)+"  =  "+answer};
   }
  }
- if(/\\bx\\s*\\^?2\\s*[-−]\\s*x\\b|x²\\s*[-−]\\s*x/i.test(question)){
-  const m=question.match(/x\\s*=\\s*(\\d+)/i);
+ if(/\bx\s*\^?2\s*[-−]\s*x\b|x²\s*[-−]\s*x/i.test(question)){
+  const m=question.match(/x\s*=\s*(\d+)/i);
   if(m){const x=Number(m[1]),sq=x*x,ans=x*(x-1);return {title:hi?"बीजगणित का हल":"Algebraic solution",steps:[(hi?"दिया है: x = ":"Given: x = ")+x,"x² − x = x(x − 1)","= "+x+"² − "+x,"= "+sq+" − "+x,"= "+ans],diagram:x+" × ("+x+" − 1) = "+ans};}
  }
 
