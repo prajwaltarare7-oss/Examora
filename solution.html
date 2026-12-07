@@ -245,7 +245,7 @@ async function render(){
  if(formula){sol+='<div class="notebook-heading">'+esc(hi?'सूत्र':'Formula')+'</div><div class="formula">'+esc(formula)+'</div>';}
  sol+='<div class="notebook-heading">'+esc(hi?'हल':'Working')+'</div>';
  if(detailed){detailed.steps.forEach(s=>{sol+='<div class="worked-line equation-line">'+esc(s)+'</div>'})}
- if(parts.length){parts.forEach(p=>{sol+='<div class="worked-line equation-line">'+esc(p)+'</div>'})}
+ else if(parts.length){parts.forEach(p=>{sol+='<div class="worked-line equation-line">'+esc(p)+'</div>'})}
  if(!parts.length&&!detailed){sol+='<div class="worked-line">'+esc(hi?'इस प्रश्न की पूरी गणना उपलब्ध नहीं है।':'A complete verified derivation is not available for this question.')+'</div>'}
  if(detailed?.diagram && !/GIVEN DATA|SELECT RULE|FORMULA|→.*→/.test(detailed.diagram)){sol+='<div class="notebook-heading">'+esc(hi?'आकृति':'Diagram')+'</div><div class="diagram">'+esc(detailed.diagram)+'</div>'}
  sol+='<div class="notebook-heading">'+esc(hi?'अंतिम उत्तर':'Final answer')+'</div><div class="final-answer">'+esc(correctText)+'</div></section>';
