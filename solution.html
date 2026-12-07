@@ -109,6 +109,36 @@ function topicRule(t,q,raw){
  const text=String((q&&q.question)||"")+" "+String(raw||"");
  const low=text.toLowerCase();
  const isHi=hi;
+ const topicKey=String(t||"").toLowerCase();
+ const topicFormulas=[
+  [/number system|hcf and lcm/,"HCF: product of common prime factors with minimum powers; LCM: all prime factors with maximum powers."],
+  [/square root and cube root/,"√(a²)=|a|; ∛(a³)=a. For non-perfect powers, group prime factors in pairs (square root) or triples (cube root)."],
+  [/mixture and alligation/,"Mean price = (quantity₁×price₁ + quantity₂×price₂) ÷ total quantity; alligation ratio = (dearer − mean):(mean − cheaper)."],
+  [/partnership/,"Profit share ∝ invested capital × time."],
+  [/problems on ages/,"Age after n years = present age + n; age n years ago = present age − n. Form equations from the stated relationship."],
+  [/pipes and cisterns|time and work/,"Work rate = 1 ÷ time; combined rate = sum of inlet/worker rates, subtracting outlet/leak rates."],
+  [/boat and stream/,"Downstream speed = boat speed + stream speed; upstream speed = boat speed − stream speed."],
+  [/train problems/,"Time = distance ÷ speed; crossing a pole uses train length, crossing a platform uses train length + platform length."],
+  [/data interpretation|statistics/,"Mean = sum of observations ÷ number of observations; percentage = (part ÷ whole) × 100."],
+  [/probability/,"Probability = number of favourable outcomes ÷ total equally likely outcomes."],
+  [/permutation and combination/,"Permutation: ⁿPᵣ = n!/(n−r)!; Combination: ⁿCᵣ = n!/[r!(n−r)!]."],
+  [/coordinate geometry/,"Distance = √[(x₂−x₁)²+(y₂−y₁)²]; midpoint = ((x₁+x₂)/2,(y₁+y₂)/2); slope = (y₂−y₁)/(x₂−x₁)."],
+  [/height and distance|trigonometry/,"sinθ = opposite/hypotenuse; cosθ = adjacent/hypotenuse; tanθ = opposite/adjacent."],
+  [/clock and calendar/,"Clock angle = |30H − 5.5M| degrees; day of week is found from the total day count modulo 7."],
+  [/fractions/,"For addition/subtraction, take the LCM of denominators; multiply numerators accordingly, operate, then simplify."],
+  [/percentage/,"Percentage = (part ÷ whole) × 100; x% of N = (x×N) ÷ 100."],
+  [/ratio and proportion|ratio and time/,"For a:b and total T, one part = T/(a+b); required shares are the corresponding multiples of one part."],
+  [/average/,"Average = sum of all values ÷ number of values; total = average × count."],
+  [/interest/,"Simple interest = (Principal × Rate × Time) ÷ 100; Amount = Principal + Interest."],
+  [/profit and loss/,"Profit = SP−CP; Loss = CP−SP; Profit/Loss % = (Profit or Loss ÷ CP) × 100."],
+  [/discount/,"Discount = Marked Price × discount rate ÷ 100; Selling Price = Marked Price − Discount."],
+  [/mensuration|geometry/,"Choose the matching shape formula; substitute dimensions with consistent units, then calculate area, perimeter or volume."],
+  [/time and distance/,"Speed = distance ÷ time; distance = speed × time; time = distance ÷ speed. Convert units before substitution."],
+  [/algebra/,"Apply the same operation to both sides; collect like terms, isolate the variable, then substitute to verify."],
+  [/simplification|basic arithmetic operations/,"Use BODMAS/PEMDAS: brackets → powers/roots → multiplication/division from left to right → addition/subtraction from left to right."],
+  [/number series/,"Find first differences, ratios, second differences, or alternating/interleaved patterns before selecting the next term."]
+ ];
+ for(const [re,formula] of topicFormulas){if(re.test(topicKey))return formula;}
  // Select a rule only when the question itself provides enough evidence.
  if(/\bn\s*\^?2\s*[-−]\s*n\b|n²\s*[-−]\s*n/i.test(text)){
   return isHi?"n² − n = n(n − 1)":"n² − n = n(n − 1)";
@@ -130,6 +160,24 @@ function makeDiagram(t,q){
   if(/direction|orientation/.test(low))return hi?"सुरुवातीची दिशा → प्रत्येक वळण नोंदवा → उत्तर-दक्षिण रद्द करा → पूर्व-पश्चिम रद्द करा → उरलेली दिशा/अंतर":"START → RECORD EACH TURN → CANCEL N/S MOVEMENT → CANCEL E/W MOVEMENT → NET DIRECTION / DISTANCE";
   if(/blood|relationship/.test(low))return hi?"पहिली व्यक्ती → नाते 1 → दुसरी व्यक्ती → नाते 2 → तिसरी व्यक्ती → विचारलेले नाते":"PERSON 1 → RELATION 1 → PERSON 2 → RELATION 2 → PERSON 3 → REQUESTED RELATION";
   if(/series|sequence/.test(low))return hi?"दिलेली पदे → सलग फरक/गुणोत्तर → नियम → पुढील पद":"GIVEN TERMS → DIFFERENCES / RATIOS → IDENTIFIED RULE → NEXT TERM";
+  if(/analogy|similarities|differences/.test(low))return "IDENTIFY THE RELATION IN THE FIRST PAIR → STATE IT PRECISELY → APPLY THE SAME RELATION TO THE SECOND PAIR";
+  if(/visual memory|observation|discrimination/.test(low))return "NOTE DISTINCTIVE FEATURES → COMPARE EACH OPTION SYSTEMATICALLY → ELIMINATE ANY OPTION WITH A MISMATCH";
+  if(/classification|odd one out/.test(low))return "GROUP ITEMS BY A COMMON PROPERTY → TEST EACH ITEM AGAINST THE RULE → SELECT THE ITEM THAT BREAKS THE RULE";
+  if(/syllogism|venn/.test(low))return "CONVERT EACH STATEMENT INTO A SET RELATION → DRAW/TRACE THE OVERLAP → CHECK WHETHER THE CONCLUSION MUST FOLLOW";
+  if(/statement and conclusion/.test(low))return "READ ONLY THE GIVEN STATEMENTS → TEST EACH CONCLUSION FOR NECESSARY LOGICAL SUPPORT → DO NOT ADD OUTSIDE ASSUMPTIONS";
+  if(/ranking|position|placement/.test(low))return "MARK THE GIVEN POSITION(S) → CONVERT LEFT/RIGHT OR TOP/BOTTOM RANKS TO A COMMON REFERENCE → APPLY THE TOTAL-POSITION RELATION";
+  if(/sitting arrangement|puzzle/.test(low))return "MAKE A POSITION GRID → PLACE FIXED CLUES FIRST → APPLY RELATIVE CLUES ONE BY ONE → CHECK EVERY CONDITION";
+  if(/dice|cube|cuboid/.test(low))return "TRACK VISIBLE FACES AND THEIR ADJACENCY → ROTATE THE OBJECT CONSISTENTLY → ELIMINATE IMPOSSIBLE FACE ARRANGEMENTS";
+  if(/counting of figures/.test(low))return "COUNT THE SMALLEST SHAPES FIRST → COUNT COMBINATIONS OF ADJACENT PARTS → ADD LARGER COMPOSITE FIGURES WITHOUT DUPLICATION";
+  if(/mathematical operations/.test(low))return "MAP EACH SYMBOL TO ITS REPLACEMENT OPERATION → SUBSTITUTE THE SYMBOLS → APPLY BODMAS → VERIFY THE RESULT";
+  if(/missing number/.test(low))return "COMPARE ROWS, COLUMNS AND DIAGONALS → TEST CONSISTENT SUM, DIFFERENCE, PRODUCT OR SQUARE RULES → APPLY THE SAME RULE TO THE BLANK";
+  if(/alphabet series/.test(low))return "CONVERT LETTERS TO POSITIONS (A=1…Z=26) → CALCULATE POSITION CHANGES → IDENTIFY THE REPEATING SHIFT";
+  if(/non-verbal series|figural/.test(low))return "COMPARE SUCCESSIVE FIGURES → TRACK ROTATION, REFLECTION, COUNT AND POSITION CHANGES → APPLY THE SAME TRANSFORMATION";
+  if(/paper folding|embedded figures|spatial/.test(low))return "TRACK EACH MARKED PART THROUGH FOLDING/ROTATION → REVERSE THE TRANSFORMATION IF NEEDED → MATCH THE FINAL SHAPE";
+  if(/relationship concepts|blood relation/.test(low))return "WRITE THE RELATION FROM THE SPEAKER'S VIEWPOINT → DRAW A GENERATION/RELATIONSHIP TREE → TRACE THE PATH TO THE ASKED PERSON";
+  if(/calendar/.test(low))return "COUNT ODD DAYS → REDUCE THE TOTAL MODULO 7 → ADVANCE FROM THE GIVEN WEEKDAY";
+  if(/clock/.test(low))return "MINUTE-HAND ANGLE = 6M°; HOUR-HAND ANGLE = 30H + 0.5M° → TAKE THE SMALLER ANGLE";
+  if(/position and placement/.test(low))return "FIX THE REFERENCE POINT → APPLY EACH POSITION CLUE → CHECK THE FINAL ORDER FROM THE ASKED SIDE";
   if(/coding|alphabet/.test(low))return "LETTER → ALPHABET POSITION → APPLY SAME SHIFT / RULE → CODE";
   if(/mirror/.test(low))return "LEFT  ⇄  RIGHT\nVERTICAL MIRROR: reverse horizontal position";
   if(/water/.test(low))return "TOP  ⇅  BOTTOM\nWATER IMAGE: reverse vertical position";
