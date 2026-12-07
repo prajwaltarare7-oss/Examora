@@ -24,7 +24,32 @@ main{max-width:850px!important;gap:12px!important}
 .paper .worked-line b,.paper b{color:#ffd166!important}
 .paper p{color:#f4f7ff!important;line-height:1.7!important}
 .nav button,.home{background:#65d6c4!important;color:#09201e!important;border-radius:9px!important}
-@media(max-width:600px){body{padding:8px!important}.paper{padding:16px 13px!important}.paper .worked-line,.paper .formula,.paper .diagram{font-size:14px!important}}</style></head><body><main>
+@media(max-width:600px){body{padding:8px!important}.paper{padding:16px 13px!important}.paper .worked-line,.paper .formula,.paper .diagram{font-size:14px!important}}
+/* EXAMORA handwritten-paper style solution layout */
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:2px solid #168cff;margin-bottom:4px}
+.brandname{font-size:clamp(22px,5vw,34px);font-weight:900;letter-spacing:1px;color:#f5f8ff}
+.brandname span{color:#168cff}
+.brandtag{font-size:11px;color:#b8c9df;letter-spacing:.5px}
+.subjecttag{border:2px solid #168cff;border-radius:30px;padding:8px 12px;color:#f5f8ff;font-weight:800;white-space:nowrap}
+.question{border:1.5px solid #168cff!important;background:linear-gradient(135deg,#0d1c32,#101827)!important;border-radius:18px!important}
+.question h2{font-size:clamp(17px,4vw,23px)!important;line-height:1.65!important}
+.solution{background:transparent!important;border:0!important;padding:0!important;gap:14px!important}
+.solution>h3{display:inline-flex;align-self:flex-start;background:#073d82;border:2px solid #168cff;border-radius:28px;padding:9px 20px;color:#fff!important;text-align:left!important}
+.paper{background:linear-gradient(160deg,#071326,#0b1b31)!important;border:1.5px solid #168cff!important;border-radius:16px!important;padding:17px 14px!important}
+.paper .step{border:0!important;margin:12px 0 18px!important;padding:0!important}
+.paper .step h4{display:inline-flex;align-items:center;background:#073d82;border:2px solid #168cff;border-radius:24px;padding:7px 14px;color:#fff!important;font-size:15px!important;margin:0 0 9px!important}
+.paper .worked-line,.paper .formula,.paper .diagram{background:transparent!important;border:0!important;border-radius:0!important;border-left:0!important;color:#f8faff!important;font-size:clamp(15px,3.8vw,20px)!important;line-height:1.8!important;padding:5px 8px!important;margin:5px 0!important;text-align:left}
+.paper .worked-line b,.paper b{color:#ffe51b!important}
+.paper .formula{display:block;text-align:center;border:2px solid #ffe51b!important;border-radius:12px!important;margin:10px auto!important;max-width:440px!important;padding:12px!important}
+.paper .diagram{border:1px dashed #168cff!important;border-radius:12px!important;text-align:center!important;white-space:pre-wrap!important}
+.paper .step h4{color:#fff!important}
+.paper .step-note{font-size:13px!important;color:#b9c8da!important}
+.paper .step:last-child p:last-child{display:inline-block;background:#052b20!important;border:2px solid #00df65!important;border-radius:18px!important;padding:10px 16px!important;color:#fff!important;font-size:19px!important;margin-top:12px!important}
+.panel{background:#071326!important;border-color:#168cff!important}
+.progress div{background:#168cff!important}
+@media(max-width:600px){.brandbar{padding:7px 4px}.subjecttag{font-size:12px;padding:7px 9px}.paper{padding:14px 10px!important}.paper .step h4{font-size:14px!important}}
+</style></head><body><main>
+<div class="brandbar"><div><div class="brandname">🎓 EXAM<span>ORA</span></div><div class="brandtag">Practice • Prepare • Excel</div></div><div class="subjecttag">▦ Mathematics / Reasoning</div></div>
 <div class="panel"><div class="head"><b id="counter">Question</b><b id="testName">EXAMORA • SOLUTION</b></div><div class="progress"><div id="bar"></div></div></div>
 <div id="questionArea" class="question"></div><div id="solutionBox" class="solution"></div>
 <div class="nav"><button id="prev" type="button">PREVIOUS</button><button id="next" type="button">NEXT</button></div><button class="home" id="back" type="button">BACK TO RESULT</button>
