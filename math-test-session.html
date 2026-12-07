@@ -273,11 +273,11 @@ function makeAdvanced(seed,n){
 function expandWorkedSolution(q,subject){
  const original=String(q.solution||"").trim(),answer=String(q.opts[q.correct]??""),question=String(q.question||"").trim(),kind=String(q.questionType||topic||"");
  const steps=[],add=(h,v)=>steps.push(h+" — "+v);
- const fraction=question.match(/(\\d+)\\s*\\/\\s*(\\d+)\\s*([+−-])\\s*(\\d+)\\s*\\/\\s*(\\d+)/);
- const equation=original.match(/(\\d+)\\s*x\\s*([+−-])\\s*(\\d+)\\s*=\\s*(\\d+)/i)||question.match(/(\\d+)\\s*x\\s*([+−-])\\s*(\\d+)\\s*=\\s*(\\d+)/i);
- const pct=question.match(/(\\d+(?:\\.\\d+)?)%/);
- const nums=[...question.matchAll(/\\d+(?:\\.\\d+)?/g)].map(m=>Number(m[0]));
- const rawSteps=original.split(/;\\s*|\\n+/).map(s=>s.trim()).filter(Boolean);
+ const fraction=question.match(/(\d+)\s*\/\s*(\d+)\s*([+−-])\s*(\d+)\s*\/\s*(\d+)/);
+ const equation=original.match(/(\d+)\s*x\s*([+−-])\s*(\d+)\s*=\s*(\d+)/i)||question.match(/(\d+)\s*x\s*([+−-])\s*(\d+)\s*=\s*(\d+)/i);
+ const pct=question.match(/(\d+(?:\.\d+)?)%/);
+ const nums=[...question.matchAll(/\d+(?:\.\d+)?/g)].map(m=>Number(m[0]));
+ const rawSteps=original.split(/;\s*|\n+/).map(s=>s.trim()).filter(Boolean);
  if(equation){const a=Number(equation[1]),op=equation[2],b=Number(equation[3]),rhs=Number(equation[4]),adjust=op==="+"?rhs-b:rhs+b;add("Write the equation",a+"x "+op+" "+b+" = "+rhs);add("Move the constant to the other side",a+"x = "+rhs+" "+(op==="+"?"−":"+")+" "+b+" = "+adjust);add("Divide both sides by "+a,"x = "+adjust+" ÷ "+a+" = "+(adjust/a));add("Substitute to verify",a+" × "+(adjust/a)+" "+op+" "+b+" = "+rhs+".");}
  else if(fraction){const a=Number(fraction[1]),b=Number(fraction[2]),c=Number(fraction[4]),d=Number(fraction[5]),l=b*d,left=a*d,right=c*b,num=fraction[3]==="+"?left+right:left-right;add("Identify denominators","The denominators are "+b+" and "+d+".");add("Find the common denominator",b+" × "+d+" = "+lcm(b,d));add("Convert the fractions",a+"/"+b+" = "+(a*(lcm(b,d)/b))+"/"+lcm(b,d)+"; "+c+"/"+d+" = "+(c*(lcm(b,d)/d))+"/"+lcm(b,d));add("Perform the operation",(a*(lcm(b,d)/b))+" "+fraction[3]+" "+(c*(lcm(b,d)/d))+" = "+(fraction[3]==="+"?a*(lcm(b,d)/b)+c*(lcm(b,d)/d):a*(lcm(b,d)/b)-c*(lcm(b,d)/d)));add("Simplify",original);}
  else if(/average|mean/.test(question+" "+kind)&&nums.length){const total=nums.reduce((s,n)=>s+n,0);add("List the observations",nums.join(", "));add("Add all observations",nums.join(" + ")+" = "+total);add("Count the observations","There are "+nums.length+" values.");add("Apply the average formula","Average = Sum ÷ Count = "+total+" ÷ "+nums.length+" = "+(total/nums.length));}
