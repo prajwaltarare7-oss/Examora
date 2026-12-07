@@ -176,6 +176,29 @@ async function detailedTopicSteps(topic,q,raw){
  }
 
 
+ // Exact one-operation arithmetic derivation for whole-number and basic-operation questions.
+ if(/whole numbers|number system|basic operations|arithmetic/.test(t)){
+  const m=question.match(/(?:evaluate|calculate|find the value of|simplify)\\s*[:：]?\\s*(-?\\d+(?:\\.\\d+)?)\\s*([+−\\-×x*÷/])\\s*(-?\\d+(?:\\.\\d+)?)/i);
+  if(m){
+   const a=Number(m[1]),op=m[2],b=Number(m[3]);
+   const symbol=op==="x"||op==="×"?"×":op==="÷"? "÷":op==="-"?"−":op;
+   let answer;
+   if(op==="+" )answer=a+b;
+   else if(op==="-"||op==="−")answer=a-b;
+   else if(op==="x"||op==="×"||op==="*")answer=a*b;
+   else if((op==="÷"||op==="/")&&b!==0)answer=a/b;
+   if(answer!==undefined&&Number.isFinite(answer)){
+    const explanation=op==="+"?(hi?"बेरीज करा: दोन्ही संख्या एकत्र जोडा.":"Addition: combine the two numbers."):op==="-"||op==="−"?(hi?"वजाबाकी करा: दुसरी संख्या पहिल्या संख्येतून वजा करा.":"Subtraction: subtract the second number from the first."):op==="x"||op==="×"||op==="*"?(hi?"गुणाकार करा: पहिली संख्या दुसऱ्या संख्येने गुणा करा.":"Multiplication: multiply the first number by the second."):(hi?"भागाकार करा: पहिल्या संख्येला दुसऱ्या संख्येने भागा.":"Division: divide the first number by the second.");
+    return {title:hi?"अंकगणिताचा टप्प्याटप्प्याने हल":"Arithmetic: step-by-step solution",steps:[
+     (hi?"दिलेली क्रिया: ":"Given expression: ")+a+" "+symbol+" "+b,
+     explanation,
+     (hi?"संख्या बसवा: ":"Substitute the values: ")+a+" "+symbol+" "+b,
+     (hi?"गणना: ":"Calculate: ")+fmt(a)+" "+symbol+" "+fmt(b)+" = "+fmt(answer),
+     (hi?"अंतिम उत्तर: ":"Final answer: ")+fmt(answer)
+    ],diagram:a+" "+symbol+" "+b+" = "+fmt(answer)};
+   }
+  }
+ }
  // Build detailed arithmetic derivations only when the question wording gives all required values.
  const nums=question.match(/-?\d+(?:\.\d+)?/g)?.map(Number)||[];
  const fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(4)));
