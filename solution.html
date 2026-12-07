@@ -105,51 +105,25 @@ async function translateSolutionTree(root){
  }
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function topicRule(t){
- const rules={
- "percentage":["Percentage = (Part ÷ Whole) × 100\n x% of N = (x ÷ 100) × N","प्रतिशत = (भाग ÷ कुल) × 100\n x% का N = (x ÷ 100) × N"],
- "average":["Average = Sum of observations ÷ Number of observations\nSum = Average × Count","सरासरी = सर्व संख्यांची बेरीज ÷ संख्यांची संख्या\nबेरीज = सरासरी × संख्या"],
- "ratio and proportion":["Total parts = a + b (+ …)\nOne part = Total quantity ÷ Total parts\nRequired share = Required parts × One part","एकूण भाग = a + b (+ …)\nएक भाग = एकूण संख्या ÷ एकूण भाग\nहिस्सा = आवश्यक भाग × एक भाग"],
- "interest":["Simple Interest = (P × R × T) ÷ 100\nAmount = Principal + Simple Interest","सरळ व्याज = (मुद्दल × दर × वेळ) ÷ 100\nएकूण रक्कम = मुद्दल + व्याज"],
- "profit and loss":["Profit = SP − CP; Loss = CP − SP\nProfit% = (Profit ÷ CP) × 100\nSP at p% profit = CP × (100+p) ÷ 100","नफा = विक्री किंमत − खरेदी किंमत; तोटा = खरेदी किंमत − विक्री किंमत\nनफा% = (नफा ÷ खरेदी किंमत) × 100"],
- "discount":["Discount = Marked Price × Discount% ÷ 100\nSelling Price = Marked Price − Discount","सूट = छापील किंमत × सूट% ÷ 100\nविक्री किंमत = छापील किंमत − सूट"],
- "mensuration":["Rectangle: Area = l × b; Perimeter = 2(l+b)\nSquare: Area = a²; Perimeter = 4a\nCircle: Area = πr²; Circumference = 2πr","आयत: क्षेत्रफळ = लांबी × रुंदी; परिमिती = 2(लांबी+रुंदी)\nचौरस: क्षेत्रफळ = बाजू²; परिमिती = 4 × बाजू"],
- "time and distance":["Speed = Distance ÷ Time\nDistance = Speed × Time\nTime = Distance ÷ Speed\n1 km/h = 5/18 m/s","वेग = अंतर ÷ वेळ\nअंतर = वेग × वेळ\nवेळ = अंतर ÷ वेग"],
- "time and work":["One-day work = 1 ÷ number of days\nCombined rate = 1/A + 1/B\nTime together = 1 ÷ combined rate","एका दिवसाचे काम = 1 ÷ एकूण दिवस\nएकत्रित कामाचा दर = 1/A + 1/B\nएकत्र लागणारा वेळ = 1 ÷ एकत्रित दर"],
- "fractions":["For a/b + c/d: LCM of denominators → convert numerators → add → simplify.\nFraction of quantity = numerator × quantity ÷ denominator.","अपूर्णांकांची बेरीज: छेदांचा ल.सा.वि. काढा → अंश समान करा → बेरीज करा → सोपे करा."],
- "decimals":["For addition/subtraction, align decimal points. For multiplication, multiply as integers and place the decimal using total decimal places.","बेरीज-वजाबाकीसाठी दशांश बिंदू एका रेषेत ठेवा. गुणाकारात दशांश स्थाने मोजून उत्तरात दशांश बिंदू लावा."],
- "basic arithmetic operations":["BODMAS: Brackets → Orders → Division/Multiplication (left to right) → Addition/Subtraction (left to right).","BODMAS: कंस → घात → भागाकार/गुणाकार (डावीकडून उजवीकडे) → बेरीज/वजाबाकी."],
- "number system":["HCF: greatest common divisor. LCM: smallest positive common multiple. For two positive integers: HCF × LCM = product of the numbers.","म.सा.वि. म्हणजे सर्वात मोठा समान विभाजक. ल.सा.वि. म्हणजे सर्वात लहान समान गुणज. दोन संख्यांसाठी म.सा.वि. × ल.सा.वि. = संख्यांचा गुणाकार."],
- "algebra":["Keep both sides balanced. Apply inverse operations in reverse order to isolate the unknown. Substitute the result back to verify.","दोन्ही बाजूंचा समतोल राखा. अज्ञात राशी वेगळी करण्यासाठी उलट क्रिया करा. उत्तर मूळ समीकरणात ठेवून तपासा."],
- "geometry":["Identify the given sides/angles first. Use the matching property or theorem; show substitution with units and verify angle/side conditions.","दिलेल्या बाजू/कोनांची माहिती ओळखा. योग्य गुणधर्म किंवा प्रमेय वापरा; किंमती सूत्रात बसवा आणि एकके तपासा."],
- "trigonometry":["sinθ = Opposite/Hypotenuse; cosθ = Adjacent/Hypotenuse; tanθ = Opposite/Adjacent. Choose the ratio matching the known sides.","sinθ = समोरची बाजू/कर्ण; cosθ = लगतची बाजू/कर्ण; tanθ = समोरची बाजू/लगतची बाजू. दिलेल्या बाजूंनुसार गुणोत्तर निवडा."],
- "probability":["Probability = Number of favourable outcomes ÷ Total equally likely outcomes. Value lies from 0 to 1.","संभाव्यता = अनुकूल परिणामांची संख्या ÷ एकूण समान शक्यता असलेले परिणाम. उत्तर 0 ते 1 दरम्यान असते."],
- "permutation and combination":["Permutation: nPr = n!/(n−r)! (order matters). Combination: nCr = n!/[r!(n−r)!] (order does not matter).","क्रमचय: nPr = n!/(n−r)! (क्रम महत्त्वाचा). संचय: nCr = n!/[r!(n−r)!] (क्रम महत्त्वाचा नाही)."],
- "data interpretation":["Percentage = (category value ÷ total) × 100; Average = total ÷ number of entries; percentage change = (change ÷ original) × 100.","टक्केवारी = (घटकाची किंमत ÷ एकूण) × 100; सरासरी = बेरीज ÷ नोंदींची संख्या."],
- "statistics":["Mean = sum/count; Median = middle value after sorting; Range = maximum − minimum.","मध्यमान = बेरीज/संख्या; मध्यक = क्रम लावल्यानंतर मधली संख्या; विस्तार = कमाल − किमान."],
- "whole numbers":["Use place value and operation properties. For a×(b+c), calculate a×b+a×c; follow BODMAS for mixed operations.","स्थानिक किंमत आणि क्रियांचे गुणधर्म वापरा. a×(b+c)=a×b+a×c; मिश्र क्रियांमध्ये BODMAS पाळा."],
- "simplification":["BODMAS order: brackets, powers, division/multiplication left-to-right, addition/subtraction left-to-right. Never change the order within equal-priority operations.","BODMAS: कंस, घात, भागाकार/गुणाकार डावीकडून उजवीकडे, बेरीज/वजाबाकी डावीकडून उजवीकडे."],
- "hcf and lcm":["Prime-factorise each number. HCF uses common prime factors with minimum powers; LCM uses every prime factor with maximum powers. For two numbers, HCF×LCM=product.","अवयव पाडा. म.सा.वि.मध्ये समान अवयवांच्या किमान घातांचा आणि ल.सा.वि.मध्ये सर्व अवयवांच्या कमाल घातांचा गुणाकार करा."],
- "square root and cube root":["For perfect powers, pair prime factors for square roots and group triples for cube roots. Verify by squaring/cubing the result.","वर्गमूळासाठी अवयवांच्या जोड्या आणि घनमूळासाठी तीन-तीन अवयवांचे गट करा. उत्तराचा वर्ग/घन करून पडताळा."],
- "mixture and alligation":["Weighted mean = (quantity₁×price₁ + quantity₂×price₂)/(total quantity). Alligation ratio = (higher−mean):(mean−lower).","भारित सरासरी = (प्रमाण₁×किंमत₁ + प्रमाण₂×किंमत₂)/एकूण प्रमाण. अलिगेशन गुणोत्तर = (मोठी−मधली):(मधली−लहान)."],
- "partnership":["Profit share is proportional to capital×time. Compute each partner's capital-months, simplify the ratio, then divide total profit in that ratio.","नफ्याचा वाटा = भांडवल×कालावधी यांच्या प्रमाणात. प्रत्येकाचे भांडवल-महिने काढा, गुणोत्तर सोपे करा आणि नफा वाटा."],
- "problems on ages":["Represent present ages with variables. Translate each 'years ago/later' statement into an equation; solve and check every age against the original conditions.","सध्याची वये चलांनी दर्शवा. 'वर्षांपूर्वी/नंतर' ही माहिती समीकरणात मांडा; उत्तर मूळ अटींमध्ये तपासा."],
- "pipes and cisterns":["One-hour rate = 1/time. Add inlet rates and subtract outlet/leak rates. Required time = 1/net rate.","एका तासाचा दर = 1/वेळ. भरणाऱ्या नळांचे दर जोडा आणि रिकाम्या करणाऱ्यांचे दर वजा करा. वेळ = 1/निव्वळ दर."],
- "boat and stream":["Downstream speed = still-water speed + stream speed; upstream = still-water speed − stream speed. Stream=(downstream−upstream)/2.","प्रवाहासोबतचा वेग = स्थिर पाण्यातील वेग + प्रवाहाचा वेग; प्रवाहाविरुद्ध = वजा. प्रवाहाचा वेग = (दोन्ही वेगांतील फरक)/2."],
- "train problems":["For a pole, distance is train length. For a platform, distance is train length+platform length. For two trains, use relative speed; convert km/h to m/s by ×5/18.","खांब ओलांडताना अंतर = रेल्वेची लांबी; प्लॅटफॉर्मसाठी दोन्ही लांबींची बेरीज. दोन रेल्वेंसाठी सापेक्ष वेग वापरा; km/h चे m/s मध्ये रूपांतर ×5/18."],
- "coordinate geometry":["Distance = √[(x₂−x₁)²+(y₂−y₁)²]; midpoint = ((x₁+x₂)/2,(y₁+y₂)/2); slope = (y₂−y₁)/(x₂−x₁).","अंतर = √[(x₂−x₁)²+(y₂−y₁)²]; मध्यबिंदू = ((x₁+x₂)/2,(y₁+y₂)/2); उतार = (y₂−y₁)/(x₂−x₁)."],
- "height and distance":["Draw a right triangle. tanθ=height/horizontal distance; sinθ=height/hypotenuse. Select the ratio matching the given sides.","काटकोन त्रिकोण काढा. tanθ=उंची/आडवे अंतर; sinθ=उंची/कर्ण. दिलेल्या बाजूंना अनुरूप गुणोत्तर वापरा."],
- "clock and calendar":["Clock angle: |30H−5.5M| degrees; choose the smaller angle if required. For calendars, use leap-year rules and remainders modulo 7.","घड्याळाचा कोन = |30H−5.5M| अंश; लहान कोन विचारल्यास पूरक कोन घ्या. दिनदर्शिकेत अधिवर्षाचे नियम आणि 7 ने बाकी वापरा."],
- "number series":["Check first differences, second differences, ratios, alternating positions, and familiar square/cube patterns. State the exact repeated rule before finding the next term.","पहिले/दुसरे फरक, गुणोत्तर, पर्यायी पदे आणि वर्ग/घन पॅटर्न तपासा. पुढील पद काढण्यापूर्वी नियम स्पष्ट लिहा."]
-
- };
- let k=Object.keys(rules).find(x=>t.toLowerCase().includes(x));if(k)return rules[k][hi?1:0];
- if(/series|sequence/.test(t.toLowerCase()))return hi?"प्रत्येक सलग पदातील फरक किंवा गुणोत्तर काढा. तोच नियम पुढील पदाला लावा. पर्यायी पॅटर्न असल्यास विषम व सम स्थानांची पदे स्वतंत्र तपासा.":"Compare consecutive terms: calculate differences or ratios. Apply the identified rule to the next term. For alternating patterns, inspect odd and even positions separately.";
- if(/direction|orientation/.test(t.toLowerCase()))return hi?"प्रारंभिक दिशा लिहा. प्रत्येक वळणानंतर दिशा बदला. उत्तर-दक्षिण आणि पूर्व-पश्चिम हालचाली स्वतंत्रपणे रद्द करून उरलेली दिशा/अंतर शोधा.":"Write the starting direction. Update the facing direction after every turn. Cancel opposite north-south and east-west movements separately to find the net direction and distance.";
- if(/coding|alphabet/.test(t.toLowerCase()))return hi?"A=1 ते Z=26 अशी अक्षरांची स्थाने लिहा. प्रत्येक अक्षरातील बदल मोजा आणि तोच बदल सर्व अक्षरांना लावा.":"Convert letters to positions (A=1 … Z=26). Find the shift or position rule and apply it consistently to every letter.";
- if(/blood|relationship/.test(t.toLowerCase()))return hi?"नातेसंबंध एका टप्प्यातून पुढे जा. 'माझी आई', 'आईचा मुलगा' अशा प्रत्येक दुव्याला स्वतंत्र व्यक्ती म्हणून लिहा आणि शेवटी विचारलेल्या व्यक्तीशी नाते ठरवा.":"Trace one relationship link at a time. Draw each person as a separate node, connect parent/child/sibling links, then identify the requested relation from the named person's perspective.";
- if(/mirror|water|paper|spatial|figural|embedded/.test(t.toLowerCase()))return hi?"आकृतीची दिशा आणि सममिती तपासा. आरशात डावे-उजवे बदलतात; पाण्यात वर-खाली बदलते. घडीच्या प्रश्नात प्रत्येक घडीमुळे तयार झालेल्या थरांचा विचार करा.":"Check orientation and symmetry. A vertical mirror reverses left-right; a water image reverses top-bottom. For folding, count layers and reflect each cut/hole across every fold.";
- return hi?"प्रश्नातील माहिती आणि विचारलेली गोष्ट वेगळी करा. नियम ओळखा, प्रत्येक टप्पा लागू करा आणि पर्यायांशी उत्तर पडताळा.":"Separate the given information from what is asked. Identify the governing rule, apply it one step at a time, and verify the result against the options.";
+function topicRule(t,q,raw){
+ const text=String((q&&q.question)||"")+" "+String(raw||"");
+ const low=text.toLowerCase();
+ const isHi=hi;
+ // Select a rule only when the question itself provides enough evidence.
+ if(/\\bn\\s*\\^?2\\s*[-−]\\s*n\\b|n²\\s*[-−]\\s*n/i.test(text)){
+  return isHi?"n² − n = n(n − 1)":"n² − n = n(n − 1)";
+ }
+ if(/\\bx\\s*\\^?2\\s*[-−]\\s*x\\b|x²\\s*[-−]\\s*x/i.test(text))return "x² − x = x(x − 1)";
+ if(/\\bpercentage\\b|\\bpercent\\b|%/.test(low))return isHi?"प्रतिशत = (भाग ÷ कुल) × 100":"Percentage = (Part ÷ Whole) × 100";
+ if(/simple interest|सरल ब्याज|सरळ व्याज/.test(low))return isHi?"साधारण ब्याज = (मूलधन × दर × समय) ÷ 100":"Simple Interest = (Principal × Rate × Time) ÷ 100";
+ if(/average|औसत|सरासरी/.test(low))return isHi?"औसत = सभी मानों का योग ÷ मानों की संख्या":"Average = Sum of values ÷ Number of values";
+ if(/profit|loss|नफा|तोटा|लाभ|हानि/.test(low))return isHi?"लाभ = विक्रय मूल्य − क्रय मूल्य; हानि = क्रय मूल्य − विक्रय मूल्य":"Profit = Selling Price − Cost Price; Loss = Cost Price − Selling Price";
+ if(/speed|distance|वेग|अंतर|दूरी/.test(low))return isHi?"चाल = दूरी ÷ समय":"Speed = Distance ÷ Time";
+ if(/ratio|अनुपात|गुणोत्तर/.test(low))return isHi?"कुल भाग = अनुपात के सभी पदों का योग":"Total parts = Sum of ratio terms";
+ if(/area|क्षेत्रफल|क्षेत्रफळ/.test(low))return isHi?"आकृति पहचानकर उसी का क्षेत्रफल सूत्र चुनें।":"Identify the shape, then use its area formula.";
+ if(/hcf|lcm|म\.सा\.वि|ल\.सा\.वि|महत्तम समापवर्तक|लघुत्तम समापवर्त्य/.test(low))return isHi?"म.सा.वि. = सबसे बड़ा समान विभाजक; ल.सा.वि. = सबसे छोटा समान गुणज":"HCF = greatest common divisor; LCM = least common multiple";
+ if(/\\d+\\s*[+−-]\\s*\\d+|\\d+\\s*[×x*]\\s*\\d+/.test(text))return isHi?"संख्याओं पर दी गई गणितीय क्रिया को क्रम से हल करें।":"Apply the indicated arithmetic operation in order.";
+ return "";
 }
 function makeDiagram(t,q){
   const low=String(t||"").toLowerCase();
@@ -242,12 +216,12 @@ async function render(){
  area.innerHTML="";const spent=Number(data.questionTimes?.[index]||0),secs=Math.floor(spent/1000);let html='<div class="time">'+esc(labels.time)+': '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,"0")+'</div><h2>'+esc(q.question)+'</h2>';
  q.opts.forEach((v,j)=>{html+='<div class="option '+(j===q.correct?'correct ':'')+(chosen===j&&j!==q.correct?'wrong':'')+'"><span class="mark">'+(j===q.correct?'✓':chosen===j?'✗':'')+'</span><span>'+String.fromCharCode(65+j)+'. '+esc(v)+'</span></div>'});
  html+='<p class="muted">'+(chosen===undefined?labels.not:(hi?'तुमचे उत्तर: ':'Your answer: ')+String.fromCharCode(65+chosen))+' • '+labels.correct+': '+esc(correctText)+'</p>';area.innerHTML=html;
- const formula=topicRule(topic),diagram=makeDiagram(topic,q),detailed=await detailedTopicSteps(topic,q,raw);
+ const formula=topicRule(topic,q,raw),diagram=makeDiagram(topic,q),detailed=await detailedTopicSteps(topic,q,raw);
  const normalizedRaw=raw.replace(/\\\\n/g,"\n").replace(/\\n/g,"\n").replace(/\\\\t/g," ").replace(/\\t/g," ");
  const parts=normalizedRaw.split(/;\\s*|\\n+/).map(x=>x.trim()).filter(x=>x&&!/^(DETAILED MATHEMATICAL SOLUTION|QUESTION|TOPIC|FORMULA AND STEP-BY-STEP WORKING|FINAL ANSWER)$/i.test(x));
  let sol='<h3>'+esc(labels.title)+'</h3><section class="paper notebook-paper">';
  sol+='<div class="notebook-heading">'+esc(hi?'दिया गया प्रश्न':'Given question')+'</div><div class="worked-line">'+esc(q.question)+'</div>';
- sol+='<div class="notebook-heading">'+esc(hi?'सूत्र':'Formula')+'</div><div class="formula">'+esc(formula)+'</div>';
+ if(formula){sol+='<div class="notebook-heading">'+esc(hi?'सूत्र':'Formula')+'</div><div class="formula">'+esc(formula)+'</div>';}
  sol+='<div class="notebook-heading">'+esc(hi?'हल':'Working')+'</div>';
  if(detailed){detailed.steps.forEach(s=>{sol+='<div class="worked-line equation-line">'+esc(s)+'</div>'})}
  if(parts.length){parts.forEach(p=>{sol+='<div class="worked-line equation-line">'+esc(p)+'</div>'})}
