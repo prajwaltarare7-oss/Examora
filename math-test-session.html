@@ -272,9 +272,70 @@ function makeAdvanced(seed,n){
 
 function expandWorkedSolution(q,subject){
  const original=String(q.solution||"").trim();
- // Keep the question-specific derivation written by its generator.
- // The Solution page formats each semicolon/newline as a separate notebook line.
- return original || "A verified step-by-step derivation is not available for this question.";
+ const question=String(q.question||"").trim();
+ const topicName=String(q.questionType||topic||"");
+ const steps=[];
+ const add=(heading,detail)=>steps.push(heading+": "+detail);
+ // Work out common arithmetic templates from the actual values in the question.
+ let m;
+ if((m=question.match(/^Evaluate:\\s*(-?\\d+)\\s*\\+\\s*(-?\\d+)\\s*×\\s*(-?\\d+)\\s*−\\s*(-?\\d+)\\.?$/i))){
+  const [x,y,z,t]=m.slice(1).map(Number),product=y*z,answer=x+product-t;
+  add("Rule","Apply multiplication before addition and subtraction (BODMAS).");
+  add("Multiply",y+" × "+z+" = "+product);
+  add("Substitute",x+" + "+product+" − "+t);
+  add("Calculate left to right",x+" + "+product+" = "+(x+product)+", then "+(x+product)+" − "+t+" = "+answer);
+  add("Answer",String(answer));
+ }
+ if((m=question.match(/^Find\\s+([\\d.]+)%\\s+of\\s+₹?([\\d.]+)\\.?$/i))){
+  const pct=Number(m[1]),value=Number(m[2]),answer=value*pct/100;
+  add("Meaning of percentage",pct+"% means "+pct+"/100.");
+  add("Formula", "Required value = (percentage ÷ 100) × total.");
+  add("Substitute","("+pct+" ÷ 100) × "+value);
+  add("Calculate",(pct/100)+" × "+value+" = "+answer);
+  add("Answer",String(answer));
+ }
+ if((m=question.match(/simple interest on ₹?([\\d.]+) at ([\\d.]+)% per annum for ([\\d.]+) years/i))){
+  const P=Number(m[1]),R=Number(m[2]),T=Number(m[3]),si=P*R*T/100;
+  add("Given","Principal P = ₹"+P+", rate R = "+R+"% per year, time T = "+T+" years.");
+  add("Formula","SI = (P × R × T) ÷ 100.");
+  add("Substitute","SI = ("+P+" × "+R+" × "+T+") ÷ 100.");
+  add("Calculate","SI = "+(P*R*T)+" ÷ 100 = ₹"+si+".");
+  add("Answer","Simple interest = ₹"+si+".");
+ }
+ if((m=question.match(/article costs ₹?([\\d.]+).*?([\\d.]+)% profit/i))){
+  const cp=Number(m[1]),pct=Number(m[2]),profit=cp*pct/100,sp=cp+profit;
+  add("Given","Cost price = ₹"+cp+", profit = "+pct+"%.");
+  add("Formula","Profit = CP × profit% ÷ 100.");
+  add("Profit amount","₹"+cp+" × "+pct+" ÷ 100 = ₹"+profit+".");
+  add("Selling price","SP = CP + profit = ₹"+cp+" + ₹"+profit+" = ₹"+sp+".");
+  add("Answer","Selling price = ₹"+sp+".");
+ }
+ if((m=question.match(/Marked price is ₹?([\\d.]+).*?([\\d.]+)% discount/i))){
+  const mp=Number(m[1]),pct=Number(m[2]),discount=mp*pct/100,sp=mp-discount;
+  add("Given","Marked price = ₹"+mp+", discount = "+pct+"%.");
+  add("Discount amount","₹"+mp+" × "+pct+" ÷ 100 = ₹"+discount+".");
+  add("Selling price","₹"+mp+" − ₹"+discount+" = ₹"+sp+".");
+  add("Answer","Price after discount = ₹"+sp+".");
+ }
+ if((m=question.match(/area of a square whose side is ([\\d.]+)/i))){
+  const side=Number(m[1]),area=side*side;
+  add("Identify the shape","A square has four equal sides; area is side × side.");
+  add("Formula","Area = side².");
+  add("Substitute","Area = "+side+" × "+side+".");
+  add("Calculate","Area = "+area+" square units.");
+  add("Answer",area+" cm².");
+ }
+ if((m=question.match(/travels at ([\\d.]+) km\\/h for ([\\d.]+) hours/i))){
+  const speed=Number(m[1]),time=Number(m[2]),distance=speed*time;
+  add("Given","Speed = "+speed+" km/h; time = "+time+" hours.");
+  add("Formula","Distance = speed × time.");
+  add("Substitute","Distance = "+speed+" × "+time+".");
+  add("Calculate","Distance = "+distance+" km.");
+  add("Answer",distance+" km.");
+ }
+ // Keep the generator's exact explanation as the source-grounded closing working.
+ if(original) add("Question-specific working",original);
+ return steps.length?steps.join("; "):(original||"A verified step-by-step derivation is not available for this question.");
 }
 function lcm(a,b){const gcd=(x,y)=>y?gcd(y,x%y):x;return Math.abs(a*b)/gcd(a,b)||1;}
 
