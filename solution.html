@@ -179,7 +179,7 @@ async function detailedTopicSteps(topic,q,raw){
  // Build detailed arithmetic derivations only when the question wording gives all required values.
  const nums=question.match(/-?\d+(?:\.\d+)?/g)?.map(Number)||[];
  const fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(4)));
- if(/percentage|percent|प्रतिशत|टक्के/.test(t)){
+ if(/percentage|percent|प्रतिशत|टक्के/.test(t+" "+question.toLowerCase())){
   const m=question.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of|का|की|के|में से)\s*(\d+(?:\.\d+)?)/i);
   if(m){const p=Number(m[1]),v=Number(m[2]),a=v*p/100;return {title:hi?"प्रतिशत का विस्तृत हल":"Percentage: complete working",steps:[
    (hi?"दिया है: ":"Given: ")+p+"% of "+v,
