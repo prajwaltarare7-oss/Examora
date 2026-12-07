@@ -605,6 +605,27 @@ function expandWorkedSolution(q,subject){
   if(eq){const [,a,b,total]=eq;add("Form the equation",a+"N + "+b+" = "+total);add("Remove the added value",a+"N = "+total+" − "+b+" = "+(Number(total)-Number(b)));add("Divide by the coefficient","N = "+(Number(total)-Number(b))+" ÷ "+a+" = "+answer);}
   else add("Apply the defined operation",original);
  }
+ // Character-observation questions: count the exact target in the supplied string.
+ const countMatch=question.match(/how many times does (?:the letter |the digit |')?([A-Z0-9])(?:'|\\s)?(?: appear| occur) in ([A-Z0-9]+)/i);
+ if(countMatch){
+  const target=countMatch[1].toUpperCase(),sequence=countMatch[2].toUpperCase();
+  const positions=[...sequence].map((ch,i)=>ch===target?i+1:null).filter(v=>v!==null);
+  add("Identify the target","Count every occurrence of character "+target+" in "+sequence+".");
+  add("Check each position",[...sequence].map((ch,i)=>(i+1)+":"+ch).join(" | "));
+  add("Count matches","The target occurs at position(s) "+(positions.join(", ")||"none")+". Total = "+positions.length+".");
+ }
+ // Follow explicit family links in order; do not infer an unstated relationship.
+ if(/P is the brother of Q/i.test(question)&&/Q is the mother of R/i.test(question)){
+  add("First relationship","Q is R's mother.");
+  add("Second relationship","P is Q's brother.");
+  add("Join the links","A mother's brother is the child's maternal uncle.");
+  add("Conclusion","P is R's maternal uncle.");
+ }
+ if(/daughter of my mother's only son/i.test(question)){
+  add("Identify the only son","The speaker Amit is described as his mother's only son.");
+  add("Identify the parent","The girl is the daughter of Amit.");
+  add("Conclusion","The girl is Amit's daughter.");
+ }
  if(!steps.length){
   const chunks=original.split(/;\s*|\n+/).map(s=>s.trim()).filter(Boolean);
   add("Read the condition","Identify the exact relationship or rule stated in the question.");
