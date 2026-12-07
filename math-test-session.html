@@ -271,24 +271,10 @@ function makeAdvanced(seed,n){
 }
 
 function expandWorkedSolution(q,subject){
- const original=String(q.solution||"").trim(),answer=String(q.opts[q.correct]??""),question=String(q.question||"").trim(),kind=String(q.questionType||topic||"");
- const steps=[],add=(h,v)=>steps.push(h+" — "+v);
- const fraction=question.match(/(\d+)\s*\/\s*(\d+)\s*([+−-])\s*(\d+)\s*\/\s*(\d+)/);
- const equation=original.match(/(\d+)\s*x\s*([+−-])\s*(\d+)\s*=\s*(\d+)/i)||question.match(/(\d+)\s*x\s*([+−-])\s*(\d+)\s*=\s*(\d+)/i);
- const pct=question.match(/(\d+(?:\.\d+)?)%/);
- const nums=[...question.matchAll(/\d+(?:\.\d+)?/g)].map(m=>Number(m[0]));
- const rawSteps=original.split(/;\s*|\n+/).map(s=>s.trim()).filter(Boolean);
- if(equation){const a=Number(equation[1]),op=equation[2],b=Number(equation[3]),rhs=Number(equation[4]),adjust=op==="+"?rhs-b:rhs+b;add("Write the equation",a+"x "+op+" "+b+" = "+rhs);add("Move the constant to the other side",a+"x = "+rhs+" "+(op==="+"?"−":"+")+" "+b+" = "+adjust);add("Divide both sides by "+a,"x = "+adjust+" ÷ "+a+" = "+(adjust/a));add("Substitute to verify",a+" × "+(adjust/a)+" "+op+" "+b+" = "+rhs+".");}
- else if(fraction){const a=Number(fraction[1]),b=Number(fraction[2]),c=Number(fraction[4]),d=Number(fraction[5]),l=b*d,left=a*d,right=c*b,num=fraction[3]==="+"?left+right:left-right;add("Identify denominators","The denominators are "+b+" and "+d+".");add("Find the common denominator",b+" × "+d+" = "+lcm(b,d));add("Convert the fractions",a+"/"+b+" = "+(a*(lcm(b,d)/b))+"/"+lcm(b,d)+"; "+c+"/"+d+" = "+(c*(lcm(b,d)/d))+"/"+lcm(b,d));add("Perform the operation",(a*(lcm(b,d)/b))+" "+fraction[3]+" "+(c*(lcm(b,d)/d))+" = "+(fraction[3]==="+"?a*(lcm(b,d)/b)+c*(lcm(b,d)/d):a*(lcm(b,d)/b)-c*(lcm(b,d)/d)));add("Simplify",original);}
- else if(/average|mean/.test(question+" "+kind)&&nums.length){const total=nums.reduce((s,n)=>s+n,0);add("List the observations",nums.join(", "));add("Add all observations",nums.join(" + ")+" = "+total);add("Count the observations","There are "+nums.length+" values.");add("Apply the average formula","Average = Sum ÷ Count = "+total+" ÷ "+nums.length+" = "+(total/nums.length));}
- else if(/percentage|discount|profit|loss/.test(question+" "+kind)&&nums.length>=2){add("Identify the given values",nums.join(", "));rawSteps.forEach((s,i)=>add("Use the question's operation — step "+(i+1),s));add("Check the percentage base","Percentage = (part ÷ base) × 100. Confirm which value is the original/base amount.");}
- else if(/speed|distance|time|train|boat/.test(question+" "+kind)&&nums.length>=2){add("Write the known values",nums.join(", "));add("Choose the relation","Distance = Speed × Time; Speed = Distance ÷ Time; Time = Distance ÷ Speed.");rawSteps.forEach((s,i)=>add("Substitute and calculate — step "+(i+1),s));}
- else if(/work|pipe|tank/.test(question+" "+kind)){add("Convert each worker's time into a one-day rate","Rate = 1 ÷ time taken.");rawSteps.forEach((s,i)=>add("Combine rates — step "+(i+1),s));add("Find total time","Time = 1 ÷ combined rate.");}
- else if(/ratio|share|partnership/.test(question+" "+kind)){add("Identify the ratio","Write the quantities in the same units.");rawSteps.forEach((s,i)=>add("Calculate the share — step "+(i+1),s));add("Verify","The parts must add up to the given total.");}
- else if(/area|perimeter|volume|mensuration|triangle|circle|rectangle/.test(question+" "+kind)){add("Identify the shape and measurements","Extract the required length, breadth, radius or height from the question.");add("Select the formula",/circle/.test(question+" "+kind)?"Area = πr²; Circumference = 2πr":/triangle/.test(question+" "+kind)?"Area = ½ × base × height":"Use the formula for the stated shape and requested quantity.");rawSteps.forEach((s,i)=>add("Substitute and calculate — step "+(i+1),s));}
- else {add("Read the given information","Identify each value and the quantity being asked.");rawSteps.forEach((s,i)=>add("Calculation / identity — step "+(i+1),s));if(!rawSteps.length)add("Missing derivation","The generated question does not contain a worked calculation yet; a verified question-specific solution must be added.");}
- add("Final check","Confirm the units, arithmetic and that the result matches option "+answer+".");
- return "DETAILED MATHEMATICAL SOLUTION\\n\\nQUESTION\\n"+question+"\\n\\nTOPIC\\n"+kind+"\\n\\nFORMULA AND STEP-BY-STEP WORKING\\n"+steps.map((s,i)=>(i+1)+". "+s).join("\\n")+"\\n\\nFINAL ANSWER\\n"+answer;
+ const original=String(q.solution||"").trim();
+ // Keep the question-specific derivation written by its generator.
+ // The Solution page formats each semicolon/newline as a separate notebook line.
+ return original || "A verified step-by-step derivation is not available for this question.";
 }
 function lcm(a,b){const gcd=(x,y)=>y?gcd(y,x%y):x;return Math.abs(a*b)/gcd(a,b)||1;}
 
