@@ -311,7 +311,8 @@ async function localize(t){
   return translated;
  }catch(error){
   const cached=(()=>{try{return localStorage.getItem("examora_hi_"+btoa(unescape(encodeURIComponent(value))))}catch(e){return null}})();
-  return cached||value;
+  if(cached)return cached;
+  throw error;
  }
 }
 function start(testNo){currentTestNo=testNo;document.getElementById("langModal").classList.remove("hidden")}
