@@ -242,6 +242,52 @@ function detailedTopicStepsExpanded(topic,q,raw){
    return done(hi?"CI और SI का पूरा चरण-दर-चरण हल":"Complete CI versus SI worked solution");
   }
  }
+ // Verified algebra and fraction parsers: only calculate when the full expression is explicit.
+ if(/linear equation|equation|बीजगणित|समीकरण/.test(t)){
+  let em=question.match(/(-?\d+(?:\.\d+)?)\s*x\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/i);
+  if(em){
+   const a=+em[1],b=+em[3],rhs=+em[4],signed=em[2]==="+"?b:-b;
+   if(a!==0){
+    const isolated=rhs-signed,x=isolated/a;
+    add("Given equation: "+em[0]+".","दिया गया समीकरण: "+em[0]+"।");
+    add("Move the constant term to the right side: "+a+"x = "+rhs+" "+(em[2]==="+"?"−":"+")+" "+b+".","स्थिर पद को दाईं ओर ले जाएँ: "+a+"x = "+rhs+" "+(em[2]==="+"?"−":"+")+" "+b+"।");
+    add("Simplify: "+a+"x = "+fmt(isolated)+".","सरल करें: "+a+"x = "+fmt(isolated)+"।");
+    add("Divide both sides by "+a+": x = "+fmt(isolated)+" ÷ "+a+" = "+fmt(x)+".","दोनों पक्षों को "+a+" से भाग दें: x = "+fmt(isolated)+" ÷ "+a+" = "+fmt(x)+"।");
+    add("Check: "+a+" × "+fmt(x)+" "+em[2]+" "+b+" = "+fmt(a*x+signed)+"; the right side is "+rhs+".","जाँच: "+a+" × "+fmt(x)+" "+em[2]+" "+b+" = "+fmt(a*x+signed)+"; दायाँ पक्ष "+rhs+" है।");
+    return done(hi?"रेखीय समीकरण का हल":"Verified linear-equation solution");
+   }
+  }
+  em=question.match(/(-?\d+(?:\.\d+)?)\s*x\s*=\s*(-?\d+(?:\.\d+)?)/i);
+  if(em&&+em[1]!==0){
+   const a=+em[1],b=+em[2],x=b/a;
+   add("Given equation: "+em[0]+".","दिया गया समीकरण: "+em[0]+"।");
+   add("Divide both sides by "+a+".","दोनों पक्षों को "+a+" से भाग दें।");
+   add("x = "+b+" ÷ "+a+" = "+fmt(x)+".","x = "+b+" ÷ "+a+" = "+fmt(x)+"।");
+   return done(hi?"रेखीय समीकरण का हल":"Verified linear-equation solution");
+  }
+ }
+ if(/fraction|भिन्न|अपूर्णांक/.test(t)){
+  const fm=question.match(/(-?\d+)\s*\/\s*(\d+)\s*([+−\-×x*/÷])\s*(-?\d+)\s*\/\s*(\d+)/);
+  if(fm){
+   const a=+fm[1],b=+fm[2],op=fm[3],d=+fm[4],e=+fm[5];
+   if(b!==0&&e!==0){
+    let n,den,operation=op;
+    if(op==="+"||op==="-"||op==="−"){n=a*e+(op==="+"?1:-1)*d*b;den=b*e;}
+    else if(op==="×"||op==="x"||op==="*"){n=a*d;den=b*e;}
+    else if(op==="/"||op==="÷"){if(d===0)n=NaN;else{n=a*e;den=b*d;}}
+    if(Number.isFinite(n)&&Number.isFinite(den)&&den!==0){
+     const gcd=(x,y)=>y?gcd(y,x%y):Math.abs(x),g=gcd(n,den)||1,nn=n/g,dd=den/g;
+     add("Given expression: "+a+"/"+b+" "+operation+" "+d+"/"+e+".","दिया गया व्यंजक: "+a+"/"+b+" "+operation+" "+d+"/"+e+"।");
+     if(op==="+"||op==="-"||op==="−")add("Use the common denominator "+(b*e)+": "+a+"/"+b+" = "+(a*e)+"/"+(b*e)+", and "+d+"/"+e+" = "+(d*b)+"/"+(b*e)+".","समान हर "+(b*e)+" लें: "+a+"/"+b+" = "+(a*e)+"/"+(b*e)+", और "+d+"/"+e+" = "+(d*b)+"/"+(b*e)+"।");
+     if(op==="×"||op==="x"||op==="*")add("Multiply numerators and denominators: ("+a+" × "+d+") / ("+b+" × "+e+") = "+n+"/"+den+".","अंश और हर का गुणा करें: ("+a+" × "+d+") / ("+b+" × "+e+") = "+n+"/"+den+"।");
+     if(op==="/"||op==="÷")add("Multiply by the reciprocal: ("+a+"/"+b+") × ("+e+"/"+d+") = "+n+"/"+den+".","व्युत्क्रम से गुणा करें: ("+a+"/"+b+") × ("+e+"/"+d+") = "+n+"/"+den+"।");
+     if(op==="+"||op==="-"||op==="−")add("Combine the numerators: "+n+"/"+den+".","अंशों की क्रिया करें: "+n+"/"+den+"।");
+     add("Simplify by the common factor "+g+": "+n+"/"+den+" = "+nn+"/"+dd+".","सामान्य गुणनखंड "+g+" से सरल करें: "+n+"/"+den+" = "+nn+"/"+dd+"।");
+     return done(hi?"भिन्नों की चरण-दर-चरण गणना":"Verified fraction calculation");
+    }
+   }
+  }
+ }
  // Arithmetic and geometric number-series patterns.
  if(/series|sequence/.test(t)){
   const m=question.match(/(-?\d+(?:\s*,\s*-?\d+){2,})/);
