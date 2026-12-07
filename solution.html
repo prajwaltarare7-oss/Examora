@@ -175,6 +175,77 @@ async function detailedTopicSteps(topic,q,raw){
   if(m){const x=Number(m[1]),sq=x*x,ans=x*(x-1);return {title:hi?"बीजगणित का हल":"Algebraic solution",steps:[(hi?"दिया है: x = ":"Given: x = ")+x,"x² − x = x(x − 1)","= "+x+"² − "+x,"= "+sq+" − "+x,"= "+ans],diagram:x+" × ("+x+" − 1) = "+ans};}
  }
 
+
+ // Build detailed arithmetic derivations only when the question wording gives all required values.
+ const nums=question.match(/-?\d+(?:\.\d+)?/g)?.map(Number)||[];
+ const fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(4)));
+ if(/percentage|percent|प्रतिशत|टक्के/.test(t)){
+  const m=question.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of|का|की|के|में से)\s*(\d+(?:\.\d+)?)/i);
+  if(m){const p=Number(m[1]),v=Number(m[2]),a=v*p/100;return {title:hi?"प्रतिशत का विस्तृत हल":"Percentage: complete working",steps:[
+   (hi?"दिया है: ":"Given: ")+p+"% of "+v,
+   (hi?"सूत्र: प्रतिशत का मान = (प्रतिशत × कुल संख्या) ÷ 100":"Formula: Required value = (Percentage × Total) ÷ 100",
+   (hi?"मान रखें: ":"Substitute: ")+p+" × "+v+" ÷ 100",
+   (hi?"पहले गुणा करें: ":"Multiply first: ")+fmt(p*v)+" ÷ 100",
+   (hi?"अब 100 से भाग दें: ":"Now divide by 100: ")+fmt(a),
+   (hi?"अंतिम उत्तर: ":"Final answer: ")+fmt(a)
+  ],diagram:p+"%  ×  "+v+"  ÷  100  =  "+fmt(a)}}
+ }
+ if(/simple interest|सरल ब्याज|साधारण ब्याज|सरळ व्याज/.test(t+" "+question.toLowerCase())){
+  const p=question.match(/(?:principal|मूलधन|धनराशि)\D{0,12}(\d+(?:\.\d+)?)/i)?.[1];
+  const r=question.match(/(?:rate|दर|ब्याज दर)\D{0,12}(\d+(?:\.\d+)?)/i)?.[1];
+  const tm=question.match(/(?:time|समय|कालावधी)\D{0,12}(\d+(?:\.\d+)?)/i)?.[1];
+  if(p&&r&&tm){const P=+p,R=+r,T=+tm,si=P*R*T/100;return {title:hi?"साधारण ब्याज का पूरा हल":"Simple interest: complete working",steps:[
+   (hi?"मूलधन (P) = ":"Principal (P) = ")+P,(hi?"दर (R) = ":"Rate (R) = ")+R+"%",(hi?"समय (T) = ":"Time (T) = ")+T,
+   (hi?"सूत्र: SI = (P × R × T) ÷ 100":"Formula: SI = (P × R × T) ÷ 100",
+   "SI = ("+P+" × "+R+" × "+T+") ÷ 100",
+   "SI = "+fmt(P*R*T)+" ÷ 100 = "+fmt(si),
+   (hi?"कुल राशि = मूलधन + ब्याज = ":"Amount = Principal + Interest = ")+P+" + "+fmt(si)+" = "+fmt(P+si)
+  ],diagram:"P = "+P+"   R = "+R+"%   T = "+T+" years\nSimple Interest = "+fmt(si)}} 
+ }
+ if(/average|औसत|सरासरी/.test(t+" "+question.toLowerCase())){
+  const list=question.match(/(?:average|औसत|सरासरी)[^0-9-]*((-?\d+(?:\.\d+)?\s*[,،]\s*)+-?\d+(?:\.\d+)?)/i);
+  if(list){const a=list[1].split(/[,،]/).map(Number),sum=a.reduce((x,y)=>x+y,0),avg=sum/a.length;return {title:hi?"औसत का पूरा हल":"Average: complete working",steps:[
+   (hi?"दी गई संख्याएँ: ":"Given values: ")+a.join(", "),
+   (hi?"योग: ":"Sum: ")+a.join(" + ")+" = "+fmt(sum),
+   (hi?"कुल संख्याएँ: ":"Number of values: ")+a.length,
+   (hi?"सूत्र: औसत = योग ÷ कुल संख्याएँ":"Formula: Average = Sum ÷ Number of values"),
+   "Average = "+fmt(sum)+" ÷ "+a.length+" = "+fmt(avg)
+  ],diagram:fmt(sum)+" ÷ "+a.length+" = "+fmt(avg)}}
+ }
+ if(/profit|loss|लाभ|हानि|नफा|तोटा/.test(t+" "+question.toLowerCase())){
+  const cp=question.match(/(?:cost price|cp|क्रय मूल्य|खरीद मूल्य)\D{0,15}(\d+(?:\.\d+)?)/i)?.[1];
+  const sp=question.match(/(?:selling price|sp|विक्रय मूल्य|बेचने का मूल्य)\D{0,15}(\d+(?:\.\d+)?)/i)?.[1];
+  if(cp&&sp){const C=+cp,S=+sp,d=Math.abs(S-C),pct=d/C*100,profit=S>C;return {title:hi?"लाभ-हानि का पूरा हल":"Profit and loss: complete working",steps:[
+   (hi?"क्रय मूल्य (CP) = ":"Cost Price (CP) = ")+C,
+   (hi?"विक्रय मूल्य (SP) = ":"Selling Price (SP) = ")+S,
+   (hi?(profit?"लाभ = SP − CP":"हानि = CP − SP"):(profit?"Profit = SP − CP":"Loss = CP − SP")),
+   (profit?S+" − "+C:C+" − "+S)+" = "+fmt(d),
+   (hi?"प्रतिशत = (लाभ/हानि ÷ CP) × 100":"Percentage = (Profit/Loss ÷ CP) × 100"),
+   "("+fmt(d)+" ÷ "+C+") × 100 = "+fmt(pct)+"%"
+  ],diagram:(profit?"SP > CP → PROFIT":"SP < CP → LOSS")+"\nDifference = "+fmt(d)+"\nPercentage = "+fmt(pct)+"%"}}
+ }
+ if(/time and work|काम|कार्य|नल और टंकी|pipes/.test(t+" "+question.toLowerCase())){
+  const m=question.match(/(?:A|एक व्यक्ति)\D{0,20}(\d+(?:\.\d+)?)\s*(?:days?|दिन).*?(?:B|दूसरा व्यक्ति)\D{0,20}(\d+(?:\.\d+)?)\s*(?:days?|दिन)/i);
+  if(m){const a=+m[1],b=+m[2],rate=1/a+1/b,total=1/rate;return {title:hi?"समय और कार्य का पूरा हल":"Time and work: complete working",steps:[
+   (hi?"A का 1 दिन का काम = ":"A's one-day work = ")+"1/"+a,
+   (hi?"B का 1 दिन का काम = ":"B's one-day work = ")+"1/"+b,
+   (hi?"दोनों का 1 दिन का काम = ":"Combined one-day work = ")+"1/"+a+" + 1/"+b+" = "+fmt(rate),
+   (hi?"कुल समय = 1 ÷ एक दिन का काम":"Total time = 1 ÷ combined one-day work"),
+   "1 ÷ ("+fmt(rate)+") = "+fmt(total)+" days"
+  ],diagram:"A: 1/"+a+" work/day\nB: 1/"+b+" work/day\nTogether: "+fmt(rate)+" work/day"}}
+ }
+ if(/ratio|अनुपात|गुणोत्तर/.test(t+" "+question.toLowerCase())){
+  const m=question.match(/(\d+)\s*:\s*(\d+)[^\d]{1,35}(\d+(?:\.\d+)?)/);
+  if(m){const a=+m[1],b=+m[2],total=+m[3],unit=total/(a+b);return {title:hi?"अनुपात का पूरा हल":"Ratio: complete working",steps:[
+   (hi?"दिया अनुपात = ":"Given ratio = ")+a+":"+b,
+   (hi?"कुल भाग = ":"Total parts = ")+a+" + "+b+" = "+(a+b),
+   (hi?"एक भाग का मान = कुल राशि ÷ कुल भाग":"Value of one part = Total amount ÷ Total parts"),
+   total+" ÷ "+(a+b)+" = "+fmt(unit),
+   (hi?"पहला हिस्सा = ":"First share = ")+a+" × "+fmt(unit)+" = "+fmt(a*unit),
+   (hi?"दूसरा हिस्सा = ":"Second share = ")+b+" × "+fmt(unit)+" = "+fmt(b*unit)
+  ],diagram:a+" parts : "+b+" parts\n1 part = "+fmt(unit)}}
+ }
+
  const alpha=Array.from({length:26},(_,i)=>String.fromCharCode(65+i));
  if(/alphabet|coding|decoding/.test(t)){
   const seqMatch=question.match(/(?:series|sequence|letter)\s*[:\-]?\s*([A-Z](?:\s*,\s*[A-Z]){2,})/i)||question.match(/:\s*([A-Z](?:\s*,\s*[A-Z]){2,})/i);
