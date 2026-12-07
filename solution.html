@@ -217,6 +217,7 @@ async function render(){
  sol+='<p class="step-note">'+esc(hi?'प्रत्येक गणना आधीच्या टप्प्यातून आली आहे का ते तपासा.':'Check that every calculation follows from the previous step.')+'</p></div>';
  sol+='</section><section class="paper"><div class="step"><h4>4. '+esc(labels.diagram)+'</h4><div class="diagram">'+esc(detailed?.diagram||diagram)+'</div></div>';
  sol+='<div class="step"><h4>5. '+esc(labels.why)+'</h4><p>'+esc(hi?'प्रश्नात दिलेल्या अटींवरच ही पद्धत लागू केली आहे. प्रत्येक गणना/नियम वरच्या टप्प्यांमध्ये तपासा.':'This method uses only the conditions stated in the question. Check each calculation or deduction in the steps above.')+'</p><p><b>'+esc(labels.answer)+': '+esc(correctText)+'</b></p></div>';
+ sol+='</section>';
  box.innerHTML=sol;
  await translateSolutionTree(box);
  document.getElementById("prev").textContent="Previous";document.getElementById("next").textContent="Next";document.getElementById("back").textContent="Back to Result";
