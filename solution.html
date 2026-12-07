@@ -47,7 +47,7 @@ async function translateSolutionTree(root){
  while(walker.nextNode()){
   const n=walker.currentNode, value=n.nodeValue||"";
   const hasLatin=/[A-Za-z]{3}/.test(value), hasDevanagari=/[\u0900-\u097F]/.test(value);
-  if((target==="hi"&&(hasLatin||hasDevanagari))||(target==="en"&&hasDevanagari))nodes.push(n);
+  if((target==="hi"&&hasLatin)||(target==="en"&&hasDevanagari))nodes.push(n);
  }
  for(const node of nodes){
   const original=node.nodeValue;
@@ -57,14 +57,14 @@ async function translateSolutionTree(root){
    let translated=localStorage.getItem(key);
    if(!translated){
     const response=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+target+"&dt=t&q="+encodeURIComponent(original),{cache:"force-cache"});
-    if(!response.ok)continue;
+    if(!response.ok)throw new Error("Translation service unavailable");
     const result=await response.json();
     translated=Array.isArray(result[0])?result[0].map(x=>x[0]||"").join(""):"";
-    if(!translated)continue;
+    if(!translated)throw new Error("Translation returned empty text");
     try{localStorage.setItem(key,translated)}catch(e){}
    }
    if(node.isConnected)node.nodeValue=translated;
-  }catch(e){}
+  }catch(e){throw e;}
  }
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -199,6 +199,7 @@ async function detailedTopicSteps(topic,q,raw){
 }
 
 async function render(){
+ if(hi){area.style.visibility="hidden";box.style.visibility="hidden";}
  const q=data.questions[index],chosen=data.answers?.[index],correctText=String.fromCharCode(65+q.correct)+". "+q.opts[q.correct],topic=String(data.topic||""),raw=String(q.solution||"");
  document.getElementById("counter").textContent=(hi?"प्रश्न ":"QUESTION ")+(index+1)+" / "+data.questions.length;document.getElementById("bar").style.width=((index+1)/data.questions.length*100)+"%";
  area.innerHTML="";const spent=Number(data.questionTimes?.[index]||0),secs=Math.floor(spent/1000);let html='<div class="time">'+esc(labels.time)+': '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,"0")+'</div><h2>'+esc(q.question)+'</h2>';
@@ -218,7 +219,8 @@ async function render(){
  sol+='<div class="step"><h4>5. '+esc(labels.why)+'</h4><p>'+esc(hi?'प्रश्नात दिलेल्या अटींवरच ही पद्धत लागू केली आहे. प्रत्येक गणना/नियम वरच्या टप्प्यांमध्ये तपासा.':'This method uses only the conditions stated in the question. Check each calculation or deduction in the steps above.')+'</p><p><b>'+esc(labels.answer)+': '+esc(correctText)+'</b></p></div>';
  sol+='</section>';
  box.innerHTML=sol;
- await translateSolutionTree(box);
+ if(hi){try{await translateSolutionTree(box);}catch(e){box.innerHTML='<section class="paper"><h3>हिंदी समाधान लोड नहीं हो पाया</h3><p>कृपया इंटरनेट कनेक्शन जाँचें और समाधान पेज फिर से खोलें।</p></section>';}}
+ area.style.visibility="visible";box.style.visibility="visible";
  document.getElementById("prev").textContent="Previous";document.getElementById("next").textContent="Next";document.getElementById("back").textContent="Back to Result";
  document.getElementById("prev").disabled=index===0;document.getElementById("next").disabled=index===data.questions.length-1;
 }
