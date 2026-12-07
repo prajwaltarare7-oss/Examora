@@ -556,8 +556,8 @@ function expandWorkedSolution(q,subject){
  const isHi=false;
  const steps=[];
  const add=(label,detail)=>steps.push(label+" — "+detail);
- const series=question.match(/(?:next number|missing number|next letter)[^:]*:?\\s*([A-Z0-9▲●■◆,\\s]+?)(?:,\\s*\\?|\\?)$/i);
- const numberList=question.match(/(?:number|series|missing number|next number)[^:]*:?\\s*(-?\\d+(?:\\s*,\\s*-?\\d+){2,})/i)||question.match(/(-?\\d+(?:\\s*,\\s*-?\\d+){2,})\\s*,\\s*\\?/);
+ const series=question.match(/(?:next number|missing number|next letter)[^:]*:?\s*([A-Z0-9▲●■◆,\s]+?)(?:,\s*\?|\?)$/i);
+ const numberList=question.match(/(?:number|series|missing number|next number)[^:]*:?\s*(-?\d+(?:\s*,\s*-?\d+){2,})/i)||question.match(/(-?\d+(?:\s*,\s*-?\d+){2,})\s*,\s*\?/);
  if(numberList){
   const nums=numberList[1].split(",").map(x=>Number(x.trim())),d=nums.slice(1).map((v,i)=>v-nums[i]),ratios=nums.slice(1).map((v,i)=>nums[i]!==0?v/nums[i]:NaN);
   add("Given terms",nums.join(", "));
@@ -566,7 +566,7 @@ function expandWorkedSolution(q,subject){
   else if(ratios.every(x=>x===ratios[0])){add("Identify the rule","Each term is multiplied by "+ratios[0]+".");add("Calculate next term",nums.at(-1)+" × "+ratios[0]+" = "+(nums.at(-1)*ratios[0]));}
   else add("Pattern check","The differences are not constant. Use the question-specific rule: "+original);
  }
- const alphabet=question.match(/(?:next letter|alphabet series)[^:]*:?\\s*([A-Z](?:\\s*,\\s*[A-Z]){2,})/i);
+ const alphabet=question.match(/(?:next letter|alphabet series)[^:]*:?\s*([A-Z](?:\s*,\s*[A-Z]){2,})/i);
  if(alphabet){
   const letters=alphabet[1].split(",").map(s=>s.trim().toUpperCase()),pos=letters.map(s=>s.charCodeAt(0)-64),diff=pos.slice(1).map((v,i)=>v-pos[i]);
   add("Given letters",letters.join(" → "));
@@ -575,8 +575,8 @@ function expandWorkedSolution(q,subject){
   if(diff.every(v=>v===diff[0]))add("Find next letter","Last position "+pos.at(-1)+" + "+diff[0]+" = "+(pos.at(-1)+diff[0])+" → "+answer);
   else add("Check the jump pattern","Compare successive jumps: "+diff.join(", ")+". "+original);
  }
- const shift=question.match(/each letter (?:is )?moved? (\\w+) places? forward/i)||question.match(/each letter is replaced by the next letter/i);
- const code=question.match(/(?:how is|code)\\s+([A-Z]{2,})\\s+(?:coded|written)/i);
+ const shift=question.match(/each letter (?:is )?moved? (\w+) places? forward/i)||question.match(/each letter is replaced by the next letter/i);
+ const code=question.match(/(?:how is|code)\s+([A-Z]{2,})\s+(?:coded|written)/i);
  if(code){
   const word=code[1].toUpperCase(),n=shift?(Number(shift[1])||({one:1,two:2,three:3}[shift[1].toLowerCase()]||1)):1;
   add("Given word",word);
@@ -597,22 +597,22 @@ function expandWorkedSolution(q,subject){
   else add("Apply the required property","The requested property is matched to the solid: "+original);
  }
  if(/faces east|walks? .*north|walks? .*south|starting point/.test(question)&&/m north|m south|m east|m west/.test(question)){
-  const moves=[...question.matchAll(/(\\d+)\\s*m\\s*(north|south|east|west)/gi)].map(m=>({n:Number(m[1]),d:m[2].toLowerCase()}));
+  const moves=[...question.matchAll(/(\d+)\s*m\s*(north|south|east|west)/gi)].map(m=>({n:Number(m[1]),d:m[2].toLowerCase()}));
   if(moves.length){add("List each movement",moves.map(m=>m.n+" m "+m.d).join(" → "));const ns=moves.filter(m=>m.d==="north").reduce((s,m)=>s+m.n,0),ss=moves.filter(m=>m.d==="south").reduce((s,m)=>s+m.n,0),ee=moves.filter(m=>m.d==="east").reduce((s,m)=>s+m.n,0),ww=moves.filter(m=>m.d==="west").reduce((s,m)=>s+m.n,0);add("Combine opposite directions","North − South = "+ns+" − "+ss+" = "+(ns-ss)+" m; East − West = "+ee+" − "+ww+" = "+(ee-ww)+" m.");add("Find net position","Vertical displacement "+(ns-ss)+" m; horizontal displacement "+(ee-ww)+" m.");add("Conclusion","Compare the remaining displacement with the options. "+original);}
  }
  if(/Let number be|number is multiplied|number is doubled|★/.test(question+" "+original)){
-  const eq=original.match(/(\\d+)\\s*N\\s*\\+\\s*(\\d+)\\s*=\\s*(\\d+)/);
+  const eq=original.match(/(\d+)\s*N\s*\+\s*(\d+)\s*=\s*(\d+)/);
   if(eq){const [,a,b,total]=eq;add("Form the equation",a+"N + "+b+" = "+total);add("Remove the added value",a+"N = "+total+" − "+b+" = "+(Number(total)-Number(b)));add("Divide by the coefficient","N = "+(Number(total)-Number(b))+" ÷ "+a+" = "+answer);}
   else add("Apply the defined operation",original);
  }
  if(!steps.length){
-  const chunks=original.split(/;\\s*|\\n+/).map(s=>s.trim()).filter(Boolean);
+  const chunks=original.split(/;\s*|\n+/).map(s=>s.trim()).filter(Boolean);
   add("Read the condition","Identify the exact relationship or rule stated in the question.");
   chunks.forEach((s,i)=>add("Apply the rule — step "+(i+1),s));
   if(!chunks.length)add("Working required","This item needs a question-specific derivation; the stored data currently gives only the final answer.");
  }
  add("Verify the answer","Check each step against the original question. The derived result must match option "+answer+".");
- return "DETAILED "+(subject==="Mathematics"?"MATHEMATICAL WORKING":"REASONING WORKING")+"\\n\\nQUESTION\\n"+question+"\\n\\nQUESTION TYPE\\n"+kind+"\\n\\nSTEP-BY-STEP SOLUTION\\n"+steps.map((s,i)=>(i+1)+". "+s).join("\\n")+"\\n\\nFINAL ANSWER\\n"+answer;
+ return "DETAILED "+(subject==="Mathematics"?"MATHEMATICAL WORKING":"REASONING WORKING")+"\n\nQUESTION\n"+question+"\n\nQUESTION TYPE\n"+kind+"\n\nSTEP-BY-STEP SOLUTION\n"+steps.map((s,i)=>(i+1)+". "+s).join("\n")+"\n\nFINAL ANSWER\n"+answer;
 }
 function build(seed){return Array.from({length:20},(_,i)=>{let q=qmake(seed,i);let correct=String(q.opts[q.correct]);let uniq=[...new Set(q.opts.map(String))];if(uniq.length<4){let base=Number(correct);let candidates=Number.isFinite(base)?[base+1,base-1,base+2,base-2,base+3,base-3].map(String):["Cannot be determined","None of these","All of these","Insufficient data"];for(const candidate of candidates){if(!uniq.includes(candidate)&&uniq.length<4)uniq.push(candidate)}}let opts=uniq.slice(0,4),rr=rng(seed*7919+i*104729+53);for(let j=opts.length-1;j>0;j--){let k=Math.floor(rr()*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]]}q.opts=opts;q.correct=q.opts.indexOf(correct);if(q.correct<0)q.correct=0;q.solution=expandWorkedSolution(q,"Reasoning");return q})}
 const hindiTranslationCache=window.__examoraHindiTranslationCache||(window.__examoraHindiTranslationCache={});
