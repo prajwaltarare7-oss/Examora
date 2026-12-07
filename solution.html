@@ -51,6 +51,15 @@ main{max-width:850px!important;gap:12px!important}
 
 /* Render stored calculations as notebook-style lines, without artificial numbered labels */
 .paper .equation-line{background:transparent!important;border:0!important;border-bottom:1px solid #ffffff20!important;border-radius:0!important;border-left:0!important;text-align:center!important;font-family:Georgia,serif!important;font-size:clamp(17px,4.2vw,22px)!important;line-height:1.9!important;padding:8px 4px!important;margin:3px 0!important;color:#f8faff!important}
+
+/* Clean handwritten-notebook solution: no artificial numbered substeps */
+.notebook-paper{background:linear-gradient(160deg,#071326,#0b1b31)!important;border:1.5px solid #168cff!important;border-radius:16px!important;padding:18px 14px!important}
+.notebook-heading{margin:18px 0 7px;color:#ffe51b;font-weight:800;font-size:16px}
+.notebook-heading:first-child{margin-top:0}
+.notebook-paper .worked-line{font-size:clamp(17px,4vw,21px)!important;line-height:1.9!important;padding:5px 4px!important;text-align:left!important;color:#f8faff!important}
+.notebook-paper .equation-line{text-align:center!important;border-bottom:1px solid #ffffff20!important;font-family:Georgia,serif!important}
+.notebook-paper .formula{white-space:pre-line;text-align:center!important;font-size:clamp(17px,4vw,21px)!important;line-height:1.9!important}
+.notebook-paper .final-answer{display:inline-block;margin-top:8px;padding:10px 18px;border:2px solid #00df65;border-radius:14px;background:#052b20;color:#fff;font-size:22px;font-weight:800}
 </style></head><body><main>
 <div class="brandbar"><div><div class="brandname">🎓 EXAM<span>ORA</span></div><div class="brandtag">Practice • Prepare • Excel</div></div><div class="subjecttag">▦ Mathematics / Reasoning</div></div>
 <div class="panel"><div class="head"><b id="counter">Question</b><b id="testName">EXAMORA • SOLUTION</b></div><div class="progress"><div id="bar"></div></div></div>
@@ -236,17 +245,15 @@ async function render(){
  const formula=topicRule(topic),diagram=makeDiagram(topic,q),detailed=await detailedTopicSteps(topic,q,raw);
  const normalizedRaw=raw.replace(/\\\\n/g,"\n").replace(/\\n/g,"\n").replace(/\\\\t/g," ").replace(/\\t/g," ");
  const parts=normalizedRaw.split(/;\\s*|\\n+/).map(x=>x.trim()).filter(x=>x&&!/^(DETAILED MATHEMATICAL SOLUTION|QUESTION|TOPIC|FORMULA AND STEP-BY-STEP WORKING|FINAL ANSWER)$/i.test(x));
- let sol='<h3>'+esc(labels.title)+'</h3><section class="paper">';
- sol+='<div class="step"><h4>1. '+esc(labels.given)+'</h4><div class="worked-line">'+esc(q.question)+'</div><p class="step-note">'+esc(hi?'प्रश्नातील दिलेली माहिती आणि नेमके काय शोधायचे आहे ते आधी ओळखा.':'First identify the given information and exactly what the question asks you to find.')+'</p></div>';
- sol+='<div class="step"><h4>2. '+esc(labels.rule)+'</h4><div class="formula">'+esc(formula)+'</div><p class="step-note">'+esc(hi?'हा नियम या प्रश्नाला का लागू होतो ते दिलेल्या माहितीशी जोडून पाहा.':'Match the rule to the information given in this question before calculating.')+'</p></div>';
- sol+='<div class="step"><h4>3. '+esc(labels.work)+'</h4>';
- if(detailed){sol+='<p><b>'+esc(detailed.title)+'</b></p>';detailed.steps.forEach((s,i)=>{sol+='<div class="worked-line"><b>'+(hi?'पायरी ':'Step ')+(i+1)+':</b> '+esc(s)+'</div>'})}
- if(parts.length){parts.forEach((p)=>{sol+='<div class="worked-line equation-line">'+esc(p)+'</div>'})}
- if(!parts.length&&!detailed)sol+='<div class="worked-line">'+esc(hi?'या प्रश्नासाठी स्वतंत्र गणना उपलब्ध नाही. योग्य उत्तराचा अंदाज न बांधता प्रश्नसंचातील मूळ स्पष्टीकरण तपासणे आवश्यक आहे.':'The stored question data does not contain enough working to show a reliable calculation. The original explanation needs to be added for this question.')+'</div>';
- sol+='<p class="step-note">'+esc(hi?'प्रत्येक गणना आधीच्या टप्प्यातून आली आहे का ते तपासा.':'Check that every calculation follows from the previous step.')+'</p></div>';
- sol+='</section><section class="paper"><div class="step"><h4>4. '+esc(labels.diagram)+'</h4><div class="diagram">'+esc(detailed?.diagram||diagram)+'</div></div>';
- sol+='<div class="step"><h4>5. '+esc(labels.why)+'</h4><p>'+esc(hi?'प्रश्नात दिलेल्या अटींवरच ही पद्धत लागू केली आहे. प्रत्येक गणना/नियम वरच्या टप्प्यांमध्ये तपासा.':'This method uses only the conditions stated in the question. Check each calculation or deduction in the steps above.')+'</p><p><b>'+esc(labels.answer)+': '+esc(correctText)+'</b></p></div>';
- sol+='</section>';
+ let sol='<h3>'+esc(labels.title)+'</h3><section class="paper notebook-paper">';
+ sol+='<div class="notebook-heading">'+esc(hi?'दिया गया प्रश्न':'Given question')+'</div><div class="worked-line">'+esc(q.question)+'</div>';
+ sol+='<div class="notebook-heading">'+esc(hi?'सूत्र':'Formula')+'</div><div class="formula">'+esc(formula)+'</div>';
+ sol+='<div class="notebook-heading">'+esc(hi?'हल':'Working')+'</div>';
+ if(detailed){detailed.steps.forEach(s=>{sol+='<div class="worked-line equation-line">'+esc(s)+'</div>'})}
+ if(parts.length){parts.forEach(p=>{sol+='<div class="worked-line equation-line">'+esc(p)+'</div>'})}
+ if(!parts.length&&!detailed){sol+='<div class="worked-line">'+esc(hi?'इस प्रश्न की पूरी गणना उपलब्ध नहीं है।':'A complete verified derivation is not available for this question.')+'</div>'}
+ if(detailed?.diagram && !/GIVEN DATA|SELECT RULE|FORMULA|→.*→/.test(detailed.diagram)){sol+='<div class="notebook-heading">'+esc(hi?'आकृति':'Diagram')+'</div><div class="diagram">'+esc(detailed.diagram)+'</div>'}
+ sol+='<div class="notebook-heading">'+esc(hi?'अंतिम उत्तर':'Final answer')+'</div><div class="final-answer">'+esc(correctText)+'</div></section>';
  box.innerHTML=sol;
  if(hi){try{await translateSolutionTree(box);}catch(e){box.innerHTML='<section class="paper"><h3>हिंदी समाधान लोड नहीं हो पाया</h3><p>कृपया इंटरनेट कनेक्शन जाँचें और समाधान पेज फिर से खोलें।</p></section>';}}
  area.style.visibility="visible";box.style.visibility="visible";
