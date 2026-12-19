@@ -801,7 +801,7 @@ async function render(){
  const parts=normalizedRaw.split(/;\s*|\n+/).map(x=>x.trim()).filter(x=>x&&!/^(DETAILED MATHEMATICAL SOLUTION|QUESTION|TOPIC|FORMULA AND STEP-BY-STEP WORKING|FINAL ANSWER)$/i.test(x));
  let sol='<h3>'+esc(labels.title)+'</h3><section class="paper notebook-paper">';
  sol+='<div class="notebook-heading">'+esc(hi?'दिया गया प्रश्न':'Given question')+'</div><div class="worked-line">'+esc(q.question)+'</div>';
- const givenValues=[...String(q.question||'').matchAll(/₹?\\d+(?:,\\d{3})*(?:\\.\\d+)?\\s*%?/g)].map(m=>m[0]);
+ const givenValues=[...String(q.question||'').matchAll(/₹?\d+(?:,\d{3})*(?:\.\d+)?\s*%?/g)].map(m=>m[0]);
  if(givenValues.length){sol+='<div class="notebook-heading">'+esc(hi?'प्रश्नातील दिलेली मूल्ये':'Values given in the question')+'</div><div class="worked-line">'+esc([...new Set(givenValues)].join('  •  '))+'</div>';}
  if(formula){sol+='<div class="notebook-heading">'+esc(hi?'लागणारे सूत्र / नियम':'Formula / rule to apply')+'</div><div class="formula">'+esc(formula)+'</div>';}
  sol+='<div class="notebook-heading">'+esc(hi?'सविस्तर पायरीवार सोडवणूक':'Detailed step-by-step working')+'</div>';
