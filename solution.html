@@ -790,6 +790,34 @@ function detailedTopicSteps(topic,q,raw){
  }
  return null;
 }
+function methodReason(topic,q){
+ const t=String(topic||'').toLowerCase();
+ const rules=[
+ [/percentage/,'A percentage compares a part with the whole out of 100. Convert the stated change or fraction to this common base before calculating.'],
+ [/profit|loss/,'Profit or loss is measured against Cost Price, because Cost Price is the amount invested. First compare Selling Price with Cost Price.'],
+ [/discount/,'Discount is calculated on Marked Price. Subtract the discount from Marked Price to obtain Selling Price.'],
+ [/simple interest/,'Simple interest is calculated on the original principal for every time period; the principal does not increase after each period.'],
+ [/compound interest/,'Compound interest is calculated on the updated amount each period, so each period interest becomes part of the next principal.'],
+ [/time and work|pipes/,'Work is compared by the fraction completed in one unit of time. Combining workers or pipes means combining their rates, not their times.'],
+ [/time and distance|speed|train|boat/,'Distance, speed and time are linked by D = S × T. Convert units first so the quantities use compatible units.'],
+ [/average/,'An average distributes the total equally across the observations; therefore total = average × count.'],
+ [/ratio|partnership/,'A ratio compares quantities in equal-sized parts. Find the value of one part before finding the required share.'],
+ [/number system|hcf|lcm/,'Prime factorisation exposes the building blocks of each number. HCF uses shared factors at the smallest powers; LCM uses every factor at the greatest powers.'],
+ [/series/,'A series question asks for a rule that consistently transforms one term into the next. Check differences, ratios and alternating positions before extending it.'],
+ [/coding|alphabet/,'The code preserves a repeatable relationship between letters or their alphabet positions. Identify the transformation, then apply the same one.'],
+ [/direction|orientation/,'Each turn changes the facing direction, while each movement changes position. Track facing and displacement separately.'],
+ [/blood relation|relationship/,'Trace each relationship from the speaker viewpoint in order. A small family tree prevents reversing the relationship.'],
+ [/syllogism|venn/,'A conclusion is valid only if it must follow from the given set relationships. A Venn diagram makes the allowed and excluded regions visible.'],
+ [/ranking|position|placement/,'Convert all positions to the same reference side before combining them. This avoids mixing ranks measured from opposite ends.'],
+ [/sitting arrangement|puzzle/,'Place fixed clues first, then apply each relative clue while checking all conditions.'],
+ [/mirror|water image|spatial|figural|paper folding/,'Track the transformation: mirror images reverse left and right, water images reverse top and bottom, and folds duplicate positions across fold lines.'],
+ [/mathematical operations|simplification/,'Replace coded symbols with their stated operations first, then follow operation precedence (BODMAS).']
+ ];
+ for(const [re,reason] of rules){if(re.test(t))return reason;}
+ if(/odd one|classification|similarities|discrimination/.test(t))return 'Compare every item using one clearly stated property. The correct choice is the only one that does not satisfy the common rule.';
+ if(/analogy/.test(t))return 'Identify the exact relationship in the first pair, then apply that same relationship to the second pair.';
+ return 'Use only the information stated in the question. Identify the rule, apply it consistently, and verify that the result matches every condition.';
+}
 async function render(){
  const q=data.questions[index],chosen=data.answers?.[index],correctText=String.fromCharCode(65+q.correct)+". "+q.opts[q.correct],topic=String(data.topic||""),raw=String(q.solution||"");
  document.getElementById("counter").textContent=(hi?"प्रश्न ":"QUESTION ")+(index+1)+" / "+data.questions.length;document.getElementById("bar").style.width=((index+1)/data.questions.length*100)+"%";
@@ -804,6 +832,7 @@ async function render(){
  const givenValues=[...String(q.question||'').matchAll(/₹?\d+(?:,\d{3})*(?:\.\d+)?\s*%?/g)].map(m=>m[0]);
  if(givenValues.length){sol+='<div class="notebook-heading">'+esc(hi?'प्रश्नातील दिलेली मूल्ये':'Values given in the question')+'</div><div class="worked-line">'+esc([...new Set(givenValues)].join('  •  '))+'</div>';}
  if(formula){sol+='<div class="notebook-heading">'+esc(hi?'लागणारे सूत्र / नियम':'Formula / rule to apply')+'</div><div class="formula">'+esc(formula)+'</div>';}
+ sol+='<div class="notebook-heading">'+esc(hi?'यह तरीका क्यों लागू होता है':'Why this method applies')+'</div><div class="worked-line">'+esc(methodReason(topic,q))+'</div>';
  sol+='<div class="notebook-heading">'+esc(hi?'सविस्तर पायरीवार सोडवणूक':'Detailed step-by-step working')+'</div>';
  // Combine topic-specific derivation with the generator's exact answer explanation.
  // This preserves concrete values while adding the missing intermediate reasoning.
