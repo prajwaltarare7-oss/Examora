@@ -818,6 +818,30 @@ function methodReason(topic,q){
  if(/analogy/.test(t))return 'Identify the exact relationship in the first pair, then apply that same relationship to the second pair.';
  return 'Use only the information stated in the question. Identify the rule, apply it consistently, and verify that the result matches every condition.';
 }
+function shortcutGuidance(topic){
+ const t=String(topic||'').toLowerCase();
+ const rules=[
+ [/percentage/,'Use 10%, 5%, 1% or fraction conversion when the percentage is simple. Avoid a shortcut when successive percentage changes use different bases; calculate each change on its correct base.'],
+ [/profit|loss|discount/,'Use the ratio method when CP, SP or marked price has a clean percentage relation. Avoid mixing discount on marked price with profit percentage on cost price.'],
+ [/simple interest/,'Use the direct SI formula when principal, rate and time are constant. Do not use it for compound growth or changing principals.'],
+ [/compound interest/,'Use the year-by-year amount method for a small number of years, or the power formula when rate and compounding period are constant. Do not apply SI to a compound-interest question.'],
+ [/time and work|pipes/,'Use LCM of completion times to assign total work when times are whole numbers. Avoid adding the times; add or subtract work rates instead.'],
+ [/speed|distance|train|boat/,'Use relative speed for meeting or crossing questions after deciding whether motion is in the same or opposite direction. Avoid it when the question asks for an individual journey time.'],
+ [/average/,'Use the assumed-mean or deviation shortcut when values are close together. For a small list, direct sum divided by count is safer.'],
+ [/ratio|partnership/,'Use total-parts division when the whole is known. In partnership, include both capital and time; do not compare investment amounts alone if durations differ.'],
+ [/hcf|lcm|number system/,'Use prime factorisation or a divisibility shortcut only when the numbers fit it. HCF takes minimum common powers; LCM takes maximum powers.'],
+ [/series/,'Use differences and ratios first, then alternating positions or second differences. Never assume a pattern from only one gap; check it against every given term.'],
+ [/direction/,'Use a small compass sketch for multiple turns and movements. Avoid tracking only the final facing direction when the question asks for distance or position.'],
+ [/ranking|position|placement/,'Use Total = left rank + right rank − 1 when both ranks refer to the same person. Do not subtract 1 if the question asks for people strictly between two positions.'],
+ [/blood relation/,'Use a family tree for multi-generation clues. Do not infer gender unless the wording explicitly gives it.'],
+ [/coding|alphabet/,'Use A=1 to Z=26 position conversion for letter shifts. Check wrap-around after Z and keep the original letter order.'],
+ [/venn|syllogism/,'Draw circles or a set diagram for overlapping groups. Do not treat a possible overlap as a guaranteed relationship.'],
+ [/analogy|classification|similarities/,'State the relationship in words before selecting an option. Avoid choosing an analogy based only on surface similarity.'],
+ [/mirror|paper folding|non-verbal|figural/,'Use a quick sketch and mark the fold or mirror line. Do not rotate a figure unless the question says rotation is allowed.']
+ ];
+ for(const [re,guide] of rules){if(re.test(t))return guide;}
+ return 'Use a shortcut only after confirming that its conditions match the question. If a shortcut hides a step or creates ambiguity, use the full method and verify the result.';
+}
 async function render(){
  const q=data.questions[index],chosen=data.answers?.[index],correctText=String.fromCharCode(65+q.correct)+". "+q.opts[q.correct],topic=String(data.topic||""),raw=String(q.solution||"");
  document.getElementById("counter").textContent=(hi?"प्रश्न ":"QUESTION ")+(index+1)+" / "+data.questions.length;document.getElementById("bar").style.width=((index+1)/data.questions.length*100)+"%";
@@ -833,6 +857,7 @@ async function render(){
  if(givenValues.length){sol+='<div class="notebook-heading">'+esc(hi?'प्रश्नातील दिलेली मूल्ये':'Values given in the question')+'</div><div class="worked-line">'+esc([...new Set(givenValues)].join('  •  '))+'</div>';}
  if(formula){sol+='<div class="notebook-heading">'+esc(hi?'लागणारे सूत्र / नियम':'Formula / rule to apply')+'</div><div class="formula">'+esc(formula)+'</div>';}
  sol+='<div class="notebook-heading">'+esc(hi?'यह तरीका क्यों लागू होता है':'Why this method applies')+'</div><div class="worked-line">'+esc(methodReason(topic,q))+'</div>';
+ sol+='<div class="notebook-heading">'+esc(hi?'शॉर्टकट और उसका सही उपयोग':'Shortcut and when to use it')+'</div><div class="worked-line">'+esc(shortcutGuidance(topic))+'</div>';
  sol+='<div class="notebook-heading">'+esc(hi?'सविस्तर पायरीवार सोडवणूक':'Detailed step-by-step working')+'</div>';
  // Combine topic-specific derivation with the generator's exact answer explanation.
  // This preserves concrete values while adding the missing intermediate reasoning.
