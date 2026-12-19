@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>EXAMORA | SSC GD Reasoning</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f4f7ff;font-family:Arial,sans-serif}header{padding:16px 18px;background:#101b2d;border-bottom:1px solid #ffffff22;display:flex;justify-content:space-between;align-items:center}a{color:#65d6c4;text-decoration:none}main{max-width:900px;margin:auto;padding:22px 15px}.muted{color:#aab8cc}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{display:block;background:#17243a;border:1px solid #ffffff22;border-radius:14px;padding:16px;color:#f4f7ff}.card b{display:block;margin-bottom:7px}.card span{font-size:13px;color:#aab8cc}@media(max-width:500px){.grid{grid-template-columns:1fr}}
+</style></head><body><header><strong>EXAMORA · REASONING</strong><a href="./">Home</a></header><main><h1>SSC GD Reasoning</h1><p class="muted">128 tests · 20 questions per test · 40 marks · 25 minutes</p><p class="muted">16 SSC GD reasoning topics · 8 tests per topic</p><section class="grid" id="topics"></section></main>
+<script>
+const topics=["Analogy","Similarities and Differences","Figural Classification","Arithmetic Number Series","Non-Verbal Series","Coding and Decoding","Blood Relation","Direction Test","Ranking and Order","Venn Diagram","Position and Placement","Syllogism","Mathematical Operations","Missing Number","Mirror Image","Paper Folding and Cutting"];
+const root=document.getElementById("topics");
+topics.forEach((topic,i)=>{const a=document.createElement("a");a.className="card";a.href="reasoning-test-session.html?topic="+encodeURIComponent(topic);a.innerHTML="<b>"+(i+1)+". "+topic+"</b><span>8 Tests · 160 Questions · HARD practice</span>";root.appendChild(a)});
+</script></body></html>
