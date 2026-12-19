@@ -612,7 +612,7 @@ function expandWorkedSolution(q,subject){
   else add("Apply the defined operation",original);
  }
  // Character-observation questions: count the exact target in the supplied string.
- const countMatch=question.match(/how many times does (?:the letter |the digit |')?([A-Z0-9])(?:'|\\s)?(?: appear| occur) in ([A-Z0-9]+)/i);
+ const countMatch=question.match(/how many times does (?:the letter |the digit |')?([A-Z0-9])(?:'|\s)?(?: appear| occur) in ([A-Z0-9]+)/i);
  if(countMatch){
   const target=countMatch[1].toUpperCase(),sequence=countMatch[2].toUpperCase();
   const positions=[...sequence].map((ch,i)=>ch===target?i+1:null).filter(v=>v!==null);
